@@ -318,10 +318,12 @@ def page_home():
           <button class="loc-pill" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}">{PLAY} Preview</button>
           <button class="loc-pill loc-maptoggle" type="button" data-map-toggle aria-pressed="false">Map</button>
         </div>
-        <h3>BASF Davie</h3>
-        <p class="loc-times">⟦SS⟧ / ⟦BB⟧</p>
-        <p class="loc-what">Sunday School / Worship</p>
-        <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener">6565 Stirling Rd, Davie, FL 33314</a>
+        <div class="loc-info">
+          <h3>BASF Davie</h3>
+          <p class="loc-times">⟦SS⟧ / ⟦BB⟧</p>
+          <p class="loc-what">Sunday School / Worship</p>
+        </div>
+        <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener"><span>6565 Stirling Rd, Davie, FL 33314</span><b>Directions</b></a>
       </article>
     </div>
   </section>

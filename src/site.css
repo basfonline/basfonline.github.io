@@ -566,12 +566,13 @@ button:disabled{opacity:.6;cursor:progress}
 .ld-sub{margin-top:18px;font-family:var(--serif);font-size:1.15rem;opacity:.7}
 
 /* ---------- Come Worship with BASF (VOUS "Visit" style) ---------- */
-.visit-head{text-align:center}
+.visit{padding-block:clamp(64px, 7vw, 104px)}
+.visit-head{text-align:center;max-width:760px;margin-inline:auto}
 .visit-head h2{font-weight:500;font-size:clamp(2.2rem, 3.8vw, 3.5rem);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
-.visit-head p{margin-top:14px;font-size:clamp(1.05rem, 1.4vw, 1.3rem);color:color-mix(in srgb, var(--text) 68%, transparent)}
-.btn-mono{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:30px;padding:0 28px;border:1.5px solid color-mix(in srgb, var(--text) 55%, transparent);border-radius:999px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.86rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:background-color .2s, color .2s, border-color .2s}
+.visit-head p{margin-top:10px;font-size:clamp(1.02rem, 1.3vw, 1.2rem);color:color-mix(in srgb, var(--text) 68%, transparent)}
+.btn-mono{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:22px;padding:0 26px;border:1.5px solid color-mix(in srgb, var(--text) 55%, transparent);border-radius:999px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.86rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:background-color .2s, color .2s, border-color .2s}
 .btn-mono:hover{background:var(--text);color:var(--light);border-color:var(--text)}
-.loc{max-width:560px;margin:clamp(48px, 6vw, 80px) auto 0;background:var(--light);padding:clamp(26px, 4vw, 64px);display:flex;flex-direction:column;align-items:flex-start}
+.loc{max-width:520px;margin:clamp(32px, 3.6vw, 44px) auto 0;background:var(--light);padding:clamp(16px, 1.8vw, 22px);display:flex;flex-direction:column;align-items:stretch}
 .loc-media{position:relative;width:100%;aspect-ratio:16/11;overflow:hidden;background:var(--dark)}
 .loc-media img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
 /* Hovering the card turns the picture into the map; on touch screens the Map button does it */
@@ -585,11 +586,13 @@ button:disabled{opacity:.6;cursor:progress}
 .loc-maptoggle{left:auto;right:18px;display:none}
 .loc.show-map .loc-maptoggle{background:#111;color:#fff}
 @media (hover: none){ .loc-maptoggle{display:inline-flex} }
-.loc h3{margin-top:clamp(22px, 2.6vw, 32px);font-weight:600;font-size:clamp(1.6rem, 2.2vw, 2.1rem);letter-spacing:-.03em;line-height:1.1}
-.loc-times{margin-top:4px;font-size:clamp(1.6rem, 2.2vw, 2.1rem);font-weight:300;letter-spacing:-.03em;line-height:1.15}
-.loc-what{margin-top:6px;color:color-mix(in srgb, var(--text) 62%, transparent)}
-.loc-addr{margin-top:22px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.98rem;line-height:1.55;color:color-mix(in srgb, var(--text) 62%, transparent);text-decoration:none}
-.loc-addr:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.loc-info{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 16px;padding:22px 6px 4px}
+.loc h3{font-weight:600;font-size:clamp(1.5rem, 2vw, 1.85rem);letter-spacing:-.03em;line-height:1.05}
+.loc-times{grid-column:1;font-size:clamp(1.5rem, 2vw, 1.85rem);font-weight:300;letter-spacing:-.03em;line-height:1.1}
+.loc-what{grid-column:2;grid-row:2;align-self:end;padding-bottom:.25em;font-size:.92rem;text-align:right;color:color-mix(in srgb, var(--text) 62%, transparent)}
+.loc-addr{display:flex;justify-content:space-between;gap:12px;margin:16px 6px 2px;padding-top:14px;border-top:1px solid var(--line);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.86rem;line-height:1.5;color:color-mix(in srgb, var(--text) 66%, transparent);text-decoration:none}
+.loc-addr b{font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text);white-space:nowrap}
+.loc-addr:hover b{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px){
@@ -635,6 +638,9 @@ button:disabled{opacity:.6;cursor:progress}
   .facts > div{padding:18px 0}
 }
 @media (max-width: 720px){
+  .loc-info{grid-template-columns:1fr;padding-inline:2px}
+  .loc-what{grid-column:1;grid-row:auto;text-align:left;padding-bottom:0}
+  .loc-addr{margin-inline:2px}
   .ld-word{font-size:17vw;white-space:normal}
           .hero-base{font-size:.88rem;gap:14px}
   .rail{display:none}
