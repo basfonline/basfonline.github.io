@@ -608,9 +608,7 @@ button:disabled{opacity:.6;cursor:progress}
   .hero-top{gap:22px}
   .hero-word{font-size:17vw;white-space:normal}
   .hero h1.hero-word .ln{display:block}
-  .toast{padding:16px 18px}
-  .toast-name{font-size:1.3rem;margin-top:8px}
-  .toast-addr{display:none}
+  .hero .toast{display:none}
   .hero .btns .btn{flex:1 1 auto}
   .vid-toggle{top:calc(var(--hdr) + 12px)}
   .tiles,.tiles-3,.join-grid,.mgrid,.two{grid-template-columns:1fr}
