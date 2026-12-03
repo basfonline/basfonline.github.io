@@ -81,6 +81,12 @@ LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="
         '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
         '<path d="M14.5 34h15M18.5 37.2h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></svg>')
 
+def WORDMARK(open_=False):
+    """BASF wordmark. Each letter unfolds into its word: B-elievers A-ssembly of S-outh F-lorida."""
+    o = " open" if open_ else ""
+    return (f'<span class="lw{o}" aria-hidden="true">B<span class="r">elievers&nbsp;</span>A<span class="r">ssembly&nbsp;</span>'
+            '<span class="r">of&nbsp;</span>S<span class="r">outh&nbsp;</span>F<span class="r">lorida</span></span>')
+
 def L(slug):
     return "/" if slug == "home" else f"/{slug}"
 
@@ -106,7 +112,7 @@ def header(page, group):
     return f'''
 <header class="hdr">
   <div class="hdr-in">
-    <a class="logo" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a>
+    <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK()}</a>
     <nav aria-label="Main">
       <ul class="nav">
         <li class="nav-item has-mega">
@@ -150,7 +156,7 @@ def header(page, group):
   </div>
 </header>
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
-  <div class="mnav-top"><a class="logo" href="{L('home')}" aria-label="Home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
+  <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">
       <a href="{L('new-here')}">I’m New</a><a href="{L('meetings')}">Meetings</a><a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
@@ -170,7 +176,7 @@ def footer():
   <div class="wrap">
     <div class="ftr-top">
       <div class="ftr-about">
-        <a class="logo" href="{L('home')}" aria-label="Home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a>
+        <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a>
         <p>A Bible-centered assembly of families gathered in the name of the Lord Jesus Christ in Davie, Florida, since 1990.</p>
         <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
       </div>
