@@ -211,7 +211,7 @@ def footer():
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
       <span>© 2026 Believers Assembly of South Florida</span>
-      <span>Scripture from the King James Version. Stock video from <a href="https://mixkit.co" target="_blank" rel="noopener">Mixkit</a>, photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</span>
+      <span>Scripture from the King James Version. Some photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</span>
     </div>
   </div>
 </footer>
@@ -258,13 +258,6 @@ def hero_video():
         return f"/assets/video/hero-{HERO_CLIP}.mp4", f"/assets/video/hero-{HERO_CLIP}.jpg"
     return (f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-720.mp4",
             f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-thumb-720-0.jpg")
-
-PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
-    ("sunday-school", 1, "child", "A child reading the Bible", "Sundays, ⟦SS⟧. Bible classes for children and adults."),
-    ("youth", 2, "friends", "Friends with their arms around each other at sunset", "Fellowship and Bible study for middle and high school students."),
-    ("mens-prayer", 3, "manhands", "A man’s hands folded on an open Bible", "Wednesdays, ⟦MP⟧. Praying for the assembly’s needs."),
-    ("ladies-prayer", 4, "woman", "A woman praying", "Monday to Friday, ⟦LP⟧, on Zoom."),
-]
 
 def loader_html():
     """First-visit loading screen: "Sundays at 10:00 AM", with the time's digits rolling into place
@@ -321,8 +314,6 @@ def week_fallback():
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
     NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
-    paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
-                    for slug, c, k, alt, line in PATHS)
     return f'''
 {loader_html()}
 <section class="hero" aria-label="Welcome">
@@ -383,82 +374,7 @@ def page_home():
       </div>
     </div>
     <ul class="ecs" data-week data-dirs="{DIRS}" data-contact="{L('contact')}" tabindex="0" aria-label="Events this week">{week_fallback()}</ul>
-  </section>
-
-<section class="bg-black sec">
-  <div class="wrap">
-    <div class="sun-head">
-      <div><span class="kicker">Every Lord’s Day</span><h2 class="t-serif-l">Sunday mornings</h2></div>
-      <p class="body-l muted">Come for one hour or stay for all three. Nobody will single you out, and there is nothing you need to know beforehand.</p>
-    </div>
-    <div class="rows">
-      <a class="row" href="{L('sunday-school')}" data-img="{u('child', 600)}"><span class="row-time">⟦SS⟧</span><span class="row-title">Sunday School</span><span class="row-note">Bible classes for children and adults</span><span class="row-go">{ARROW}</span></a>
-      <a class="row key" href="{L('new-here')}" data-img="{u('bread', 600)}"><span class="row-time">⟦BB⟧</span><span class="row-title">Breaking of Bread</span><span class="row-note">Remembering the Lord with the bread and the cup</span><span class="row-go">{ARROW}</span></a>
-      <a class="row" href="{L('watch')}" data-img="{u('hymns', 600)}"><span class="row-time">⟦FBH⟧</span><span class="row-title">Family Bible Hour</span><span class="row-note">A message from God’s Word for the whole family</span><span class="row-go">{ARROW}</span></a>
-    </div>
-    <div class="btns sun-foot"><a class="btn btn-white" href="{L('meetings')}">All meetings</a><a class="btn btn-ghost" href="#" data-ics>{CAL} Add Sundays to my calendar</a></div>
-  </div>
-  <div class="peek" aria-hidden="true"><img alt=""></div>
-</section>
-
-<section class="sec paths">
-  <div class="wrap">
-    <h2 class="paths-word">Ministries</h2>
-    <p class="body-l muted paths-lead">From Sunday School to weeknight prayer, there are ways to grow in the Word and carry one another’s burdens all week long.</p>
-    <div class="paths-grid">{paths}</div>
-  </div>
-</section>
-
-<section class="bg-sand sec center fyp">
-  <div class="wrap">
-    <h2 class="t-serif-l">Where would you like to start?</h2>
-    <p class="body-l">Whether it’s your first Sunday or you’ve been coming for years, here are a few ways in.</p>
-    <nav class="links" aria-label="Get started">
-      <a href="{L('new-here')}">I’m visiting for the first time {ARROW}</a>
-      <a href="{L('gospel')}">I want to know how to be right with God {ARROW}</a>
-      <a href="{L('sunday-school')}">I’m looking for something for my kids {ARROW}</a>
-      <a href="{L('youth')}">I’m in middle or high school {ARROW}</a>
-      <a href="{L('meetings')}">I want to pray with others {ARROW}</a>
-      <a href="{L('beliefs')}">I want to know what you believe {ARROW}</a>
-    </nav>
-  </div>
-</section>
-
-<section class="verse" aria-label="Romans 6:23">
-  <img class="verse-bg" src="{hero_video()[1]}" alt="" loading="lazy">
-  <div class="wrap verse-in"><blockquote><p>“For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord.”</p><cite>Romans 6:23</cite></blockquote>
-    <div class="btns"><a class="btn btn-ghost" href="{L('gospel')}">Read the good news</a></div></div>
-</section>
-
-<section class="bg-paper sec">
-  <div class="wrap">
-    <div class="latest">
-      <div>
-        <span class="kicker">Recent {FEAT_SUN['day']} message</span>
-        <h2 class="t-h2">{FEAT_SUN['title']}</h2>
-        <p class="meta muted">{FEAT_SUN['speaker']}. {FEAT_SUN['day']}, {FEAT_SUN['date']}</p>
-        <p class="body-l">Brothers from the assembly and visiting speakers open God’s Word every Saturday and Sunday. Watch the latest, or browse the full library on YouTube.</p>
-        <div class="btns"><button class="btn btn-dark" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}">{PLAY} Watch now</button><a class="btn btn-line" href="{L('watch')}">All messages</a></div>
-      </div>
-      <button class="vcard" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Play “{FEAT_SUN['title']}”"><img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play">{PLAY}</span></button>
-    </div>
-    <div class="recent">
-      <div class="recent-head"><h3 class="t-h3">More recent messages</h3><a class="txtlink" href="{L('watch')}">See all {ARROW}</a></div>
-      <div class="mgrid" data-msg-recent="3" data-skip="{FEAT_SUN['id']}"></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec join">
-  <div class="wrap">
-    <h2 class="t-h2">Join us <span class="it">in person</span> or online</h2>
-    <p class="body-l muted">We meet in Davie, just off Stirling Road. If you can’t be there, the messages are on YouTube every week.</p>
-    <div class="join-grid">
-      <a class="jcard" href="{L('new-here')}"><span class="img">{im('palms', 1000, 'Palm trees against the sky')}</span><h3>In Davie, Florida</h3><p>6565 Stirling Rd. Sundays from ⟦SS⟧.</p></a>
-      <a class="jcard" href="{L('watch')}"><span class="img">{im('openbible', 1000, 'An open Bible held in one hand')}</span><h3>On YouTube</h3><p>New messages every Saturday and Sunday.</p></a>
-    </div>
-  </div>
-</section>'''
+  </section>'''
 
 def page_new_here():
     faq = "".join([
