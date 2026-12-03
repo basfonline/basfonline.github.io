@@ -104,7 +104,18 @@ def acc(title, body, ref="", open_=False):
 MESSAGES = sorted(json.loads((CONTENT / "messages.json").read_text()), key=lambda m: m.get("published", ""), reverse=True)
 THEMER = '<div class="themer"><div class="themer-panel" role="group" aria-label="Color theme"><p>Try a color theme</p><button class="themer-opt" data-theme="gold" aria-pressed="true"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#F0B23C"></i><i style="background:#F1F0EC"></i></span><b>Black &amp; Gold</b><small>Cinematic, like NYICA and Bethel</small></button><button class="themer-opt" data-theme="midnight" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0C1A2B"></i><i style="background:#C9A45C"></i><i style="background:#EFEBE2"></i></span><b>Midnight &amp; Brass</b><small>Deep navy with warm brass, classic and calm</small></button><button class="themer-opt" data-theme="kasavu" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#3A0E13"></i><i style="background:#D4A23C"></i><i style="background:#F4ECDD"></i></span><b>Kasavu</b><small>Kerala cream and gold, with deep maroon</small></button><button class="themer-opt" data-theme="palm" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0B2B25"></i><i style="background:#FF7F5C"></i><i style="background:#EDF2EE"></i></span><b>Palm &amp; Coral</b><small>South Florida palm green with sunset coral</small></button><button class="themer-opt" data-theme="morning" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#1D3352"></i><i style="background:#FFDA7E"></i><i style="background:#B7D1E6"></i></span><b>Morning Light</b><small>Soft colors on warm white, like the Quaker School</small></button></div><button class="themer-btn" aria-expanded="false"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#0C1A2B"></i><i style="background:#3A0E13"></i><i style="background:#0B2B25"></i><i style="background:#1D3352"></i></span><span>Colors: <span data-theme-name>Black &amp; Gold</span></span></button></div>'
 EVENTS = json.loads((CONTENT / "events.json").read_text()) if (CONTENT / "events.json").exists() else {"source": "manual", "events": []}
-EVENTS_JS = "window.BASF_EVENTS=" + json.dumps({"source": EVENTS.get("source", "manual"), "events": EVENTS.get("events", [])}, ensure_ascii=False)
+def photo(v, w=900):
+    """Photo address for the Home page event cards: "photos/your-file.jpg", or a name from IMG above."""
+    if v.startswith("photos/"):
+        return "/" + v
+    return f"https://images.unsplash.com/photo-{IMG.get(v, v)}?auto=format&fit=crop&w={w}&q=72"
+CHURCH_PHOTO = {"img": "/photos/worship-davie-900.jpg", "alt": "The congregation standing in worship at BASF Davie"}
+def name_key(t):
+    return re.sub(r"\s+", " ", t.replace("’", "'").lower()).strip()
+EVENTS_JS = "window.BASF_EVENTS=" + json.dumps({
+    "source": EVENTS.get("source", "manual"), "events": EVENTS.get("events", []),
+    "photos": {name_key(t): {"img": photo(v), "alt": t} for t, v in CONFIG.get("event_photos", {}).items()},
+    "fallback": CHURCH_PHOTO}, ensure_ascii=False)
 MSG_JS = "window.BASF_MESSAGES=" + json.dumps(
     [{k: m.get(k, "") for k in ("id", "title", "speaker", "day", "date", "dur")} for m in MESSAGES],
     ensure_ascii=False) + ";"
@@ -274,16 +285,34 @@ def loader_html():
   </div>
 </div>'''
 
+DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+def days_label(days):
+    """[1,2,3,4,5] -> "Weekdays", [0] -> "Sundays", [0,3] -> "Sundays and Wednesdays"."""
+    d = sorted(set(days))
+    if d == [1, 2, 3, 4, 5]: return "Weekdays"
+    if len(d) == 7: return "Every day"
+    names = [DAY_NAMES[x] + "s" for x in d]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+def place_line(where, details, topic):
+    if details == "directions" and where:
+        return f'<a href="{DIRS}" target="_blank" rel="noopener">{where}</a>'
+    if details == "contact":
+        lead = "On Zoom. " if where == "Zoom" else (f"{where}. " if where else "")
+        return f'{lead}<a href="{L('contact')}?topic={topic}">Contact us for details</a>'
+    return where
+
 def week_fallback():
-    """The weekly meetings by day, for browsers without JavaScript. The script replaces this with
-    the next seven dated days (or the Google Calendar's events, once connected)."""
-    names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    """The meeting cards for "Happening this week", for browsers without JavaScript. The script
+    replaces them with this week's dates in order (or the Google Calendar's events, once connected)."""
     out = ""
-    for d in range(7):
-        evs = sorted((m for m in CONFIG["meetings"].values() if d in m["days"]), key=lambda m: m["time"])
-        items = "".join(f'<li class="wk-ev"><span class="wk-time">{clock(m["time"])}</span><span class="wk-name">{m["name"]}</span>'
-                        f'<span class="wk-where">{m.get("where", "")}</span></li>' for m in evs)
-        out += f'<li class="wk-day"><div class="wk-date"><span>{names[d][:3]}</span></div><ul class="wk-list">{items}</ul></li>'
+    for m in sorted(CONFIG["meetings"].values(), key=lambda m: (min(m["days"]), m["time"])):
+        img = photo(m["photo"]).replace("&", "&amp;") if m.get("photo") else CHURCH_PHOTO["img"]
+        alt = m.get("photo_alt", "") if m.get("photo") else CHURCH_PHOTO["alt"]
+        out += (f'<li class="ec"><div class="ec-img"><img src="{img}" alt="{alt}" loading="lazy" decoding="async"></div>'
+                f'<div class="ec-body"><h3 class="ec-name">{m["name"]}</h3><p class="ec-when">{days_label(m["days"])}, {clock(m["time"])}</p>'
+                f'<p class="ec-blurb">{m.get("blurb", "")}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"))}</p></div></li>')
     return out
 
 def page_home():
@@ -342,14 +371,15 @@ def page_home():
     </div>
   </section>
 
-  <section class="sec week" id="this-week">
-    <div class="wrap">
-      <div class="week-head">
-        <div><h2>Happening this week</h2><p>Everything on the BASF calendar for the next seven days.</p></div>
-        <a class="btn-mono" href="{L('meetings')}">All meetings</a>
+  <section class="sec week" id="this-week" aria-labelledby="week-h">
+    <div class="wrap week-head">
+      <h2 id="week-h">Happening this week</h2>
+      <div class="ev-nav" data-ev-nav hidden>
+        <button type="button" data-ev-step="-1" aria-label="Previous events">{CHEVR}</button>
+        <button type="button" data-ev-step="1" aria-label="More events">{CHEVR}</button>
       </div>
-      <ol class="wk" data-week data-dirs="{DIRS}" data-contact="{L('contact')}">{week_fallback()}</ol>
     </div>
+    <ul class="ecs" data-week data-dirs="{DIRS}" data-contact="{L('contact')}" tabindex="0" aria-label="Events this week">{week_fallback()}</ul>
   </section>
 
 <section class="bg-black sec">
@@ -802,7 +832,9 @@ def apply_times(text):
 
 SCHEDULE_JS = "window.BASF_SCHEDULE=" + json.dumps([
     {"name": m["name"], "days": m["days"], "h": int(m["time"][:2]), "m": int(m["time"][3:]), "len": m["minutes"],
-     "where": m.get("where", ""), "details": m.get("details", "contact"), "topic": m.get("topic", "visit")}
+     "where": m.get("where", ""), "details": m.get("details", "contact"), "topic": m.get("topic", "visit"),
+     "blurb": m.get("blurb", ""), "img": photo(m["photo"]) if m.get("photo") else CHURCH_PHOTO["img"],
+     "alt": m.get("photo_alt", "") if m.get("photo") else CHURCH_PHOTO["alt"]}
     for m in CONFIG["meetings"].values()], ensure_ascii=False) + ";"
 
 FONT_FILES = [

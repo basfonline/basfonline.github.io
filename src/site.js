@@ -81,51 +81,85 @@
   // ---------- Happening this week (Home): the next seven days ----------
   // Until the church's Google Calendar is connected, this is built from the weekly meetings in
   // content/site.json. Once connected, content/events.json holds the calendar's events instead.
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const nameKey = t => String(t || '').replace(/’/g, "'").toLowerCase().replace(/\s+/g, ' ').trim();
+  function daysLabel(set) {
+    const d = [...set].sort();
+    if (d.join() === '1,2,3,4,5') return 'Weekdays';
+    if (d.length === 7) return 'Every day';
+    const names = d.map(x => DAYS[x] + 's');
+    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+  // "Happening this week": one card per meeting or event in the next seven days, soonest first.
   function renderWeek() {
     const list = $('[data-week]');
     if (!list) return;
     const DIRECTIONS = list.dataset.dirs, CONTACT_URL = (document.documentElement.dataset.bundle ? '#' : '') + list.dataset.contact;
-    const n = nyNow(), nowMin = n.h * 60 + n.mi;
-    const days = [];
-    for (let i = 0; i < 7; i++) {
-      const dt = new Date(Date.UTC(n.y, n.mo - 1, n.d + i));
-      days.push({ i, wd: (n.wd + i) % 7, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate(), items: [] });
-    }
     const EV = window.BASF_EVENTS || { events: [] };
-    const fromCalendar = EV.source === 'google';
-    if (!fromCalendar) {
-      SCHEDULE.forEach(ev => ev.days.forEach(wd => {
-        const day = days.find(x => x.wd === wd);
-        if (day) day.items.push({ name: ev.name, h: ev.h, m: ev.m, len: ev.len, where: ev.where || '', details: ev.details, topic: ev.topic });
-      }));
+    const n = nyNow(), today = Date.UTC(n.y, n.mo - 1, n.d), nowMin = n.h * 60 + n.mi, horizon = nowMin + 7 * 1440;
+    const meetingByName = {};
+    SCHEDULE.forEach(s => { meetingByName[nameKey(s.name)] = s; });
+    const occ = [];
+    const add = (o, dayIndex) => {
+      const dt = new Date(today + dayIndex * 864e5);
+      o.day = dayIndex; o.wd = dt.getUTCDay(); o.mo = dt.getUTCMonth(); o.d = dt.getUTCDate();
+      o.start = dayIndex * 1440 + (o.allDay ? 0 : o.h * 60 + o.m);
+      o.end = o.allDay ? (dayIndex + 1) * 1440 : o.start + o.len;
+      if (o.end > nowMin && o.start < horizon) occ.push(o);
+    };
+    if (EV.source !== 'google') {
+      for (let i = 0; i <= 7; i++) {
+        const wd = (n.wd + i) % 7;
+        SCHEDULE.forEach(s => { if (s.days.includes(wd)) add({ ...s, key: nameKey(s.name) }, i); });
+      }
     }
     (EV.events || []).forEach(e => {
       const start = new Date(e.start); if (isNaN(start)) return;
-      const p = nyNow(start), day = days.find(x => x.y === p.y && x.mo === p.mo && x.d === p.d);
-      if (!day) return;
+      const p = nyNow(start), i = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - today) / 864e5);
       const len = e.end ? Math.max(30, (new Date(e.end) - start) / 60000) : 60;
-      day.items.push({ name: e.title, h: p.h, m: p.mi, len, allDay: !!e.allDay, where: e.where || '', details: e.details || '', link: e.link || '', topic: e.topic });
+      const key = nameKey(e.title), same = meetingByName[key], pic = same || (EV.photos || {})[key] || EV.fallback || {};
+      add({ key, name: e.title, h: p.h, m: p.mi, len, allDay: !!e.allDay, where: e.where || '', details: e.details || '',
+        link: e.link || '', topic: e.topic || 'visit', blurb: e.blurb || (same ? same.blurb : ''), img: pic.img, alt: pic.alt || '' }, i);
     });
-    const linkFor = it => {
-      if (it.details === 'directions') return `<a class="wk-link" href="${esc(it.link || DIRECTIONS)}" target="_blank" rel="noopener">Directions</a>`;
-      if (it.link) return `<a class="wk-link" href="${esc(it.link)}" target="_blank" rel="noopener">Details</a>`;
-      if (it.details === 'contact') return `<a class="wk-link" href="${esc(CONTACT_URL)}?topic=${esc(it.topic || 'visit')}">Contact for details</a>`;
-      return '';
+    const groups = new Map();
+    occ.sort((a, b) => a.start - b.start).forEach(o => { if (!groups.has(o.key)) groups.set(o.key, []); groups.get(o.key).push(o); });
+    const place = it => {
+      if (it.details === 'directions' && it.where) return `<a href="${esc(it.link || DIRECTIONS)}" target="_blank" rel="noopener">${esc(it.where)}</a>`;
+      if (it.details === 'contact') return `${it.where === 'Zoom' ? 'On Zoom. ' : it.where ? esc(it.where) + '. ' : ''}<a href="${esc(CONTACT_URL)}?topic=${esc(it.topic || 'visit')}">Contact us for details</a>`;
+      if (it.link) return `${it.where ? esc(it.where) + '. ' : ''}<a href="${esc(it.link)}" target="_blank" rel="noopener">More details</a>`;
+      return esc(it.where || '');
     };
-    list.innerHTML = days.map(day => {
-      const items = day.items.sort((a, b) => (a.allDay ? -1 : a.h * 60 + a.m) - (b.allDay ? -1 : b.h * 60 + b.m)).map(it => {
-        const start = it.h * 60 + it.m, past = day.i === 0 && !it.allDay && nowMin >= start + it.len;
-        const live = day.i === 0 && !it.allDay && nowMin >= start && nowMin < start + it.len;
-        return `<li class="wk-ev${past ? ' is-past' : ''}${live ? ' is-live' : ''}">` +
-          `<span class="wk-time">${it.allDay ? 'All day' : fmtTime(it.h, it.m)}</span>` +
-          `<span class="wk-name">${esc(it.name)}${live ? ' <em class="wk-now">Now</em>' : ''}</span>` +
-          `<span class="wk-where">${esc(it.where)}</span>${linkFor(it)}</li>`;
-      }).join('') || '<li class="wk-ev wk-empty"><span class="wk-name">Nothing scheduled</span></li>';
-      return `<li class="wk-day${day.i === 0 ? ' is-today' : ''}"><div class="wk-date"><span>${DAYS[day.wd].slice(0, 3)}</span>` +
-        `<b>${day.d}</b><span>${MONTHS[day.mo - 1]}</span>${day.i === 0 ? '<em>Today</em>' : ''}</div><ul class="wk-list">${items}</ul></li>`;
-    }).join('');
+    const cards = [...groups.values()].map(g => {
+      const it = g[0], days = new Set(g.map(o => o.wd));
+      const sameTime = g.every(o => o.allDay === it.allDay && o.h === it.h && o.m === it.m);
+      const time = it.allDay ? '' : ', ' + fmtTime(it.h, it.m);
+      const when = days.size > 1 ? daysLabel(days) + (sameTime ? time : '') : `${DAYS[it.wd]}, ${MONTHS[it.mo]} ${it.d}${time}`;
+      const live = it.start <= nowMin && nowMin < it.end && !it.allDay;
+      return `<li class="ec${live ? ' is-live' : ''}"><div class="ec-img">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.alt)}" loading="lazy" decoding="async">` : ''}</div>` +
+        `<div class="ec-body"><h3 class="ec-name">${esc(it.name)}</h3><p class="ec-when">${esc(when)}${live ? ' <em class="ec-now">Now</em>' : ''}</p>` +
+        (it.blurb ? `<p class="ec-blurb">${esc(it.blurb)}</p>` : '') + (place(it) ? `<p class="ec-where">${place(it)}</p>` : '') + '</div></li>';
+    });
+    const html = cards.join('') || '<li class="ec ec-empty"><div class="ec-body"><h3 class="ec-name">Nothing on the calendar this week</h3><p class="ec-blurb">We still meet every Sunday at 6565 Stirling Rd, Davie.</p></div></li>';
+    if (list._html !== html) { list.innerHTML = html; list._html = html; updateEvNav(); }
   }
+  // Arrow buttons beside the heading scroll the cards on computers; phones swipe.
+  function updateEvNav() {
+    const list = $('[data-week]'), nav = $('[data-ev-nav]');
+    if (!list || !nav) return;
+    const max = list.scrollWidth - list.clientWidth;
+    nav.hidden = max < 8;
+    const [prev, next] = nav.querySelectorAll('button');
+    prev.disabled = list.scrollLeft < 8;
+    next.disabled = list.scrollLeft > max - 8;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ev-step]');
+    if (!b) return;
+    const list = $('[data-week]'), card = list && list.querySelector('.ec');
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    list.scrollBy({ left: Number(b.dataset.evStep) * (card.offsetWidth + gap), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   setInterval(() => { paintNext(); renderWeek(); }, 60000);
 
   // ---------- Calendar file for Sunday mornings ----------
@@ -474,6 +508,8 @@
     });
 
     paintNext(); renderWeek();
+    const evList = $('[data-week]');
+    if (evList) { evList.addEventListener('scroll', updateEvNav, { passive: true }); window.addEventListener('resize', updateEvNav); updateEvNav(); }
     return () => cleanups.forEach(fn => { try { fn(); } catch (e) {} });
   }
 

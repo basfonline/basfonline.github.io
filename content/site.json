@@ -7,7 +7,9 @@
   "youtube_channel_id": "UCvNr1W1bMHUtd5GiijhSfKA",
   "_google_calendar_ics": "Paste the church Google Calendar's 'Public address in iCal format' here (Calendar settings > Integrate calendar). Leave empty to show the weekly meetings below instead.",
   "google_calendar_ics": "",
-  "_meetings": "Each meeting: name, days, time, minutes, where (shown on the Home page card; leave \"\" if it changes) and details: \"directions\" shows a Get directions link, \"contact\" shows Contact us for details.",
+  "_event_photos": "Photos for Google Calendar events on the Home page, by event title, e.g. \"Youth Retreat\": \"photos/youth-retreat.jpg\". Events named like a meeting below use that meeting's photo; anything else uses the church photo.",
+  "event_photos": {},
+  "_meetings": "Each meeting: name, days (0 = Sunday … 6 = Saturday), time, minutes, where (leave \"\" if it changes), details (\"directions\" shows a directions link, \"contact\" shows Contact us for details), and the Home page card's blurb and photo. For a photo, put the file in static/photos/ and write \"photos/your-file.jpg\" (or use a name from the IMG list in build.py); photo_alt describes it.",
   "meetings": {
     "sunday_school": {
       "name": "Sunday School",
@@ -17,7 +19,10 @@
       "time": "09:00",
       "minutes": 60,
       "where": "6565 Stirling Rd, Davie",
-      "details": "directions"
+      "details": "directions",
+      "blurb": "Bible classes for children and adults before the morning meetings.",
+      "photo": "child",
+      "photo_alt": "A child reading the Bible"
     },
     "breaking_of_bread": {
       "name": "Breaking of Bread",
@@ -27,7 +32,10 @@
       "time": "10:00",
       "minutes": 80,
       "where": "6565 Stirling Rd, Davie",
-      "details": "directions"
+      "details": "directions",
+      "blurb": "We remember the Lord Jesus with the bread and the cup, as He asked us to.",
+      "photo": "bread",
+      "photo_alt": "Bread and a cup on a linen cloth"
     },
     "family_bible_hour": {
       "name": "Family Bible Hour",
@@ -37,7 +45,10 @@
       "time": "11:30",
       "minutes": 60,
       "where": "6565 Stirling Rd, Davie",
-      "details": "directions"
+      "details": "directions",
+      "blurb": "A message from God’s Word for the whole family.",
+      "photo": "family",
+      "photo_alt": "Families with small children in a meeting room"
     },
     "ladies_prayer": {
       "name": "Ladies’ Prayer",
@@ -52,7 +63,10 @@
       "minutes": 60,
       "where": "Zoom",
       "details": "contact",
-      "topic": "zoom"
+      "topic": "zoom",
+      "blurb": "The sisters meet on Zoom to pray together through the week.",
+      "photo": "woman",
+      "photo_alt": "A woman praying"
     },
     "mens_prayer": {
       "name": "Men’s Prayer Meeting",
@@ -62,7 +76,10 @@
       "time": "19:30",
       "minutes": 75,
       "where": "",
-      "details": "contact"
+      "details": "contact",
+      "blurb": "The brothers meet to pray for the needs of the assembly.",
+      "photo": "manhands",
+      "photo_alt": "A man’s hands folded on an open Bible"
     },
     "bible_study": {
       "name": "Bible Study & Prayer",
@@ -72,7 +89,10 @@
       "time": "19:30",
       "minutes": 90,
       "where": "",
-      "details": "contact"
+      "details": "contact",
+      "blurb": "An evening of Bible study, followed by prayer together.",
+      "photo": "handsbible",
+      "photo_alt": "Two people praying over a Bible"
     }
   }
 }

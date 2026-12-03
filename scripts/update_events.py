@@ -10,7 +10,9 @@ Needs: pip install icalendar recurring-ical-events
     python3 scripts/update_events.py path/to/file.ics   # or test with a saved calendar file
 """
 import datetime as dt
+import html
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -48,6 +50,29 @@ def place_and_details(location):
     return short, "directions", maps
 
 
+PRIVATE = re.compile(r"zoom|meeting id|passcode|password|pwd|dial|\+1 ?\d", re.I)
+
+def blurb(description):
+    """The first sentences of the event's description, for its Home page card. Links, and any line
+    that looks like Zoom or dial-in details, are left out so they never appear on the website."""
+    text = re.sub(r"<br\s*/?>|</p>|</li>", "\n", str(description or ""), flags=re.I)
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    keep = []
+    for ln in text.splitlines():
+        if PRIVATE.search(ln):
+            continue
+        bare = re.sub(r"https?://\S+|www\.\S+", "", ln).strip()
+        if bare != ln.strip() and len(bare.split()) < 5:    # "More at <link>" means nothing without the link
+            continue
+        if bare:
+            keep.append(bare)
+    text = " ".join(keep)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > 180:
+        text = text[:180].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return text
+
+
 def main():
     import icalendar
     import recurring_ical_events
@@ -70,6 +95,8 @@ def main():
         where, details, link = place_and_details(str(ev.get("LOCATION", "")))
         item = {"title": str(ev.get("SUMMARY", "Event")).strip(), "start": s.isoformat(), "where": where}
         if e: item["end"] = e.isoformat()
+        about = blurb(ev.get("DESCRIPTION"))
+        if about: item["blurb"] = about
         if all_day: item["allDay"] = True
         if details: item["details"] = details
         if link: item["link"] = link
