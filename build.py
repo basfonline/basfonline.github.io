@@ -226,16 +226,6 @@ TILES = {
 # ======================================================================
 HERO_CLIP = 30307   # Mixkit: looking up through palm fronds (shown in black and white)
 
-# Lines that appear word by word over the Home video, one per loop (KJV)
-HERO_WORDS = [
-    ("For God so loved the world", "John 3:16"),
-    ("He gave his only begotten Son", "John 3:16"),
-    ("Christ died for our sins", "1 Corinthians 15:3"),
-    ("He rose again the third day", "1 Corinthians 15:4"),
-    ("By grace are ye saved through faith", "Ephesians 2:8"),
-    ("Believe on the Lord Jesus Christ", "Acts 16:31"),
-]
-
 def bg_start(m):
     """Start the muted background a fifth of the way into the message, past the opening."""
     try:
@@ -275,7 +265,6 @@ def page_home():
   </div>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
   <div class="hero-mid">
-    <p class="hero-words" data-hero-words data-phrases="{html_escape(json.dumps(HERO_WORDS))}" aria-hidden="true"></p>
     <nav class="hero-tabs" aria-label="Start here"><a href="{L('new-here')}">New Here</a><a href="{L('ministries')}">Ministries</a><a href="{L('about')}">About Us</a></nav>
   </div>
   <div class="hero-in">

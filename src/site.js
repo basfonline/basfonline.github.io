@@ -201,41 +201,24 @@
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   }
   function initHero(root) {
-    const box = $('[data-hero-yt]', root), words = $('[data-hero-words]', root);
+    const box = $('[data-hero-yt]', root);
     if (!box) return () => {};
-    const toggle = $('[data-hero-toggle]', root), html = document.documentElement;
-    const phrases = words ? JSON.parse(words.dataset.phrases || '[]') : [];
-    const CYCLE = 9000;
-    let alive = true, paused = reduce || saveData, pi = -1, outT = 0, cycleT = 0, started = false, frame = null, inView = true;
-
-    const render = i => {
-      const [text, ref] = phrases[i], list = text.split(' ');
-      words.classList.remove('out');
-      words.style.setProperty('--n', list.length);
-      words.innerHTML = list.map((w, k) => `<span class="w" style="--i:${k}">${w}</span>`).join(' ') + ` <cite>${ref}</cite>`;
-    };
-    const show = () => {
-      if (!alive || !phrases.length) return;
-      clearTimeout(outT); clearTimeout(cycleT);
-      pi = (pi + 1) % phrases.length; render(pi);
-      if (paused) return;
-      outT = setTimeout(() => words.classList.add('out'), CYCLE - 1600);
-      cycleT = setTimeout(show, CYCLE);
-    };
-    const begin = () => {
-      if (!alive || started) return;
-      if (html.classList.contains('intro-on')) { cycleT = setTimeout(begin, 250); return; }
-      started = true; show();
-    };
+    const toggle = $('[data-hero-toggle]', root);
+    let alive = true, paused = reduce || saveData, frame = null, shown = false, showT = 0;
 
     // YouTube player, controlled through postMessage (no extra script to download)
-    const send = func => { try { frame && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} };
+    const send = (func, args = []) => { try { frame && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch (e) {} };
+    const noCaptions = () => { send('unloadModule', ['captions']); send('unloadModule', ['cc']); };
     const onMsg = e => {
       if (!frame || e.source !== frame.contentWindow) return;
       let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
       if (!d) return;
       const state = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
-      if (state === 1) box.classList.add('playing');
+      if (state === 1) {
+        noCaptions();
+        // Wait for YouTube's own start-up buttons to fade before revealing the video
+        if (!shown && !showT) showT = setTimeout(() => { shown = true; box.classList.add('playing'); noCaptions(); }, 3200);
+      }
     };
     const load = () => {
       if (frame || location.protocol === 'file:') return;   // YouTube refuses to play inside a file opened from disk
@@ -245,7 +228,7 @@
       frame.title = 'Latest message, playing silently in the background';
       frame.allow = 'autoplay; encrypted-media; picture-in-picture';
       frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}` +
-        `&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&fs=0&start=${start}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+        `&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&cc_load_policy=0&fs=0&start=${start}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
       frame.addEventListener('load', () => {
         try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
       });
@@ -255,22 +238,21 @@
     const setPaused = p => {
       paused = p;
       if (toggle) { toggle.setAttribute('aria-pressed', p ? 'true' : 'false'); toggle.setAttribute('aria-label', p ? 'Play background video' : 'Pause background video'); }
-      if (p) { send('pauseVideo'); clearTimeout(outT); clearTimeout(cycleT); if (words) words.classList.remove('out'); }
-      else { if (frame) send('playVideo'); else load(); cycleT = setTimeout(show, 2500); }
+      if (p) send('pauseVideo');
+      else if (frame) send('playVideo');
+      else load();
     };
 
-    if (paused) { setPaused(true); if (phrases.length) render(0); }
-    else load();
-    const watchdog = setTimeout(begin, 1200);
+    if (paused) setPaused(true); else load();
     const onToggle = () => setPaused(!paused);
     toggle && toggle.addEventListener('click', onToggle);
     let io = null;
     if ('IntersectionObserver' in window) {
-      io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!paused && frame) send(inView ? 'playVideo' : 'pauseVideo'); }, { threshold: .05 });
+      io = new IntersectionObserver(([en]) => { if (!paused && frame) send(en.isIntersecting ? 'playVideo' : 'pauseVideo'); }, { threshold: .05 });
       io.observe(box);
     }
     return () => {
-      alive = false; [outT, cycleT, watchdog].forEach(clearTimeout);
+      alive = false; clearTimeout(showT);
       io && io.disconnect(); toggle && toggle.removeEventListener('click', onToggle);
       window.removeEventListener('message', onMsg);
       if (frame) frame.remove();
