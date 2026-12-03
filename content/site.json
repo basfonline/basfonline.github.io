@@ -61,8 +61,8 @@
       "details": "contact",
       "topic": "zoom",
       "blurb": "The sisters meet on Zoom to pray together through the week.",
-      "photo": "woman",
-      "photo_alt": "A woman praying"
+      "photo": "photos/ladies-prayer-900.jpg",
+      "photo_alt": "Sisters from BASF laughing together"
     },
     "mens_prayer": {
       "name": "Men’s Prayer Meeting",
@@ -74,8 +74,8 @@
       "where": "",
       "details": "contact",
       "blurb": "The brothers meet to pray for the needs of the assembly.",
-      "photo": "manhands",
-      "photo_alt": "A man’s hands folded on an open Bible"
+      "photo": "photos/mens-prayer-900.jpg",
+      "photo_alt": "Brothers from BASF seated together, listening"
     },
     "bible_study": {
       "name": "Bible Study & Prayer",
