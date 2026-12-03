@@ -179,7 +179,7 @@ main:focus{outline:none}
 .hero-tabs a:hover{background:#fff;color:#000;border-color:#fff}
 /* The latest message, playing silently behind the Home page */
 .hero-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15) brightness(.78)}
-.hero-ytf{position:absolute;left:50%;top:50%;width:max(100vw, 177.78svh);height:max(56.25vw, 100svh);border:0;transform:translate(-50%,-50%) scale(1.22);filter:grayscale(1) contrast(1.15) brightness(.78);pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+.hero-ytf{position:absolute;left:50%;top:50%;width:max(100vw, 177.78vh);height:max(56.25vw, 100vh);border:0;transform:translate(-50%,-50%) scale(1.22);filter:grayscale(1) contrast(1.15) brightness(.78);pointer-events:none;opacity:0;transition:opacity 1.4s ease}
 .hero-yt.playing .hero-ytf{opacity:1}
 .hero-now{display:inline-flex;align-items:center;gap:10px;margin-left:auto;min-width:0;max-width:48%;color:inherit;font-size:1rem}
 .hero-now svg{width:20px;height:20px;flex:none}
