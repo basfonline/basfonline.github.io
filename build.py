@@ -195,18 +195,18 @@ def footer():
   <div class="wrap">
     <div class="ftr-top">
       <div class="ftr-about">
-        <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a>
-        <p>A Bible-centered assembly of families gathered in the name of the Lord Jesus Christ in Davie, Florida, since 1990.</p>
+        <p class="ftr-say">A Bible-centered assembly of families gathered in the name of the Lord Jesus Christ in Davie, Florida, since 1990.</p>
         <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
       </div>
-      <div><h4>Sundays</h4><ul>
-        <li>⟦SS⟧<small>Sunday School</small></li><li>⟦BB⟧<small>Breaking of Bread</small></li><li>⟦FBH⟧<small>Family Bible Hour</small></li></ul></div>
-      <div><h4>Through the week</h4><ul>
-        <li>Weekdays, ⟦LP⟧<small>Ladies’ Prayer on Zoom</small></li><li>Wednesday, ⟦MP⟧<small>Men’s Prayer</small></li><li>Saturday, ⟦BS⟧<small>Bible Study &amp; Prayer</small></li></ul></div>
-      <div><h4>Explore</h4><ul>
-        <li><a href="{L('new-here')}">I’m New</a></li><li><a href="{L('about')}">Our Story</a></li><li><a href="{L('beliefs')}">What We Believe</a></li><li><a href="{L('gospel')}">The Gospel</a></li><li><a href="{L('ministries')}">Ministries</a></li><li><a href="{L('watch')}">Messages</a></li></ul></div>
-      <div><h4>Visit</h4><ul>
-        <li>6565 Stirling Rd<br>Davie, FL 33314</li><li><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></li><li><a href="{L('contact')}">Contact us</a></li></ul></div>
+      <div class="ftr-visit">
+        <p>6565 Stirling Rd<br>Davie, FL 33314</p>
+        <p>Sundays from ⟦SS⟧</p>
+        <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
+      </div>
+      <nav class="ftr-links" aria-label="Footer">
+        <a href="{L('new-here')}">I’m New</a><a href="{L('about')}">Our Story</a><a href="{L('meetings')}">Meetings</a><a href="{L('ministries')}">Ministries</a>
+        <a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
+      </nav>
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">

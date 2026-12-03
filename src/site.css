@@ -477,14 +477,14 @@ button:disabled{opacity:.6;cursor:progress}
 
 /* ---------- Footer ---------- */
 .ftr{background:var(--dark);color:var(--on-dark);padding-top:clamp(80px, 10vw, 130px);overflow:hidden}
-.ftr-top{display:grid;grid-template-columns:1.4fr repeat(4, minmax(0,1fr));gap:40px 32px}
-.ftr-about p{color:color-mix(in srgb, var(--on-dark) 72%, transparent);max-width:34ch;margin-top:16px}
+.ftr-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px, 5vw, 80px);align-items:start}
+.ftr-say{font-family:var(--serif);font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.2;max-width:24ch}
+.ftr-about .social{margin-top:28px}
+.ftr-visit{display:grid;gap:12px;color:color-mix(in srgb, var(--on-dark) 72%, transparent)}
+.ftr-visit a,.ftr-links a{color:var(--on-dark);text-decoration:none}
+.ftr-visit a:hover,.ftr-links a:hover{color:var(--accent)}
+.ftr-links{display:grid;grid-template-columns:repeat(2, max-content);gap:12px 40px}
 .ftr-about .btns{margin-top:24px}
-.ftr h4{font-family:var(--serif);font-size:1.25rem;color:color-mix(in srgb, var(--on-dark) 55%, transparent);margin-bottom:14px}
-.ftr ul{display:grid;gap:10px}
-.ftr ul a{text-decoration:none}
-.ftr ul a:hover{color:var(--accent)}
-.ftr li small{display:block;color:color-mix(in srgb, var(--on-dark) 55%, transparent);font-size:.86rem}
 .social{display:flex;gap:10px;margin-top:18px}
 .social a{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-w);display:grid;place-items:center}
 .social a:hover{background:var(--light);color:var(--text)}
@@ -626,7 +626,7 @@ button:disabled{opacity:.6;cursor:progress}
 @media (max-width: 1180px){
   .nav,.hdr-cta .btn-line-w{display:none}
   .burger{display:inline-flex}
-  .ftr-top{grid-template-columns:1fr 1fr 1fr}
+  .ftr-top{grid-template-columns:1fr 1fr}
   .ftr-about{grid-column:1 / -1}
 }
 @media (max-width: 1000px){
@@ -690,7 +690,7 @@ button:disabled{opacity:.6;cursor:progress}
   .jcard .img{aspect-ratio:4/3}
   .step{grid-template-columns:1fr}
   .step .img{aspect-ratio:16/10}
-  .ftr-top{grid-template-columns:1fr 1fr}
+  .ftr-top{grid-template-columns:1fr}
   .acc-ref{display:none}
   .acc-b{padding-right:8px}
   .lb-t{display:none}
