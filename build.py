@@ -5,7 +5,7 @@
   python3 build.py --serve   build, then preview it at http://localhost:8080
 
 No packages to install: this uses only Python's standard library."""
-import json, os, re, shutil
+import hashlib, json, os, re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -858,16 +858,19 @@ def build_site():
         else:
             shutil.copy(f, DIST / f.name)
 
+    # Version tags make browsers fetch the new styles and scripts right after each update
+    ver = lambda f: hashlib.sha1((DIST / "assets" / f).read_bytes()).hexdigest()[:10]
+    css_v, js_v, data_v = ver("site.css"), ver("site.js"), ver("data.js")
     bodies = {}
     for slug, title, group, fn in PAGES:
         body = apply_times(fn())
         bodies[slug] = (title, group, body)
-        html = (head(title, '<link rel="stylesheet" href="/assets/site.css">', slug)
+        html = (head(title, f'<link rel="stylesheet" href="/assets/site.css?v={css_v}">', slug)
                 + f'\n<body data-page="{slug}">\n<a class="skip" href="#main">Skip to content</a>'
                 + apply_times(header(slug, group))
                 + f'\n<main id="main" tabindex="-1">{body}\n</main>'
                 + apply_times(footer())
-                + '\n<script src="/assets/data.js"></script>\n<script src="/assets/site.js"></script>\n</body>\n</html>\n')
+                + f'\n<script src="/assets/data.js?v={data_v}"></script>\n<script src="/assets/site.js?v={js_v}"></script>\n</body>\n</html>\n')
         (DIST / ("index.html" if slug == "home" else f"{slug}.html")).write_text(apply_times(html))
 
     pages = [slug for slug, *_ in PAGES if slug != "404"]
