@@ -44,13 +44,6 @@
     };
   }
   const fmtTime = (h, m) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
-  function rel(mins) {
-    if (mins < 60) return `Starts in ${mins} min`;
-    const hrs = Math.round(mins / 60);
-    if (hrs < 24) return `Starts in ${hrs} hour${hrs === 1 ? '' : 's'}`;
-    const days = Math.round(mins / 1440);
-    return `In ${days} day${days === 1 ? '' : 's'}`;
-  }
   function paintNext() {
     const n = nyNow();
     const nowMin = n.wd * 1440 + n.h * 60 + n.mi;
@@ -61,11 +54,16 @@
       const delta = (t - nowMin + WEEK) % WEEK || WEEK;
       if (!next || delta < next.delta) next = { ev, d, delta };
     }));
-    const dayWord = next.d === n.wd && next.delta < 1440 ? 'Today'
-      : next.d === (n.wd + 1) % 7 && next.delta < 2880 ? 'Tomorrow' : DAYS[next.d];
+    // Always the day's name ("Thursday, 5:00 PM"): "Today" reads wrong to someone up after midnight
     $$('[data-next-name]').forEach(el => { el.textContent = next.ev.name; });
-    $$('[data-next-when]').forEach(el => { el.textContent = `${dayWord}, ${fmtTime(next.ev.h, next.ev.m)}`; });
-    $$('[data-next-rel]').forEach(el => { el.textContent = rel(next.delta); el.hidden = false; });
+    $$('[data-next-when]').forEach(el => { el.textContent = `${DAYS[next.d]}, ${fmtTime(next.ev.h, next.ev.m)}`; });
+    $$('[data-next-where]').forEach(el => { el.textContent = next.ev.where || ''; el.hidden = !next.ev.where; });
+    $$('[data-next-link]').forEach(el => {
+      const dirs = next.ev.details === 'directions';
+      el.textContent = dirs ? 'Get directions' : 'Contact us for details';
+      el.href = dirs ? el.dataset.dirs : `${el.dataset.contact}?topic=${next.ev.topic || 'visit'}`;
+      if (dirs) { el.target = '_blank'; el.rel = 'noopener'; } else { el.removeAttribute('target'); el.removeAttribute('rel'); }
+    });
     $$('[data-next-now]').forEach(el => {
       el.hidden = !live;
       if (live) el.textContent = `${live.name} is happening now.`;

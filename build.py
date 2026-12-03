@@ -132,7 +132,7 @@ def header(page, group):
               <li><a href="{L('new-here')}" data-nav="new-here"{cur('new-here')}>I’m New<span>What your first Sunday looks like</span></a></li>
               <li><a href="{L('contact')}" data-nav="contact"{cur('contact')}>Contact Us<span>Email, address and map</span></a></li>
             </ul></div>
-            <a class="mega-card" href="{L('new-here')}">{im('bread', 500, '')}<small>Join us this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
+            <a class="mega-card" href="{L('new-here')}">{im('bread', 500, '')}<small>Happening this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
           </div>
         </li>
         <li class="nav-item"><a class="nav-link{act('meetings')}" href="{L('meetings')}" data-nav="meetings" data-group="meetings"{cur('meetings')}>Meetings</a></li>
@@ -171,7 +171,7 @@ def header(page, group):
       <div><h4>About</h4><a href="{L('about')}">Our Story</a><a href="{L('beliefs')}">What We Believe</a><a href="{L('home')}">Home</a></div>
       <div><h4>Ministries</h4><a href="{L('sunday-school')}">Sunday School</a><a href="{L('youth')}">Youth Meetings</a><a href="{L('mens-prayer')}">Men’s Prayer</a><a href="{L('ladies-prayer')}">Ladies’ Prayer</a><a href="{L('ministries')}">All ministries</a></div>
     </div>
-    <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p>6565 Stirling Rd, Davie, FL 33314</p></div>
+    <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
 </div>'''
@@ -295,14 +295,14 @@ def page_home():
   <div class="hero-in">
     <div class="hero-top">
       <button class="watch" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}"><span class="watch-ic">{PLAYC}</span><span class="watch-t"><small>Watch now</small><b>{NEW['title']}</b></span></button>
-      <aside class="toast" data-toast aria-label="Next gathering">
+      <aside class="toast" data-toast aria-label="Happening this week">
         <button class="toast-x" data-toast-close aria-label="Close">{CLOSE}</button>
-        <p class="toast-h"><i aria-hidden="true"></i>Join us this week</p>
+        <p class="toast-h">Happening this week</p>
         <p class="toast-name" data-next-name>Breaking of Bread</p>
         <p class="toast-when" data-next-when>Sunday, ⟦BB⟧</p>
-        <span class="pill" data-next-rel hidden></span>
+        <p class="toast-where" data-next-where>6565 Stirling Rd, Davie</p>
         <p class="toast-now" data-next-now hidden></p>
-        <p class="toast-addr">6565 Stirling Rd, Davie, FL 33314<br><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></p>
+        <a class="toast-link" data-next-link href="{DIRS}" data-dirs="{DIRS}" data-contact="{L('contact')}" target="_blank" rel="noopener">Get directions</a>
       </aside>
     </div>
     <h1 class="sr-only">Believers Assembly of South Florida</h1>
@@ -798,7 +798,8 @@ def apply_times(text):
     return text
 
 SCHEDULE_JS = "window.BASF_SCHEDULE=" + json.dumps([
-    {"name": m["name"], "days": m["days"], "h": int(m["time"][:2]), "m": int(m["time"][3:]), "len": m["minutes"]}
+    {"name": m["name"], "days": m["days"], "h": int(m["time"][:2]), "m": int(m["time"][3:]), "len": m["minutes"],
+     "where": m.get("where", ""), "details": m.get("details", "contact"), "topic": m.get("topic", "visit")}
     for m in CONFIG["meetings"].values()], ensure_ascii=False) + ";"
 
 FONT_FILES = [

@@ -12,6 +12,7 @@
     "facebook": "",
     "tiktok": ""
   },
+  "_meetings": "Each meeting: name, days, time, minutes, where (shown on the Home page card; leave \"\" if it changes) and details: \"directions\" shows a Get directions link, \"contact\" shows Contact us for details.",
   "meetings": {
     "sunday_school": {
       "name": "Sunday School",
@@ -19,7 +20,9 @@
         0
       ],
       "time": "09:00",
-      "minutes": 60
+      "minutes": 60,
+      "where": "6565 Stirling Rd, Davie",
+      "details": "directions"
     },
     "breaking_of_bread": {
       "name": "Breaking of Bread",
@@ -27,7 +30,9 @@
         0
       ],
       "time": "10:00",
-      "minutes": 80
+      "minutes": 80,
+      "where": "6565 Stirling Rd, Davie",
+      "details": "directions"
     },
     "family_bible_hour": {
       "name": "Family Bible Hour",
@@ -35,10 +40,12 @@
         0
       ],
       "time": "11:30",
-      "minutes": 60
+      "minutes": 60,
+      "where": "6565 Stirling Rd, Davie",
+      "details": "directions"
     },
     "ladies_prayer": {
-      "name": "Ladies’ Prayer (Zoom)",
+      "name": "Ladies’ Prayer",
       "days": [
         1,
         2,
@@ -47,7 +54,10 @@
         5
       ],
       "time": "17:00",
-      "minutes": 60
+      "minutes": 60,
+      "where": "Zoom",
+      "details": "contact",
+      "topic": "zoom"
     },
     "mens_prayer": {
       "name": "Men’s Prayer Meeting",
@@ -55,7 +65,9 @@
         3
       ],
       "time": "19:30",
-      "minutes": 75
+      "minutes": 75,
+      "where": "",
+      "details": "contact"
     },
     "bible_study": {
       "name": "Bible Study & Prayer",
@@ -63,7 +75,9 @@
         6
       ],
       "time": "19:30",
-      "minutes": 90
+      "minutes": 90,
+      "where": "",
+      "details": "contact"
     }
   }
 }
