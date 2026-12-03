@@ -289,8 +289,8 @@ def page_home():
         <p class="toast-addr">6565 Stirling Rd, Davie, FL 33314<br><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></p>
       </aside>
     </div>
-    <h1 class="hero-word"><span class="ln"><span>Come and see</span></span></h1>
-    <div class="hero-base"><span>John 1:39</span><a class="hero-down" href="#gathered" aria-label="Go to the next section">{DOWN}</a></div>
+    <h1 class="hero-word"><span class="ln"><span>Sundays at</span></span> <span class="ln"><span>⟦BB⟧</span></span></h1>
+    <div class="hero-base"><span>Breaking of Bread, 6565 Stirling Rd, Davie</span><a class="hero-down" href="#gathered" aria-label="Go to the next section">{DOWN}</a></div>
   </div>
 </section>
 
