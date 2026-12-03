@@ -5,13 +5,6 @@
   "_themes": "Choose one: gold (Black & Gold), midnight (Midnight & Brass), kasavu (Kasavu), palm (Palm & Coral), morning (Morning Light)",
   "contact_email": "southfloridabelieversassembly@gmail.com",
   "youtube_channel_id": "UCvNr1W1bMHUtd5GiijhSfKA",
-  "_social": "Links shown down the left side of the Home video. Leave one empty (\"\") to hide it.",
-  "social": {
-    "youtube": "https://www.youtube.com/channel/UCvNr1W1bMHUtd5GiijhSfKA",
-    "instagram": "",
-    "facebook": "",
-    "tiktok": ""
-  },
   "_meetings": "Each meeting: name, days, time, minutes, where (shown on the Home page card; leave \"\" if it changes) and details: \"directions\" shows a Get directions link, \"contact\" shows Contact us for details.",
   "meetings": {
     "sunday_school": {

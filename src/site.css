@@ -172,18 +172,16 @@ main:focus{outline:none}
 .hero-down svg{width:20px;height:20px}
 .hero-down:hover{background:color-mix(in srgb, var(--on-dark) 14%, transparent)}
 /* VOUS-style "Watch now" and side rails over the Home video */
-.watch{display:flex;align-items:center;gap:clamp(16px, 1.8vw, 26px);text-align:left;color:#fff}
+.watch{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(16px, 1.6vw, 24px);row-gap:10px;align-items:center;text-align:left;color:#fff}
+.watch-t{display:contents}
+.watch-ic{grid-column:1;grid-row:2;display:flex}
+.watch small{grid-column:2;grid-row:1}
 .watch-ic svg{width:clamp(46px, 4vw, 60px);height:clamp(46px, 4vw, 60px)}
 .watch small{display:block;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.8rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
-.watch b{display:block;margin-top:8px;font-weight:600;font-size:clamp(1.9rem, 3.3vw, 3.3rem);line-height:1;letter-spacing:-.035em}
+.watch b{grid-column:2;grid-row:2;display:block;font-weight:600;font-size:clamp(1.9rem, 3.3vw, 3.3rem);line-height:1;letter-spacing:-.035em}
 .watch:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
 .rail{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;text-decoration:none;transform:translateX(-50%)}
-.rail-l{left:calc(var(--pad) / 2 + 4px);top:calc(var(--hdr) + 36px)}
 .rail-r{left:calc(100% - var(--pad) / 2 - 4px);bottom:28px}
-.rail-l a{display:grid;place-items:center;width:34px;height:34px;color:#fff}
-.rail-l a svg{width:25px;height:25px}
-.rail-l a:hover{color:var(--accent)}
-.rail-line{display:block;width:1.5px;height:80px;background:currentColor;opacity:.85}
 .rail-txt{writing-mode:vertical-rl;transform:rotate(180deg);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.8rem;font-weight:600;letter-spacing:.34em;text-transform:uppercase}
 .tri3{display:flex;flex-direction:column;align-items:center;gap:10px}
 .tri3 i{display:block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid currentColor;opacity:.35}

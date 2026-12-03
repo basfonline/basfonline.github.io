@@ -75,9 +75,6 @@ SEARCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" 
 TOGGLE = ('<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>'
           '<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>')
 PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-6.6-5.7-6.6-11.1a6.6 6.6 0 0 1 13.2 0c0 5.4-6.6 11.1-6.6 11.1z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10.1" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
-IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.4" cy="6.6" r="1.25" fill="currentColor"/></svg>'
-FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21z" fill="currentColor"/></svg>'
-TT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.1 4v3a7.3 7.3 0 0 1-4.1-1.3v6.4a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.7 2.4V3z" fill="currentColor"/></svg>'
 CROSS = '<svg viewBox="0 0 20 30" aria-hidden="true"><path d="M8 0h4v8h8v4h-8v18H8V12H0V8h8z" fill="currentColor"/></svg>'
 DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 CHEVR = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -277,9 +274,6 @@ def loader_html():
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
     NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
-    icons = {"youtube": (YTI, "YouTube"), "instagram": (IG, "Instagram"), "facebook": (FB, "Facebook"), "tiktok": (TT, "TikTok")}
-    social = "".join(f'<a href="{url}" target="_blank" rel="noopener" aria-label="{icons[k][1]}">{icons[k][0]}</a>'
-                     for k, url in CONFIG.get("social", {}).items() if url and k in icons)
     paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
                     for slug, c, k, alt, line in PATHS)
     return f'''
@@ -289,7 +283,6 @@ def page_home():
     <img class="hero-still" src="https://i.ytimg.com/vi/{NEW['id']}/maxresdefault.jpg" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{NEW['id']}/hqdefault.jpg'">
     <div class="m-grain"></div>
   </div>
-  <div class="rail rail-l">{social}<span class="rail-line" aria-hidden="true"></span><span class="rail-txt" aria-hidden="true">Follow</span></div>
   <a class="rail rail-r" href="#visit" aria-label="Scroll down to discover more"><span class="tri3" aria-hidden="true"><i></i><i></i><i></i></span><span class="rail-txt">Discover</span><span class="rail-line"></span><span class="rail-cross">{CROSS}</span><span class="tri-big"></span></a>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
   <div class="hero-in">
