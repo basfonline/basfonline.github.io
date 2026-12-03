@@ -1,0 +1,49 @@
+# Publishes the website to GitHub Pages (the free github.io address) after every change,
+# and again after new sermons or video clips are saved. On github.io the contact form
+# opens the visitor's email app, because there is no server to send it.
+#
+# When the site moves to Cloudflare and the church domain (DEPLOY.md), delete this file and
+# turn off Pages in Settings → Pages, so there is only one copy of the site.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Update messages from YouTube", "Prepare hero videos"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build the site
+        run: python3 build.py
+        env:
+          SITE_HOST: github-pages
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

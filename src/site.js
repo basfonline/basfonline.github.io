@@ -497,6 +497,10 @@
           window.location.href = `mailto:${form.dataset.fallback || 'southfloridabelieversassembly@gmail.com'}?subject=${encodeURIComponent(data.topic + ' (from the website)')}&body=${encodeURIComponent(data.message + '\n\n' + data.name + '\n' + data.email)}`;
           out.textContent = 'We couldn’t send it from the website, so your email app should open with the message ready to send.';
         };
+        if (!form.dataset.endpoint) {        // github.io copy: no server, so hand it to the email app
+          mailto(); out.textContent = 'Your email app should open with your message ready. Press send there to reach us.';
+          btn.disabled = false; btn.textContent = 'Send message'; return;
+        }
         try {
           const res = await fetch(form.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
           const json = await res.json().catch(() => ({}));

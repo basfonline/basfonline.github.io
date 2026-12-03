@@ -20,9 +20,14 @@ Use the **church Gmail** for both, not a personal email, so the site never depen
 
 ## 2. Put the code on GitHub (15 minutes)
 
-> **Already built in a volunteer's own GitHub account?** Don't copy it. Move it, so the history and
-> the automatic jobs come along: in that repository, *Settings → General → Danger Zone → Transfer
-> ownership*, and enter the church's GitHub account. Then skip to step 3.
+> **Already on GitHub under a volunteer?** Don't copy it; hand it over, so the history and the
+> automatic jobs come along.
+> - If it's in a GitHub **organization** (for example `basfonline`): *Organization → People → Invite
+>   member*, invite the church's account with the **Owner** role, and once accepted, remove the volunteer.
+> - If it's in a volunteer's **personal** account: in the repository, *Settings → General → Danger
+>   Zone → Transfer ownership*, and enter the church's GitHub account.
+>
+> Then skip to step 3.
 
 1. On GitHub, click **New repository**. Name it `website`. Private is fine. Don't add a README.
 2. Upload this folder. The easiest way is **GitHub Desktop** (free): *File → Add local repository*,
@@ -57,6 +62,10 @@ From now on, every change committed on GitHub goes live by itself.
 
 > Until step 6, the contact form can't send email yet. It opens the visitor's own email
 > app instead, so nothing is lost.
+
+> **Was the site on GitHub Pages (a github.io address) until now?** Once the Cloudflare address works,
+> delete `.github/workflows/github-pages.yml` and turn Pages off in *Settings → Pages*, so there is
+> only one copy of the site.
 
 ## 4. Store the Home page videos (5 minutes)
 

@@ -5,7 +5,7 @@
   python3 build.py --serve   build, then preview it at http://localhost:8080
 
 No packages to install: this uses only Python's standard library."""
-import json, re, shutil
+import json, os, re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -16,6 +16,10 @@ VIDEO_DIR = ROOT / "assets" / "video"
 DIST = ROOT / "dist"          # the website that gets published
 PREVIEW = ROOT / "preview"    # one-file preview to share for feedback
 CONFIG = json.loads((CONTENT / "site.json").read_text())
+# Where the site is hosted. "cloudflare" (the default) sends contact-form messages through worker/index.js.
+# "github-pages" is the free github.io copy: no server, so the form opens the visitor's email app,
+# and search engines are asked to skip it so Google keeps pointing at the church domain.
+HOST = os.environ.get("SITE_HOST", "cloudflare")
 
 CSS = (SRC / "site.css").read_text()
 JS = (SRC / "site.js").read_text()
@@ -721,7 +725,7 @@ def page_contact():
         <a href="{YT}" target="_blank" rel="noopener"><small>Watch</small><b>Believers Assembly on YouTube</b><span class="row-go">{ARROW}</span></a>
       </div>
     </div>
-    <form class="form" data-note-form data-endpoint="/api/contact" data-fallback="{EMAIL}" novalidate>
+    <form class="form" data-note-form data-endpoint="{'/api/contact' if HOST == 'cloudflare' else ''}" data-fallback="{EMAIL}" novalidate>
       <h3 class="t-h3">Send us a note</h3>
       <p>We read every message and reply by email.</p>
       <div class="two">
@@ -813,6 +817,7 @@ def head(title, css, slug="home", favicon="/assets/favicon.svg"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{'<meta name="robots" content="noindex">' if HOST != "cloudflare" else ""}
 <title>{title}</title>
 <meta name="description" content="{DESC}">
 <meta name="theme-color" content="{THEMES[THEME]}">
@@ -876,7 +881,7 @@ def build_preview(bodies):
     css = f"<style>{font_css(inline=True)}{CSS}</style>"
     html = (head("Believers Assembly of South Florida | Davie, FL", css, "home", favicon)
             .replace(f'<html lang="en" data-theme="{THEME}">', f'<html lang="en" data-theme="{THEME}" data-bundle="1">')
-            .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')   # drafts stay out of Google
+            .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">' if HOST == "cloudflare" else '<meta charset="utf-8">')   # drafts stay out of Google
             + '\n<body data-page="home">\n<a class="skip" href="#main">Skip to content</a>'
             + to_hash(apply_times(header("", ""))).replace('aria-current="page"', '')
             + '\n<main id="main" tabindex="-1"></main>'
@@ -917,6 +922,6 @@ if __name__ == "__main__":
     size = build_preview(bodies)
     clips = local_clips()
     print(f"Built {len(PAGES)} pages into dist/  |  preview: preview/believers-assembly-preview.html ({size // 1024} KB)")
-    print(f"Theme: {THEME}  |  Form messages go to: {EMAIL}  |  Hero videos stored locally: {len(clips)} of {len(CLIPS)}")
+    print(f"Host: {HOST}  |  Theme: {THEME}  |  Form messages go to: {EMAIL}  |  Hero videos stored locally: {len(clips)} of {len(CLIPS)}")
     if "--serve" in sys.argv:
         serve()
