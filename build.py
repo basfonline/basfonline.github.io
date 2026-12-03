@@ -264,9 +264,6 @@ def page_home():
     <div class="m-grain"></div>
   </div>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
-  <div class="hero-mid">
-    <nav class="hero-tabs" aria-label="Start here"><a href="{L('new-here')}">New Here</a><a href="{L('ministries')}">Ministries</a><a href="{L('about')}">About Us</a></nav>
-  </div>
   <div class="hero-in">
     <div class="hero-top">
       <aside class="toast" data-toast aria-label="Next gathering">
