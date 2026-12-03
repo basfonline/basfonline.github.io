@@ -87,8 +87,9 @@ LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="
 def WORDMARK(open_=False):
     """BASF wordmark. Each letter unfolds into its word: B-elievers A-ssembly of S-outh F-lorida."""
     o = " open" if open_ else ""
-    return (f'<span class="lw{o}" aria-hidden="true">B<span class="r">elievers&nbsp;</span>A<span class="r">ssembly&nbsp;</span>'
-            '<span class="r">of&nbsp;</span>S<span class="r">outh&nbsp;</span>F<span class="r">lorida</span></span>')
+    r = lambda t: f'<span class="r"><span>{t}</span></span>'
+    return (f'<span class="lw{o}" aria-hidden="true">B{r("elievers&nbsp;")}A{r("ssembly&nbsp;")}{r("of&nbsp;")}'
+            f'S{r("outh&nbsp;")}F{r("lorida")}</span>')
 
 def L(slug):
     return "/" if slug == "home" else f"/{slug}"

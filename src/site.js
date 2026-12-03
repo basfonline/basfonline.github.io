@@ -111,11 +111,6 @@
 
   // ---------- Header, dropdowns, full-screen menu ----------
   const header = $('.hdr');
-  // BASF wordmark: measure each hidden word so it can unfold to exactly its own width
-  const sizeWordmarks = () => $$('.lw .r').forEach(r => r.style.setProperty('--w', (r.scrollWidth / parseFloat(getComputedStyle(r).fontSize) + .06).toFixed(3) + 'em'));
-  sizeWordmarks();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeWordmarks);
-  window.addEventListener('resize', sizeWordmarks);
 
   const onScroll = () => header && header.classList.toggle('solid', window.scrollY > 40 || document.body.classList.contains('menu-open'));
   window.addEventListener('scroll', onScroll, { passive: true });
