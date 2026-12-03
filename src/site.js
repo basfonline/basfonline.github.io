@@ -192,22 +192,21 @@
     </button>`;
   }
 
-  // ---------- Home hero: one looping clip, with Scripture appearing word by word ----------
-  // Two copies of the clip cross-fade at the end of each loop, so the loop never jumps, and each
-  // new loop brings the next line. If video is blocked (Low Power Mode, data saver), the still
-  // frame shows, the lines keep changing on a timer, and the video tries again after the first tap.
+  // ---------- Home hero: the latest message, muted, in black and white, with Scripture word by word ----------
+  // The newest YouTube message plays silently behind the page (like a sermon loop). Until it is
+  // actually playing, and whenever YouTube can't play it (blocked, data saver, reduced motion), the
+  // message's still frame shows instead. A new line of Scripture appears every few seconds.
   function prepVideo(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   }
   function initHero(root) {
-    const box = $('[data-hero-loop]', root), words = $('[data-hero-words]', root);
-    if (!box || !words) return () => {};
-    const vids = $$('video', box), toggle = $('[data-hero-toggle]', root), html = document.documentElement;
-    const phrases = JSON.parse(words.dataset.phrases || '[]');
-    let cur = 0, fading = false, playing = false, started = false, alive = true, inView = true;
-    let paused = reduce || saveData, pi = -1, outT = 0, cycleT = 0, fadeT = 0;
-    vids.forEach(v => { prepVideo(v); v.loop = false; });
+    const box = $('[data-hero-yt]', root), words = $('[data-hero-words]', root);
+    if (!box) return () => {};
+    const toggle = $('[data-hero-toggle]', root), html = document.documentElement;
+    const phrases = words ? JSON.parse(words.dataset.phrases || '[]') : [];
+    const CYCLE = 9000;
+    let alive = true, paused = reduce || saveData, pi = -1, outT = 0, cycleT = 0, started = false, frame = null, inView = true;
 
     const render = i => {
       const [text, ref] = phrases[i], list = text.split(' ');
@@ -220,63 +219,61 @@
       clearTimeout(outT); clearTimeout(cycleT);
       pi = (pi + 1) % phrases.length; render(pi);
       if (paused) return;
-      const v = vids[cur], len = playing && isFinite(v.duration) && v.duration > 4 ? v.duration : 9;
-      outT = setTimeout(() => words.classList.add('out'), Math.max(3800, (len - 1.8) * 1000));
-      if (!playing) cycleT = setTimeout(show, len * 1000);
+      outT = setTimeout(() => words.classList.add('out'), CYCLE - 1600);
+      cycleT = setTimeout(show, CYCLE);
     };
     const begin = () => {
       if (!alive || started) return;
       if (html.classList.contains('intro-on')) { cycleT = setTimeout(begin, 250); return; }
       started = true; show();
     };
-    const crossfade = () => {
-      if (fading || !alive || paused) return;
-      fading = true;
-      const from = vids[cur], to = vids[1 - cur];
-      try { to.currentTime = 0; } catch (e) {}
-      const swap = () => {
-        to.classList.add('on'); from.classList.remove('on'); cur = 1 - cur; show();
-        fadeT = setTimeout(() => { from.pause(); fading = false; }, 1300);
-      };
-      const p = to.play();
-      if (p) p.then(swap).catch(() => { try { from.currentTime = 0; from.play().catch(() => {}); } catch (e) {} fading = false; show(); });
-      else swap();
+
+    // YouTube player, controlled through postMessage (no extra script to download)
+    const send = func => { try { frame && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} };
+    const onMsg = e => {
+      if (!frame || e.source !== frame.contentWindow) return;
+      let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      if (!d) return;
+      const state = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
+      if (state === 1) box.classList.add('playing');
     };
-    vids.forEach(v => {
-      v.addEventListener('timeupdate', () => {
-        if (v !== vids[cur] || !isFinite(v.duration)) return;
-        if (v.duration - v.currentTime < 1.25) crossfade();
+    const load = () => {
+      if (frame || location.protocol === 'file:') return;   // YouTube refuses to play inside a file opened from disk
+      const id = encodeURIComponent(box.dataset.heroYt), start = parseInt(box.dataset.start, 10) || 0;
+      frame = document.createElement('iframe');
+      frame.className = 'hero-ytf'; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
+      frame.title = 'Latest message, playing silently in the background';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}` +
+        `&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&fs=0&start=${start}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      frame.addEventListener('load', () => {
+        try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
       });
-      v.addEventListener('ended', () => { if (v === vids[cur]) crossfade(); });
-    });
-    vids[0].addEventListener('playing', () => {
-      if (playing) return;
-      playing = true; clearTimeout(cycleT);
-      if (!started) begin();
-    });
-    const play = () => { const p = vids[cur].play(); if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') retryOnTap(); }); };
-    const retryOnTap = () => document.addEventListener('pointerdown', () => { if (alive && !paused) play(); }, { capture: true, once: true });
+      window.addEventListener('message', onMsg);
+      box.appendChild(frame);
+    };
     const setPaused = p => {
       paused = p;
       if (toggle) { toggle.setAttribute('aria-pressed', p ? 'true' : 'false'); toggle.setAttribute('aria-label', p ? 'Play background video' : 'Pause background video'); }
-      if (p) { vids.forEach(v => v.pause()); clearTimeout(outT); clearTimeout(cycleT); words.classList.remove('out'); }
-      else { play(); if (!playing) cycleT = setTimeout(show, 4000); }
+      if (p) { send('pauseVideo'); clearTimeout(outT); clearTimeout(cycleT); if (words) words.classList.remove('out'); }
+      else { if (frame) send('playVideo'); else load(); cycleT = setTimeout(show, 2500); }
     };
 
-    const watchdog = setTimeout(begin, 3000);   // nothing playing yet: start the lines anyway
     if (paused) { setPaused(true); if (phrases.length) render(0); }
-    else play();
+    else load();
+    const watchdog = setTimeout(begin, 1200);
     const onToggle = () => setPaused(!paused);
     toggle && toggle.addEventListener('click', onToggle);
     let io = null;
     if ('IntersectionObserver' in window) {
-      io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!paused) inView ? vids[cur].play().catch(() => {}) : vids.forEach(v => v.pause()); }, { threshold: .05 });
+      io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!paused && frame) send(inView ? 'playVideo' : 'pauseVideo'); }, { threshold: .05 });
       io.observe(box);
     }
     return () => {
-      alive = false; [outT, cycleT, fadeT, watchdog].forEach(clearTimeout);
+      alive = false; [outT, cycleT, watchdog].forEach(clearTimeout);
       io && io.disconnect(); toggle && toggle.removeEventListener('click', onToggle);
-      vids.forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
+      window.removeEventListener('message', onMsg);
+      if (frame) frame.remove();
     };
   }
 

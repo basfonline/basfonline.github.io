@@ -236,6 +236,15 @@ HERO_WORDS = [
     ("Believe on the Lord Jesus Christ", "Acts 16:31"),
 ]
 
+def bg_start(m):
+    """Start the muted background a fifth of the way into the message, past the opening."""
+    try:
+        parts = [int(x) for x in m.get("dur", "").split(":")]
+        secs = parts[0] * 60 + parts[1] if len(parts) == 2 else parts[0] * 3600 + parts[1] * 60 + parts[2]
+        return int(secs * .2)
+    except (ValueError, IndexError):
+        return 60
+
 def hero_video():
     """The Home page clip: our own copy once scripts/prepare_videos.sh has run, else Mixkit's."""
     if (VIDEO_DIR / f"hero-{HERO_CLIP}.mp4").exists():
@@ -252,6 +261,7 @@ PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
 
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
+    NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
     intro = "".join(f'<div class="intro-f" style="background:var(--tone-{c})"><img src="{u(k, 700)}" alt=""></div>'
                     for k, c in [("praygroup", 1), ("bread", 2), ("girls", 3), ("openbible", 4), ("family", 0)])
     paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
@@ -259,19 +269,17 @@ def page_home():
     return f'''
 <div class="intro" data-intro aria-hidden="true">{intro}</div>
 <section class="hero" aria-label="Welcome">
-  <div class="hero-media" data-hero-loop aria-hidden="true">
-    <video class="on" muted playsinline webkit-playsinline autoplay preload="auto" poster="{hero_video()[1]}"><source src="{hero_video()[0]}" type="video/mp4"></video>
-    <video muted playsinline webkit-playsinline preload="auto"><source src="{hero_video()[0]}" type="video/mp4"></video>
+  <div class="hero-media hero-yt" data-hero-yt="{NEW['id']}" data-start="{bg_start(NEW)}" aria-hidden="true">
+    <img class="hero-still" src="https://i.ytimg.com/vi/{NEW['id']}/maxresdefault.jpg" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{NEW['id']}/hqdefault.jpg'">
     <div class="m-grain"></div>
   </div>
-  <p class="hero-words" data-hero-words data-phrases="{html_escape(json.dumps(HERO_WORDS))}" aria-hidden="true"></p>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
+  <div class="hero-mid">
+    <p class="hero-words" data-hero-words data-phrases="{html_escape(json.dumps(HERO_WORDS))}" aria-hidden="true"></p>
+    <nav class="hero-tabs" aria-label="Start here"><a href="{L('new-here')}">New Here</a><a href="{L('ministries')}">Ministries</a><a href="{L('about')}">About Us</a></nav>
+  </div>
   <div class="hero-in">
     <div class="hero-top">
-      <div>
-        <p class="hero-lead">Believers Assembly of South Florida. A Bible-centered assembly of families, gathered in the name of the Lord Jesus in Davie since 1990.</p>
-        <div class="btns"><a class="btn btn-gold" href="{L('new-here')}">I’m New</a><a class="btn btn-ghost" href="{L('watch')}">{PLAYC} Watch Messages</a></div>
-      </div>
       <aside class="toast" data-toast aria-label="Next gathering">
         <button class="toast-x" data-toast-close aria-label="Close">{CLOSE}</button>
         <p class="toast-h"><i aria-hidden="true"></i>Join us this week</p>
@@ -283,7 +291,7 @@ def page_home():
       </aside>
     </div>
     <h1 class="hero-word"><span class="ln"><span>Sundays at</span></span> <span class="ln"><span>⟦BB⟧</span></span></h1>
-    <div class="hero-base"><a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie, FL</span></a><a class="hero-down" href="#welcome" aria-label="Go to the next section">{DOWN}</a></div>
+    <div class="hero-base"><a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie, FL</span></a><button class="hero-now" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}">{PLAYC}<span><small>Now playing</small>{NEW['title']}</span></button><a class="hero-down" href="#welcome" aria-label="Go to the next section">{DOWN}</a></div>
   </div>
 </section>
 
