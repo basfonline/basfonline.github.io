@@ -85,11 +85,13 @@ LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="
         '<path d="M14.5 34h15M18.5 37.2h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></svg>')
 
 def WORDMARK(open_=False):
-    """BASF wordmark. Each letter unfolds into its word: B-elievers A-ssembly of S-outh F-lorida."""
-    o = " open" if open_ else ""
-    r = lambda t: f'<span class="r"><span>{t}</span></span>'
-    return (f'<span class="lw{o}" aria-hidden="true">B{r("elievers&nbsp;")}A{r("ssembly&nbsp;")}{r("of&nbsp;")}'
-            f'S{r("outh&nbsp;")}F{r("lorida")}</span>')
+    """BASF wordmark. In the header, B A S F rolls up and away as the page scrolls, and the full name
+    rolls up into its place, word by word (and back again at the top). Elsewhere it is the full name."""
+    if open_:
+        return '<span class="lw open" aria-hidden="true">Believers Assembly of South Florida</span>'
+    a = "".join(f'<i style="--i:{n}">{c}</i>' for n, c in enumerate("BASF"))
+    b = "".join(f'<i style="--i:{n}">{w}</i>' for n, w in enumerate("Believers Assembly of South Florida".split()))
+    return f'<span class="wmr" aria-hidden="true"><span class="wmr-a">{a}</span><span class="wmr-b">{b}</span></span>'
 
 def L(slug):
     return "/" if slug == "home" else f"/{slug}"

@@ -110,16 +110,20 @@ main:focus{outline:none}
    (BELIEVERS ASSEMBLY OF SOUTH FLORIDA) while the whole mark eases down to a small, tracked logotype.
    Size changes use transform (smooth on every device); the words open with grid columns (0fr to 1fr),
    which animates to each word's exact width with nothing to measure. */
-.wm{--wm-fs:1.9rem;--wm-s:.54;--wm-ease:cubic-bezier(.65,.05,.25,1)}
+.wm{--wm-fs:1.9rem;--wm-s:.54;--wm-ease:cubic-bezier(.2,.8,.2,1);--roll:44px}
 .lw{display:inline-flex;align-items:baseline;white-space:nowrap;font-family:var(--serif);font-size:var(--wm-fs);line-height:1;letter-spacing:.07em;text-transform:uppercase}
-.lw .r{display:inline-grid;flex-shrink:0;grid-template-columns:0fr;opacity:0;transition:grid-template-columns .75s var(--wm-ease), opacity .45s ease}
-.lw .r > span{overflow:hidden;min-width:0}
-.lw .r:nth-of-type(2){transition-delay:.035s}.lw .r:nth-of-type(3){transition-delay:.07s}.lw .r:nth-of-type(4){transition-delay:.105s}.lw .r:nth-of-type(5){transition-delay:.14s}
-.hdr.solid .lw .r,.lw.open .r{grid-template-columns:1fr;opacity:1}
-.hdr .wm{position:relative;display:block;flex:none;width:calc(var(--wm-fs) * 2.75);height:44px}
-.hdr .lw{position:absolute;left:0;top:50%;width:max-content;transform-origin:0 50%;transform:translateY(-50%) scale(1);transition:transform .75s var(--wm-ease)}
-.hdr.solid .lw{transform:translateY(-50%) scale(var(--wm-s))}
 .lw.open{font-size:1rem}
+/* Header: BASF rolls up and out, the full name rolls up in (transforms only, so it stays smooth) */
+.hdr .wm{position:relative;display:block;flex:none;width:calc(var(--wm-fs) * 2.75);height:var(--roll)}
+.wmr{position:absolute;left:0;top:0;display:grid;align-items:center;width:max-content;height:var(--roll);overflow:hidden;font-family:var(--serif);line-height:1.2;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.wmr > span{grid-area:1 / 1;display:flex}
+.wmr-a{font-size:var(--wm-fs)}
+.wmr-b{gap:.34em;font-size:calc(var(--wm-fs) * var(--wm-s))}
+.wmr i{display:inline-block;font-style:normal;transition:transform .42s var(--wm-ease), opacity .3s ease}
+.wmr-a i{transition-delay:calc(70ms + var(--i) * 22ms)}
+.wmr-b i{opacity:0;transform:translateY(var(--roll));transition-delay:calc(var(--i) * 18ms)}
+.hdr.solid .wmr-a i{opacity:0;transform:translateY(calc(var(--roll) * -1));transition-delay:calc(var(--i) * 22ms)}
+.hdr.solid .wmr-b i{opacity:1;transform:none;transition-delay:calc(60ms + var(--i) * 32ms)}
 .nav{display:flex;align-items:center;gap:2px}
 .nav-item{position:relative}
 .nav-link{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 15px;border-radius:999px;font-weight:600;font-size:.98rem;letter-spacing:-.01em;text-decoration:none;transition:background-color .2s}
@@ -693,7 +697,7 @@ button:disabled{opacity:.6;cursor:progress}
   .tools{flex-direction:column;align-items:stretch}
   .search{flex-basis:auto}
 }
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce){.wmr i{transition-duration:0s !important;transition-delay:0s !important}
   *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
   }
 @media (hover:none){.ev-nav{display:none !important}}
