@@ -1,0 +1,62 @@
+{
+  "_read_me": "Change the website's settings here. After you save, the site rebuilds by itself. Times use the 24-hour clock (17:00 = 5:00 PM). Days: 0 = Sunday, 1 = Monday ... 6 = Saturday.",
+  "domain": "believersassemblysf.org",
+  "theme": "gold",
+  "_themes": "Choose one: gold (Black & Gold), midnight (Midnight & Brass), kasavu (Kasavu), palm (Palm & Coral), morning (Morning Light)",
+  "contact_email": "southfloridabelieversassembly@gmail.com",
+  "youtube_channel_id": "UCvNr1W1bMHUtd5GiijhSfKA",
+  "meetings": {
+    "sunday_school": {
+      "name": "Sunday School",
+      "days": [
+        0
+      ],
+      "time": "09:00",
+      "minutes": 60
+    },
+    "breaking_of_bread": {
+      "name": "Breaking of Bread",
+      "days": [
+        0
+      ],
+      "time": "10:00",
+      "minutes": 80
+    },
+    "family_bible_hour": {
+      "name": "Family Bible Hour",
+      "days": [
+        0
+      ],
+      "time": "11:30",
+      "minutes": 60
+    },
+    "ladies_prayer": {
+      "name": "Ladies’ Prayer (Zoom)",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "time": "17:00",
+      "minutes": 60
+    },
+    "mens_prayer": {
+      "name": "Men’s Prayer Meeting",
+      "days": [
+        3
+      ],
+      "time": "19:30",
+      "minutes": 75
+    },
+    "bible_study": {
+      "name": "Bible Study & Prayer",
+      "days": [
+        6
+      ],
+      "time": "19:30",
+      "minutes": 90
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Old Wix addresses -> new pages, so existing links and Google results keep working.
+/faith        /beliefs   301
+/contact-us   /contact   301
+/home         /          301
+/index        /          301

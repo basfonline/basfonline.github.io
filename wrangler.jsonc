@@ -1,0 +1,29 @@
+// Cloudflare settings for the Believers Assembly website.
+// Cloudflare reads this file every time it publishes the site.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "believers-assembly",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+
+  // The website itself: everything build.py writes into dist/.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the contact form runs code; every other request is served as a plain file.
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Contact form email. Turned on in step 6 of DEPLOY.md, once Email Routing is enabled and
+  // the Gmail below is verified: delete the two slashes at the start of the next line.
+  // Until then the form opens the visitor's own email app instead.
+  // "send_email": [{ "name": "EMAIL", "destination_address": "southfloridabelieversassembly@gmail.com" }],
+  "vars": {
+    "TO_ADDRESS": "southfloridabelieversassembly@gmail.com",
+    "FROM_ADDRESS": "website@believersassemblysf.org"
+  },
+
+  "observability": { "enabled": true }
+}

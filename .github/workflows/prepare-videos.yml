@@ -1,0 +1,27 @@
+# Run once from the Actions tab: downloads and compresses the Home page video clips
+# into assets/video so the site serves its own copies. Safe to run again.
+name: Prepare hero videos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download and compress clips
+        run: bash scripts/prepare_videos.sh
+      - name: Save them to the site
+        run: |
+          git add assets/video
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "Website bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Store hero video clips with the site"
+          git push

@@ -1,0 +1,921 @@
+#!/usr/bin/env python3
+"""Builds the Believers Assembly of South Florida website.
+
+  python3 build.py           build the site into dist/ and a one-file preview into preview/
+  python3 build.py --serve   build, then preview it at http://localhost:8080
+
+No packages to install: this uses only Python's standard library."""
+import json, re, shutil
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / "src"
+CONTENT = ROOT / "content"
+STATIC = ROOT / "static"
+VIDEO_DIR = ROOT / "assets" / "video"
+DIST = ROOT / "dist"          # the website that gets published
+PREVIEW = ROOT / "preview"    # one-file preview to share for feedback
+CONFIG = json.loads((CONTENT / "site.json").read_text())
+
+CSS = (SRC / "site.css").read_text()
+JS = (SRC / "site.js").read_text()
+
+EMAIL = CONFIG["contact_email"]
+YT = f"https://www.youtube.com/channel/{CONFIG['youtube_channel_id']}"
+DIRS = "https://www.google.com/maps/dir/?api=1&amp;destination=6565+Stirling+Rd+Davie+FL+33314"
+MAP = "https://www.google.com/maps?q=6565+Stirling+Rd,+Davie,+FL+33314&amp;z=15&amp;output=embed"
+
+IMG = {   # To use your own photo: put it in static/photos/ and write "photos/name.jpg" instead of the id
+    "bread": "1520629716099-d147346eb224",      # bread and cup on linen
+    "kerala": "1593693411515-c20261bcad6e",     # houseboat on Kerala backwaters
+    "friends": "1511632765486-a01980e01a18",    # friends, arms around shoulders, sunset
+    "girls": "1663162550932-f67b561e656f",      # two young women reading Bibles on grass
+    "child": "1745162829464-c3487261f90d",      # child reading the Bible
+    "manhands": "1437603568260-1950d3ca6eab",   # man's hands on an open Bible
+    "woman": "1475938476802-32a7e851dad1",      # woman praying
+    "praygroup": "1609234656388-0ff363383899",  # group praying, arms around each other
+    "hymns": "1536777525605-e146b6cef617",      # 'Hymns of Faith' hymnal
+    "palms": "1572268725773-9a8a8af24e27",      # palm trees from below
+    "benches": "1761671595934-4737d86dba1f",    # quiet room, people praying on benches (B&W)
+    "holybible": "1600019246742-3b66977db044",  # hands holding a Holy Bible
+    "openbible": "1504052434569-70ad5836ab65",  # open Bible in hand
+    "family": "1762158007944-81c9db8df85f",     # families and small children in a meeting room
+    "handsbible": "1645620549807-0aea79c18482", # two people praying over a Bible
+}
+
+def u(key, w=1400):
+    """Photo address. Stock photos are Unsplash ids; your own photos go in static/photos/
+    and are written here as "photos/your-file.jpg"."""
+    v = IMG[key]
+    if v.startswith("photos/"):
+        return "/" + v
+    return f"https://images.unsplash.com/photo-{v}?auto=format&amp;fit=crop&amp;w={w}&amp;q=72"
+
+def im(key, w, alt, eager=False, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<img{c} src="{u(key, w)}" alt="{alt}" {load} decoding="async">'
+
+# ---------- icons ----------
+ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CHEV = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l15 8.5-15 8.5z" fill="currentColor"/></svg>'
+PLAYC = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.2 6.6l5 3.4-5 3.4z" fill="currentColor"/></svg>'
+CAL = '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3.5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 7.5h14M6 2v3M12 2v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+CLOSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+PLUS = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+YTI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z" fill="currentColor"/></svg>'
+MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+SEARCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+TOGGLE = ('<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>'
+          '<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>')
+DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CHEVR = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+        '<path d="M13.4 30.2a8.6 8.6 0 0 1 17.2 0" fill="none" stroke="#F0B23C" stroke-width="2.2"/>'
+        '<path d="M8.8 30.2h26.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+        '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+        '<path d="M14.5 34h15M18.5 37.2h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></svg>')
+
+def L(slug):
+    return "/" if slug == "home" else f"/{slug}"
+
+def acc(title, body, ref="", open_=False):
+    r = f'<span class="acc-ref">{ref}</span>' if ref else ""
+    o = " open" if open_ else ""
+    return (f'<details class="acc"{o}><summary><span class="acc-t">{title}</span>{r}'
+            f'<span class="acc-i" aria-hidden="true">{PLUS}</span></summary><div class="acc-b">{body}</div></details>')
+
+# ---------- messages (from the assembly's YouTube channel, Nov 2026) ----------
+MESSAGES = sorted(json.loads((CONTENT / "messages.json").read_text()), key=lambda m: m.get("published", ""), reverse=True)
+THEMER = '<div class="themer"><div class="themer-panel" role="group" aria-label="Color theme"><p>Try a color theme</p><button class="themer-opt" data-theme="gold" aria-pressed="true"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#F0B23C"></i><i style="background:#F1F0EC"></i></span><b>Black &amp; Gold</b><small>Cinematic, like NYICA and Bethel</small></button><button class="themer-opt" data-theme="midnight" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0C1A2B"></i><i style="background:#C9A45C"></i><i style="background:#EFEBE2"></i></span><b>Midnight &amp; Brass</b><small>Deep navy with warm brass, classic and calm</small></button><button class="themer-opt" data-theme="kasavu" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#3A0E13"></i><i style="background:#D4A23C"></i><i style="background:#F4ECDD"></i></span><b>Kasavu</b><small>Kerala cream and gold, with deep maroon</small></button><button class="themer-opt" data-theme="palm" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0B2B25"></i><i style="background:#FF7F5C"></i><i style="background:#EDF2EE"></i></span><b>Palm &amp; Coral</b><small>South Florida palm green with sunset coral</small></button><button class="themer-opt" data-theme="morning" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#1D3352"></i><i style="background:#FFDA7E"></i><i style="background:#B7D1E6"></i></span><b>Morning Light</b><small>Soft colors on warm white, like the Quaker School</small></button></div><button class="themer-btn" aria-expanded="false"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#0C1A2B"></i><i style="background:#3A0E13"></i><i style="background:#0B2B25"></i><i style="background:#1D3352"></i></span><span>Colors: <span data-theme-name>Black &amp; Gold</span></span></button></div>'
+MSG_JS = "window.BASF_MESSAGES=" + json.dumps(
+    [{k: m.get(k, "") for k in ("id", "title", "speaker", "day", "date", "dur")} for m in MESSAGES],
+    ensure_ascii=False) + ";"
+
+# ---------- shared chrome ----------
+def header(page, group):
+    def cur(slug):
+        return ' aria-current="page"' if slug == page else ""
+    def act(g):
+        return " active" if g == group else ""
+    return f'''
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        <li class="nav-item has-mega">
+          <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
+          <div class="mega" id="mega-about">
+            <div><h4>Who we are</h4><ul>
+              <li><a href="{L('about')}" data-nav="about"{cur('about')}>Our Story<span>A few families in 1990, more than 30 today</span></a></li>
+              <li><a href="{L('beliefs')}" data-nav="beliefs"{cur('beliefs')}>What We Believe<span>Our convictions from Scripture</span></a></li>
+            </ul></div>
+            <div><h4>Visiting</h4><ul>
+              <li><a href="{L('new-here')}" data-nav="new-here"{cur('new-here')}>I’m New<span>What your first Sunday looks like</span></a></li>
+              <li><a href="{L('contact')}" data-nav="contact"{cur('contact')}>Contact Us<span>Email, address and map</span></a></li>
+            </ul></div>
+            <a class="mega-card" href="{L('new-here')}">{im('bread', 500, '')}<small>Join us this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link{act('meetings')}" href="{L('meetings')}" data-nav="meetings" data-group="meetings"{cur('meetings')}>Meetings</a></li>
+        <li class="nav-item has-mega">
+          <button class="nav-link{act('ministries')}" data-group="ministries" aria-expanded="false" aria-controls="mega-min">Ministries {CHEV}</button>
+          <div class="mega" id="mega-min">
+            <div><h4>For every age</h4><ul>
+              <li><a href="{L('sunday-school')}" data-nav="sunday-school"{cur('sunday-school')}>Sunday School<span>Sundays, ⟦SS⟧</span></a></li>
+              <li><a href="{L('youth')}" data-nav="youth"{cur('youth')}>Youth Meetings<span>Middle and high school</span></a></li>
+            </ul></div>
+            <div><h4>Prayer</h4><ul>
+              <li><a href="{L('mens-prayer')}" data-nav="mens-prayer"{cur('mens-prayer')}>Men’s Prayer<span>Wednesdays, ⟦MP⟧</span></a></li>
+              <li><a href="{L('ladies-prayer')}" data-nav="ladies-prayer"{cur('ladies-prayer')}>Ladies’ Prayer<span>Weekdays, ⟦LP⟧ on Zoom</span></a></li>
+            </ul></div>
+            <a class="mega-card" href="{L('ministries')}" data-nav="ministries">{im('girls', 500, '')}<small>Ministries</small><b>See all four</b><span>Ways to grow through the week</span></a>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link{act('watch')}" href="{L('watch')}" data-nav="watch" data-group="watch"{cur('watch')}>Messages</a></li>
+        <li class="nav-item"><a class="nav-link{act('gospel')}" href="{L('gospel')}" data-nav="gospel" data-group="gospel"{cur('gospel')}>The Gospel</a></li>
+        <li class="nav-item"><a class="nav-link{act('contact')}" href="{L('contact')}" data-nav="contact" data-group="contact"{cur('contact')}>Contact</a></li>
+      </ul>
+    </nav>
+    <div class="hdr-cta">
+      <a class="btn btn-gold btn-sm" href="{L('new-here')}">I’m New</a>
+      <button class="burger" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i aria-hidden="true"><b></b><b></b></i><span class="sr-only">Open menu</span></button>
+    </div>
+  </div>
+</header>
+<div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
+  <div class="mnav-top"><a class="logo" href="{L('home')}" aria-label="Home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
+  <div class="mnav-body">
+    <nav class="mnav-big" aria-label="Main">
+      <a href="{L('new-here')}">I’m New</a><a href="{L('meetings')}">Meetings</a><a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
+    </nav>
+    <div class="mnav-groups">
+      <div><h4>About</h4><a href="{L('about')}">Our Story</a><a href="{L('beliefs')}">What We Believe</a><a href="{L('home')}">Home</a></div>
+      <div><h4>Ministries</h4><a href="{L('sunday-school')}">Sunday School</a><a href="{L('youth')}">Youth Meetings</a><a href="{L('mens-prayer')}">Men’s Prayer</a><a href="{L('ladies-prayer')}">Ladies’ Prayer</a><a href="{L('ministries')}">All ministries</a></div>
+    </div>
+    <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p>6565 Stirling Rd, Davie, FL 33314</p></div>
+    <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
+  </div>
+</div>'''
+
+def footer():
+    return f'''
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-about">
+        <a class="logo" href="{L('home')}" aria-label="Home">{LOGO}<span><b>Believers Assembly</b><small>of South Florida</small></span></a>
+        <p>A Bible-centered assembly of families gathered in the name of the Lord Jesus Christ in Davie, Florida, since 1990.</p>
+        <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
+      </div>
+      <div><h4>Sundays</h4><ul>
+        <li>⟦SS⟧<small>Sunday School</small></li><li>⟦BB⟧<small>Breaking of Bread</small></li><li>⟦FBH⟧<small>Family Bible Hour</small></li></ul></div>
+      <div><h4>Through the week</h4><ul>
+        <li>Weekdays, ⟦LP⟧<small>Ladies’ Prayer on Zoom</small></li><li>Wednesday, ⟦MP⟧<small>Men’s Prayer</small></li><li>Saturday, ⟦BS⟧<small>Bible Study &amp; Prayer</small></li></ul></div>
+      <div><h4>Explore</h4><ul>
+        <li><a href="{L('new-here')}">I’m New</a></li><li><a href="{L('about')}">Our Story</a></li><li><a href="{L('beliefs')}">What We Believe</a></li><li><a href="{L('gospel')}">The Gospel</a></li><li><a href="{L('ministries')}">Ministries</a></li><li><a href="{L('watch')}">Messages</a></li></ul></div>
+      <div><h4>Visit</h4><ul>
+        <li>6565 Stirling Rd<br>Davie, FL 33314</li><li><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></li><li><a href="{L('contact')}">Contact us</a></li></ul></div>
+    </div>
+    <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
+    <div class="ftr-base">
+      <span>© 2026 Believers Assembly of South Florida</span>
+      <span>Scripture from the King James Version. Stock video from <a href="https://mixkit.co" target="_blank" rel="noopener">Mixkit</a>, photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</span>
+    </div>
+  </div>
+</footer>
+<div class="lb" role="dialog" aria-modal="true" aria-label="Video player"><p class="lb-t"></p><button class="lb-x" aria-label="Close video">{CLOSE}</button><div class="lb-box"></div></div>'''
+
+def phero(key, title, text, buttons="", crumbs="", alt=""):
+    c = f'<nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>' if crumbs else ""
+    return f'''<section class="phero">{im(key, 1800, alt, eager=True)}
+  <div class="phero-in">{c}<h1 class="t-h1">{title}</h1><p>{text}</p>{f'<div class="btns">{buttons}</div>' if buttons else ""}</div>
+</section>'''
+
+def shero(kicker, title, text, buttons=""):
+    return f'''<section class="shero"><span class="kicker">{kicker}</span><h1 class="t-serif-xl">{title}</h1><p>{text}</p>{f'<div class="btns">{buttons}</div>' if buttons else ""}</section>'''
+
+def cta_band(title, text, buttons, dark=True):
+    cls = "bg-black" if dark else "bg-sand"
+    return f'''<section class="{cls} sec-s"><div class="wrap cta-band"><div><h2 class="t-h2">{title}</h2><p class="body-l {'muted' if dark else ''}" style="margin-top:16px">{text}</p></div><div class="btns">{buttons}</div></div></section>'''
+
+TILE = lambda slug, key, title, sub, alt: f'''<a class="tile" href="{L(slug)}">{im(key, 1100, alt)}<span class="tile-in"><span><h3>{title}</h3><p>{sub}</p></span><span class="row-go">{ARROW}</span></span></a>'''
+TILES = {
+    "youth": ("youth", "friends", "Youth Meetings", "Middle and high school students", "Friends with their arms around each other at sunset"),
+    "sunday-school": ("sunday-school", "holybible", "Sunday School", "Sundays, ⟦SS⟧", "Hands holding a Bible"),
+    "mens-prayer": ("mens-prayer", "manhands", "Men’s Prayer", "Wednesdays, ⟦MP⟧", "A man’s hands folded on an open Bible"),
+    "ladies-prayer": ("ladies-prayer", "woman", "Ladies’ Prayer", "Weekdays, ⟦LP⟧ on Zoom", "A woman praying"),
+}
+
+# ======================================================================
+# PAGES
+# ======================================================================
+CLIPS = [(30307, 1.0), (49238, 0.6), (5901, 1.5), (17386, 0.5), (44504, 1.0), (47874, 1.0), (48607, 1.0), (1170, 1.0)]
+
+def local_clips():
+    """Clip ids that scripts/prepare_videos.sh has stored in assets/video."""
+    return [cid for cid, _ in CLIPS if (VIDEO_DIR / f"{cid}.mp4").exists()]
+
+def montage_attrs():
+    have = local_clips()
+    if len(have) < 2:
+        return ""   # not prepared yet: the hero streams the clips from Mixkit
+    clips = json.dumps([{"id": c, "start": 0} for c in have])
+    return f" data-video-pattern=\"/assets/video/{{id}}.mp4\" data-clips='{clips}'"
+
+def hero_poster():
+    have = local_clips()
+    if have and (VIDEO_DIR / f"{have[0]}.jpg").exists():
+        return f"/assets/video/{have[0]}.jpg"
+    return "https://assets.mixkit.co/videos/44504/44504-thumb-720-0.jpg"
+
+def verse_video():
+    if (VIDEO_DIR / "verse-49238.mp4").exists():
+        return "/assets/video/verse-49238.mp4", "/assets/video/verse-49238.jpg"
+    return "https://assets.mixkit.co/videos/49238/49238-720.mp4", "https://assets.mixkit.co/videos/49238/49238-thumb-720-3.jpg"
+
+def story_video():
+    if (VIDEO_DIR / "story-47874.mp4").exists():
+        return "/assets/video/story-47874.mp4", "/assets/video/story-47874.jpg"
+    return "https://assets.mixkit.co/videos/47874/47874-720.mp4", "https://assets.mixkit.co/videos/47874/47874-thumb-720-0.jpg"
+
+PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
+    ("sunday-school", 1, "child", "A child reading the Bible", "Sundays, ⟦SS⟧. Bible classes for children and adults."),
+    ("youth", 2, "friends", "Friends with their arms around each other at sunset", "Fellowship and Bible study for middle and high school students."),
+    ("mens-prayer", 3, "manhands", "A man’s hands folded on an open Bible", "Wednesdays, ⟦MP⟧. Praying for the assembly’s needs."),
+    ("ladies-prayer", 4, "woman", "A woman praying", "Monday to Friday, ⟦LP⟧, on Zoom."),
+]
+
+def page_home():
+    FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
+    NEW = MESSAGES[0]
+    intro = "".join(f'<div class="intro-f" style="background:var(--tone-{c})"><img src="{u(k, 700)}" alt=""></div>'
+                    for k, c in [("praygroup", 1), ("bread", 2), ("girls", 3), ("openbible", 4), ("family", 0)])
+    paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
+                    for slug, c, k, alt, line in PATHS)
+    phs = "".join(f'<figure class="story-ph ph{i}" aria-hidden="true">{im(k, 400, "")}</figure>'
+                  for i, k in enumerate(["praygroup", "bread", "family", "girls"], 1))
+    return f'''
+<div class="intro" data-intro aria-hidden="true">{intro}</div>
+<section class="hero" aria-label="Welcome">
+  <div class="montage" data-montage aria-hidden="true" data-photos="{'|'.join(u(k, 1600) for k in ['openbible','praygroup','bread','palms','handsbible','hymns','girls','kerala','holybible','woman'])}"{montage_attrs()}>
+    <img class="m-poster" src="{hero_poster()}" alt="" onerror="this.remove()">
+    <img class="m-img" alt=""><img class="m-img" alt="">
+    <video class="m-vid" muted playsinline webkit-playsinline autoplay preload="auto"></video>
+    <video class="m-vid" muted playsinline webkit-playsinline preload="auto"></video>
+    <canvas class="m-glitch"></canvas>
+    <div class="m-grain"></div>
+  </div>
+  <button class="vid-toggle" data-montage-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <p class="hero-lead">Believers Assembly of South Florida. A Bible-centered assembly of families, gathered in the name of the Lord Jesus in Davie since 1990.</p>
+        <div class="btns"><a class="btn btn-gold" href="{L('new-here')}">I’m New</a><a class="btn btn-ghost" href="{L('watch')}">{PLAYC} Watch Messages</a></div>
+      </div>
+      <aside class="toast" data-toast aria-label="Next gathering">
+        <button class="toast-x" data-toast-close aria-label="Close">{CLOSE}</button>
+        <p class="toast-h"><i aria-hidden="true"></i>Join us this week</p>
+        <p class="toast-name" data-next-name>Breaking of Bread</p>
+        <p class="toast-when" data-next-when>Sunday, ⟦BB⟧</p>
+        <span class="pill" data-next-rel hidden></span>
+        <p class="toast-now" data-next-now hidden></p>
+        <p class="toast-addr">6565 Stirling Rd, Davie, FL 33314<br><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></p>
+      </aside>
+    </div>
+    <h1 class="hero-word"><span class="ln"><span>Come and see</span></span></h1>
+    <div class="hero-base"><span>John 1:39</span><a class="hero-down" href="#gathered" aria-label="Go to the next section">{DOWN}</a></div>
+  </div>
+</section>
+
+<div class="tones" data-tones>
+  <section class="story" id="gathered" data-story data-tone="0" aria-labelledby="story-h">
+    <div class="story-pin">
+      <h2 class="story-word" id="story-h">Gathered</h2>
+      <div class="story-card">
+        <video class="story-vid" data-bgvideo muted loop playsinline webkit-playsinline preload="metadata" poster="{story_video()[1]}" aria-hidden="true"><source src="{story_video()[0]}" type="video/mp4"></video>
+        <button class="vid-toggle" aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
+        <button class="story-pill" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}">Watch the latest message {PLAY}</button>
+      </div>
+      {phs}
+    </div>
+  </section>
+
+  <section class="sec statement" data-tone="0">
+    <div class="wrap">
+      <blockquote class="statement-verse"><p>“For where two or three are gathered together in my name, there am I in the midst of them.”</p><cite>Matthew 18:20</cite></blockquote>
+      <h2 class="t-statement">We are a local church of families who meet in the name of the Lord Jesus Christ to remember Him, teach the Bible and carry the gospel from Davie to the Indian subcontinent.</h2>
+      <p class="body-l muted">It began in 1990 with a few families who had come here from India. Today more than thirty families gather each week, and the door is open to anyone who wants to know Christ.</p>
+      <div class="btns"><a class="btn btn-dark" href="{L('about')}">Our story</a><a class="btn btn-line" href="{L('beliefs')}">What we believe</a></div>
+    </div>
+  </section>
+
+  <section class="sec pillars" data-tone="1">
+    <div class="wrap">
+      <div class="pillars-head">
+        <h2 class="t-serif-l">Like the first church</h2>
+        <blockquote><p>“And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers.”</p><cite>Acts 2:42</cite></blockquote>
+      </div>
+      <div class="pillars-row">
+        <div><h3>The Word</h3><p>Every gathering opens the Bible. Scripture is our only rule of faith and practice.</p></div>
+        <div><h3>Fellowship</h3><p>More than thirty families who share life through the week, not only on Sundays.</p></div>
+        <div><h3>Breaking of Bread</h3><p>Each Lord’s Day we remember the Lord Jesus with the bread and the cup.</p></div>
+        <div><h3>Prayer</h3><p>Men and women meet through the week to carry the assembly’s needs to God.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="bg-black sec">
+  <div class="wrap">
+    <div class="sun-head">
+      <div><span class="kicker">Every Lord’s Day</span><h2 class="t-serif-l">Sunday mornings</h2></div>
+      <p class="body-l muted">Come for one hour or stay for all three. Nobody will single you out, and there is nothing you need to know beforehand.</p>
+    </div>
+    <div class="rows">
+      <a class="row" href="{L('sunday-school')}" data-img="{u('child', 600)}"><span class="row-time">⟦SS⟧</span><span class="row-title">Sunday School</span><span class="row-note">Bible classes for children and adults</span><span class="row-go">{ARROW}</span></a>
+      <a class="row key" href="{L('new-here')}" data-img="{u('bread', 600)}"><span class="row-time">⟦BB⟧</span><span class="row-title">Breaking of Bread</span><span class="row-note">Remembering the Lord with the bread and the cup</span><span class="row-go">{ARROW}</span></a>
+      <a class="row" href="{L('watch')}" data-img="{u('hymns', 600)}"><span class="row-time">⟦FBH⟧</span><span class="row-title">Family Bible Hour</span><span class="row-note">A message from God’s Word for the whole family</span><span class="row-go">{ARROW}</span></a>
+    </div>
+    <div class="btns sun-foot"><a class="btn btn-white" href="{L('meetings')}">All meetings</a><a class="btn btn-ghost" href="#" data-ics>{CAL} Add Sundays to my calendar</a></div>
+  </div>
+  <div class="peek" aria-hidden="true"><img alt=""></div>
+</section>
+
+<section class="sec paths">
+  <div class="wrap">
+    <h2 class="paths-word">Ministries</h2>
+    <p class="body-l muted paths-lead">From Sunday School to weeknight prayer, there are ways to grow in the Word and carry one another’s burdens all week long.</p>
+    <div class="paths-grid">{paths}</div>
+  </div>
+</section>
+
+<section class="bg-sand sec center fyp">
+  <div class="wrap">
+    <h2 class="t-serif-l">Where would you like to start?</h2>
+    <p class="body-l">Whether it’s your first Sunday or you’ve been coming for years, here are a few ways in.</p>
+    <nav class="links" aria-label="Get started">
+      <a href="{L('new-here')}">I’m visiting for the first time {ARROW}</a>
+      <a href="{L('gospel')}">I want to know how to be right with God {ARROW}</a>
+      <a href="{L('sunday-school')}">I’m looking for something for my kids {ARROW}</a>
+      <a href="{L('youth')}">I’m in middle or high school {ARROW}</a>
+      <a href="{L('meetings')}">I want to pray with others {ARROW}</a>
+      <a href="{L('beliefs')}">I want to know what you believe {ARROW}</a>
+    </nav>
+  </div>
+</section>
+
+<section class="verse" aria-label="John 3:16">
+  <video class="verse-bg" data-bgvideo muted loop playsinline webkit-playsinline preload="metadata" poster="{verse_video()[1]}" aria-hidden="true"><source src="{verse_video()[0]}" type="video/mp4"></video>
+  <button class="vid-toggle" aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
+  <div class="wrap verse-in"><blockquote><p>“For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.”</p><cite>John 3:16</cite></blockquote>
+    <div class="btns"><a class="btn btn-ghost" href="{L('gospel')}">Read the good news</a></div></div>
+</section>
+
+<section class="bg-paper sec">
+  <div class="wrap">
+    <div class="latest">
+      <div>
+        <span class="kicker">Recent {FEAT_SUN['day']} message</span>
+        <h2 class="t-h2">{FEAT_SUN['title']}</h2>
+        <p class="meta muted">{FEAT_SUN['speaker']}. {FEAT_SUN['day']}, {FEAT_SUN['date']}</p>
+        <p class="body-l">Brothers from the assembly and visiting speakers open God’s Word every Saturday and Sunday. Watch the latest, or browse the full library on YouTube.</p>
+        <div class="btns"><button class="btn btn-dark" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}">{PLAY} Watch now</button><a class="btn btn-line" href="{L('watch')}">All messages</a></div>
+      </div>
+      <button class="vcard" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Play “{FEAT_SUN['title']}”"><img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play">{PLAY}</span></button>
+    </div>
+    <div class="recent">
+      <div class="recent-head"><h3 class="t-h3">More recent messages</h3><a class="txtlink" href="{L('watch')}">See all {ARROW}</a></div>
+      <div class="mgrid" data-msg-recent="3" data-skip="{FEAT_SUN['id']}"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec join">
+  <div class="wrap">
+    <h2 class="t-h2">Join us <span class="it">in person</span> or online</h2>
+    <p class="body-l muted">We meet in Davie, just off Stirling Road. If you can’t be there, the messages are on YouTube every week.</p>
+    <div class="join-grid">
+      <a class="jcard" href="{L('new-here')}"><span class="img">{im('palms', 1000, 'Palm trees against the sky')}</span><h3>In Davie, Florida</h3><p>6565 Stirling Rd. Sundays from ⟦SS⟧.</p></a>
+      <a class="jcard" href="{L('watch')}"><span class="img">{im('openbible', 1000, 'An open Bible held in one hand')}</span><h3>On YouTube</h3><p>New messages every Saturday and Sunday.</p></a>
+    </div>
+  </div>
+</section>'''
+
+def page_new_here():
+    faq = "".join([
+        acc("What happens at the Breaking of Bread?", "It is a quiet, unhurried time of worship that centers on the Lord Jesus: hymns, Scripture reading and prayer, then the bread and the cup, as He asked (1 Corinthians 11:23–26). Guests are warmly welcome to sit with us.", open_=True),
+        acc("Is there something for my kids?", f"Yes. Sunday School at ⟦SS⟧ has classes for children, and the <a href=\"{L('youth')}\">youth meetings</a> are for middle and high school students."),
+        acc("Who brings the messages?", "Brothers from the assembly and visiting speakers. You can hear a few before you come on our Messages page."),
+        acc("How do I join the Ladies’ Prayer Meeting?", f"The sisters meet on Zoom at ⟦LP⟧, Monday to Friday. <a href=\"mailto:{EMAIL}?subject=Zoom%20link%20for%20Ladies%E2%80%99%20Prayer\">Email us</a> and we’ll send the link."),
+        acc("Do I need to let you know I’m coming?", f"No, just come. If you’d like someone to look out for you, <a href=\"{L('contact')}\">send us a note</a>."),
+    ])
+    return phero("family", "I’m New", "If you’re new, you may be wondering what to expect. We’re a close-knit assembly of families, and we’d love to meet you. Here’s everything you need for your first visit.",
+                 f'<a class="btn btn-white" href="#expect">What to expect</a><a class="btn btn-ghost" href="{L("watch")}">{PLAYC} Watch a message first</a>',
+                 alt="Families and young children in a meeting room") + f'''
+<section class="sec center">
+  <div class="wrap">
+    <h2 class="t-h2">Hi there!<br>We can’t wait to meet you.</h2>
+    <p class="body-l muted" style="margin:22px auto 0">Believers Assembly is a Bible-centered church in Davie. We gather to remember the Lord Jesus, to open the Scriptures and to pray, and there is always room for one more.</p>
+  </div>
+</section>
+
+<section class="bg-paper sec" id="expect">
+  <div class="wrap">
+    <span class="kicker">Your first Sunday</span>
+    <h2 class="t-h2">Three gatherings, one morning</h2>
+    <div class="steps">
+      <div class="step"><div class="img">{im('child', 800, 'A child reading the Bible')}</div><div><span class="step-time">⟦SS⟧</span><h3 class="t-h3">Sunday School</h3><p>Classes for children and adults work through the Bible and its core teachings. Bring the kids; a teacher will help them find their class.</p></div></div>
+      <div class="step key"><div class="img">{im('bread', 800, 'Bread and a cup on a linen cloth')}</div><div><span class="step-time">⟦BB⟧</span><h3 class="t-h3">Breaking of Bread</h3><p>The heart of our week. As the Lord Jesus asked, we gather to remember Him with the bread and the cup.</p></div></div>
+      <div class="step"><div class="img">{im('hymns', 800, 'A hymnal titled Hymns of Faith')}</div><div><span class="step-time">⟦FBH⟧</span><h3 class="t-h3">Family Bible Hour</h3><p>A message from God’s Word for the whole family, with time to talk afterward.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap split">
+    <div class="sticky"><span class="kicker">Good to know</span><h2 class="t-h2">Questions people ask</h2><p class="body-l muted" style="margin-top:18px">Anything else? We’re happy to help.</p><div class="btns" style="margin-top:26px"><a class="btn btn-dark" href="{L('contact')}">Ask us a question</a></div></div>
+    <div class="acc-list">{faq}</div>
+  </div>
+</section>
+
+<section class="bg-black sec">
+  <div class="wrap split split-c">
+    <div><span class="kicker">Find us</span><h2 class="t-h2">6565 Stirling Rd<br>Davie, FL 33314</h2><p class="body-l muted" style="margin-top:18px">Just off Stirling Road in Davie. Sundays from ⟦SS⟧.</p>
+      <div class="btns" style="margin-top:30px"><a class="btn btn-gold" href="{DIRS}" target="_blank" rel="noopener">Get directions</a><a class="btn btn-ghost" href="#" data-ics>{CAL} Add Sundays to my calendar</a></div></div>
+    <div class="map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" src="{MAP}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </div>
+</section>'''
+
+def page_about():
+    return phero("friends", "Our Story", "Believers Assembly of South Florida began in 1990 as a small group of immigrants from India who gathered to worship God and encourage one another.",
+                 f'<a class="btn btn-white" href="{L("beliefs")}">What we believe</a><a class="btn btn-ghost" href="{L("new-here")}">Plan a visit</a>',
+                 alt="Friends with their arms around each other at sunset") + f'''
+<section class="sec">
+  <div class="wrap">
+    <span class="kicker">Since 1990</span>
+    <h2 class="t-h2">A few families then.<br>A family of families now.</h2>
+    <ol class="timeline">
+      <li><span class="yr">1990</span><p>A handful of families who had moved from India begin meeting to worship God and to fellowship with each other.</p></li>
+      <li><span class="yr">The years since</span><p>The assembly grows from a few households to more than thirty families in attendance.</p></li>
+      <li><span class="yr">Today</span><p>Six gatherings every week in Davie, and more than 650 messages from God’s Word shared on YouTube.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bg-black sec">
+  <div class="wrap">
+    <span class="kicker">Why we exist</span>
+    <h2 class="t-serif-l">Gathered in the name of the Lord Jesus Christ</h2>
+    <div class="grid4">
+      <div><h3 class="t-h3">Meet as a local church</h3><p>To let Christian believers come together as a local church in the name of the Lord Jesus Christ, for worship, fellowship and the life of the assembly.</p></div>
+      <div><h3 class="t-h3">Teach and preach the Bible</h3><p>To hold services, teach and preach the Word of God, and keep the ordinances the Lord gave His church.</p></div>
+      <div><h3 class="t-h3">Send the gospel out</h3><p>To support the preaching of the gospel and the planting of churches in the United States and abroad.</p></div>
+      <div><h3 class="t-h3">Keep a home for it all</h3><p>To own, lease or care for a place where all of this can happen, week after week.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap alt">
+    <div class="alt-img">{im('kerala', 1200, 'A houseboat on palm-lined backwaters in Kerala, India')}</div>
+    <div><span class="kicker">Our missionary burden</span><h2 class="t-h2">From Davie to the Indian subcontinent</h2>
+      <p class="body-l muted" style="margin-top:20px">Many of our families trace their roots to India, and the assembly has a special burden for the Indian subcontinent. We support the preaching of the gospel and the establishment of churches there, as well as here at home.</p>
+      <div class="btns"><a class="btn btn-dark" href="{L('contact')}">Ask how to pray with us</a></div></div>
+  </div>
+</section>
+''' + cta_band("Spend a Sunday with us", "There’s nothing like being there. Join us on a Sunday morning.", f'<a class="btn btn-gold" href="{L("new-here")}">Plan your visit</a><a class="btn btn-ghost" href="{L("meetings")}">See all meetings</a>')
+
+BELIEFS = [
+    ("The Scriptures", "2 Timothy 3:16", "The whole Bible, Old and New Testaments, is inspired by God, without error in what it teaches, and is the final authority for what we believe and how we live."),
+    ("One God", "Matthew 28:19", "There is one God, eternally existing as Father, Son and Holy Spirit."),
+    ("The Lord Jesus Christ", "John 1:1, 14", "The eternal Son of God became man, lived a sinless life, died on the cross for our sins, rose bodily from the dead, and is now at the right hand of God."),
+    ("Salvation by grace", "Ephesians 2:8–9", "Salvation is the free gift of God, received through faith in Christ alone and not earned by any work of our own."),
+    ("Baptism", "Romans 6:3–4", "Those who have believed are baptized by immersion as a public testimony of their union with Christ in His death and resurrection."),
+    ("The Lord’s Supper", "Acts 20:7", "Following the pattern of the early church, believers gather on the first day of every week to break bread in remembrance of the Lord until He comes (1 Corinthians 11:23–26)."),
+    ("The church", "1 Peter 2:9", "Every true believer belongs to the one body of Christ. Each believer is a priest before God, and the local assembly gathers to His name alone."),
+    ("The Lord’s return", "1 Thessalonians 4:16–17", "The Lord Jesus will come again for His people, and we live in that hope."),
+]
+
+def page_beliefs():
+    items = "".join(acc(t, b, r, i == 0) for i, (t, r, b) in enumerate(BELIEFS))
+    return shero("Doctrinal statements", "What we believe", "The Bible is our only rule of faith and practice. These are the convictions we hold together, each one grounded in Scripture.") + f'''
+<section class="sec">
+  <div class="wrap split">
+    <div class="sticky">
+      <h2 class="t-serif-m">“Thy word is a lamp unto my feet, and a light unto my path.”</h2>
+      <p class="muted" style="margin-top:12px;font-weight:600">Psalm 119:105</p>
+      <p class="body-l muted" style="margin-top:28px">Have a question about anything here? We’d be glad to open the Bible with you.</p>
+      <div class="btns" style="margin-top:24px"><a class="btn btn-dark" href="{L('contact')}">Ask us a question</a></div>
+    </div>
+    <div class="acc-list">{items}</div>
+  </div>
+</section>
+<section class="verse" aria-label="2 Timothy 3:16–17">
+  {im('openbible', 1800, '', cls='verse-bg')}
+  <div class="wrap verse-in"><blockquote><p>“All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.”</p><cite>2 Timothy 3:16</cite></blockquote></div>
+</section>''' + cta_band("See it lived out", "The best way to understand what we believe is to spend a Sunday with us.", f'<a class="btn btn-dark" href="{L("new-here")}">Plan your visit</a><a class="btn btn-line" href="{L("watch")}">Watch a message</a>', dark=False)
+
+TIMETABLE = f'''
+<div class="tt" role="list" aria-label="Weekly schedule">
+  <div class="tt-corner" aria-hidden="true"></div>
+  {''.join(f'<div class="tt-day" data-day="{i}" style="grid-column:{i+2}" aria-hidden="true">{d}</div>' for i, d in enumerate(['Sun','Mon','Tue','Wed','Thu','Fri','Sat']))}
+  <div class="tt-row" style="grid-row:2" aria-hidden="true">Morning</div>
+  <div class="tt-row" style="grid-row:3" aria-hidden="true">Afternoon</div>
+  <div class="tt-row" style="grid-row:4" aria-hidden="true">Evening</div>
+  {''.join(f'<div class="tt-col" data-day="{i}" style="grid-column:{i+2}" aria-hidden="true"></div>' for i in range(7))}
+  <div class="ev-stack">
+    <div class="ev" role="listitem" data-days="0"><span class="ev-day">Sunday</span><span class="ev-time">⟦SS⟧</span><span class="ev-name">Sunday School</span><span class="ev-note">Children and adults</span></div>
+    <div class="ev key" role="listitem" data-days="0"><span class="ev-day">Sunday</span><span class="ev-time">⟦BB⟧</span><span class="ev-name">Breaking of Bread</span><span class="ev-note">The Lord’s Supper</span></div>
+    <div class="ev" role="listitem" data-days="0"><span class="ev-day">Sunday</span><span class="ev-time">⟦FBH⟧</span><span class="ev-name">Family Bible Hour</span></div>
+  </div>
+  <div class="ev band" role="listitem" data-days="1,2,3,4,5" style="grid-column:3 / 8;grid-row:3"><span class="ev-day">Monday to Friday</span><span class="ev-name">Ladies’ Prayer Meeting</span><span class="ev-time">⟦LP⟧ on Zoom</span></div>
+  <div class="ev" role="listitem" data-days="3" style="grid-column:5;grid-row:4"><span class="ev-day">Wednesday</span><span class="ev-time">⟦MP⟧</span><span class="ev-name">Men’s Prayer Meeting</span></div>
+  <div class="ev" role="listitem" data-days="6" style="grid-column:8;grid-row:4"><span class="ev-day">Saturday</span><span class="ev-time">⟦BS⟧</span><span class="ev-name">Bible Study &amp; Prayer</span></div>
+</div>'''
+
+def page_meetings():
+    return shero("Meetings", "Our week together", "Six gatherings, every one of them open to you. Sundays are the center of the week; the rest are for prayer and the study of God’s Word.",
+                 f'<a class="btn btn-gold" href="{L("new-here")}">I’m New</a><a class="btn btn-ghost" href="#" data-ics>{CAL} Add Sundays to my calendar</a>') + f'''
+<section class="bg-paper sec">
+  <div class="wrap">
+    <h2 class="t-h2" style="margin-bottom:40px">Schedule</h2>
+    <div class="cards3">
+      <div class="card"><h3 class="t-h3">Sunday mornings</h3><p class="muted">6565 Stirling Rd, Davie, FL 33314</p>
+        <ul class="times"><li><b>⟦SS⟧</b><span>Sunday School<small>Children and adults</small></span></li><li><b>⟦BB⟧</b><span>Breaking of Bread<small>The Lord’s Supper</small></span></li><li><b>⟦FBH⟧</b><span>Family Bible Hour<small>For the whole family</small></span></li></ul>
+        <a class="btn btn-dark" href="{DIRS}" target="_blank" rel="noopener">Get directions</a></div>
+      <div class="card"><h3 class="t-h3">Weeknights</h3><p class="muted">Prayer and the study of God’s Word</p>
+        <ul class="times"><li><b>Wed ⟦MP⟧</b><span>Men’s Prayer Meeting<small>Praying for the assembly’s needs</small></span></li><li><b>Sat ⟦BS⟧</b><span>Bible Study &amp; Prayer<small>The Saturday message is posted on YouTube</small></span></li></ul>
+        <a class="btn btn-line" href="{L('mens-prayer')}">About Men’s Prayer</a></div>
+      <div class="card"><h3 class="t-h3">Online</h3><p class="muted">Wherever you are</p>
+        <ul class="times"><li><b>Mon–Fri ⟦LP⟧</b><span>Ladies’ Prayer Meeting<small>On Zoom, email us for the link</small></span></li><li><b>Every week</b><span>Saturday and Sunday messages<small>On our YouTube channel</small></span></li></ul>
+        <a class="btn btn-line" href="mailto:{EMAIL}?subject=Zoom%20link%20for%20Ladies%E2%80%99%20Prayer">Ask for the Zoom link</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sun-head" style="margin-bottom:36px"><div><span class="kicker">At a glance</span><h2 class="t-h2">This week</h2></div><p class="body-l muted">Today is highlighted. All times are Eastern.</p></div>
+    {TIMETABLE}
+    <div class="tt-foot"><span>Youth meetings for middle and high schoolers run through the year. Email us for the current dates.</span><a class="txtlink" href="{L('youth')}">Youth Meetings {ARROW}</a></div>
+  </div>
+</section>
+
+<section class="bg-black sec">
+  <div class="wrap split">
+    <div class="sticky"><span class="kicker">What to expect</span><h2 class="t-h2">Before you come</h2></div>
+    <div class="acc-list">
+      {acc("The Breaking of Bread", "A quiet, unhurried hour of hymns, Scripture and prayer that centers on Christ and His death for us, followed by the bread and the cup. Guests are warmly welcome to sit with us.", open_=True)}
+      {acc("Your children", f"Sunday School at ⟦SS⟧ has classes for children. Middle and high school students can join the <a href=\"{L('youth')}\" style=\"color:#fff\">youth meetings</a>.")}
+      {acc("Weeknight meetings", "The Wednesday and Saturday evening meetings are smaller and quieter, a good first step if you’d rather not start with a Sunday.")}
+    </div>
+  </div>
+</section>''' + cta_band("Your first Sunday", "Everything you need for your first visit, in one place.", f'<a class="btn btn-dark" href="{L("new-here")}">Plan your visit</a>', dark=False)
+
+MIN = {
+    "youth": dict(img="girls", alt="Two young women reading their Bibles on the grass", title="Youth Meetings",
+        summary="Fellowship and Bible study for middle and high school students.",
+        when="Through the year", who="Middle and high school students", where="Email us for details",
+        lead="The teenage years come with real questions. Youth meetings are a place to bring them to the Bible, together.",
+        body="Students meet for Bible study and fellowship through the year. Parents are welcome to get in touch with any questions, and we’ll share the current schedule.",
+        verse="Let no man despise thy youth; but be thou an example of the believers, in word, in conversation, in charity, in spirit, in faith, in purity.", ref="1 Timothy 4:12",
+        cta="Email us for dates"),
+    "sunday-school": dict(img="child", alt="A child reading the Bible", title="Sunday School",
+        summary="Teachers walk children and adults through the Bible and its core teachings.",
+        when="Sundays, ⟦SS⟧", who="Children and adults", where="6565 Stirling Rd, Davie",
+        lead="Every Sunday starts with the Bible open.",
+        body="Sunday School meets at ⟦SS⟧, before the Breaking of Bread. There are classes for children and for adults, so the whole family can learn together on the same morning.",
+        verse="Train up a child in the way he should go: and when he is old, he will not depart from it.", ref="Proverbs 22:6",
+        cta="Ask about classes"),
+    "mens-prayer": dict(img="manhands", alt="A man’s hands folded on an open Bible", title="Men’s Prayer",
+        summary="Men come together to pray about the assembly’s ongoing needs.",
+        when="Wednesdays, ⟦MP⟧", who="Men", where="Email us for details",
+        lead="Brothers bringing the needs of the assembly before the Lord.",
+        body="On Wednesday evenings the men meet to pray for the families of the assembly, for needs as they arise, and for the work of the gospel here and abroad.",
+        verse="The effectual fervent prayer of a righteous man availeth much.", ref="James 5:16",
+        cta="Ask about joining"),
+    "ladies-prayer": dict(img="woman", alt="A woman praying", title="Ladies’ Prayer",
+        summary="Women come together to pray about ongoing needs.",
+        when="Monday to Friday, ⟦LP⟧", who="Women", where="Online, on Zoom",
+        lead="Sisters praying together every weekday, wherever they are.",
+        body="The Ladies’ Prayer Meeting is held on Zoom at ⟦LP⟧, Monday to Friday, so sisters can join from home or from work. Email us and we’ll send you the link.",
+        verse="Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.", ref="Philippians 4:6",
+        cta="Ask for the Zoom link"),
+}
+
+def page_ministries():
+    rows = ""
+    for slug in ["sunday-school", "youth", "mens-prayer", "ladies-prayer"]:
+        m = MIN[slug]
+        rows += f'''<div class="alt"><div class="alt-img">{im(m['img'], 1200, m['alt'])}</div>
+      <div><span class="kicker">{m['when']}</span><h2 class="t-h2">{m['title']}</h2><p class="body-l muted" style="margin-top:18px">{m['summary']} {m['lead']}</p>
+      <div class="btns"><a class="btn btn-dark" href="{L(slug)}">Learn more</a></div></div></div>'''
+    return phero("praygroup", "Ministries", "Ways to grow in the Word and carry one another’s burdens through the week, for every age and stage.",
+                 f'<a class="btn btn-white" href="{L("meetings")}">See the weekly schedule</a>', alt="A group praying together") + f'''
+<section class="sec"><div class="wrap">{rows}</div></section>''' + cta_band("Not sure where to start?", "Tell us a little about yourself and we’ll point you in the right direction.", f'<a class="btn btn-gold" href="{L("contact")}">Get in touch</a>')
+
+def page_ministry(slug):
+    m = MIN[slug]
+    others = "".join(TILE(*TILES[k]) for k in ["sunday-school", "youth", "mens-prayer", "ladies-prayer"] if k != slug)
+    subject = m['title'].replace('’', "'")
+    return phero(m['img'], m['title'], m['summary'],
+                 f'<a class="btn btn-gold" href="mailto:{EMAIL}?subject={subject.replace(" ", "%20")}">{m["cta"]}</a><a class="btn btn-ghost" href="{L("ministries")}">All ministries</a>',
+                 crumbs=f'<a href="{L("ministries")}">Ministries</a><span aria-hidden="true">/</span><span>{m["title"]}</span>', alt=m['alt']) + f'''
+<section class="sec">
+  <div class="wrap">
+    <div class="facts"><div><small>When</small><b>{m['when']}</b></div><div><small>Who</small><b>{m['who']}</b></div><div><small>Where</small><b>{m['where']}</b></div></div>
+    <div class="split" style="margin-top:clamp(56px,7vw,96px)">
+      <h2 class="t-serif-l">{m['lead']}</h2>
+      <div><p class="body-l">{m['body']}</p>
+        <blockquote class="callout" style="margin-top:36px">“{m['verse']}”<cite>{m['ref']}</cite></blockquote>
+        <div class="btns" style="margin-top:36px"><a class="btn btn-dark" href="{L('contact')}">Contact us</a><a class="btn btn-line" href="{L('meetings')}">Weekly schedule</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="bg-paper sec">
+  <div class="wrap"><h2 class="t-h2">More ministries</h2><div class="tiles tiles-3">{others}</div></div>
+</section>'''
+
+GOSPEL = [   # title, our words, KJV verse, reference
+    ("God made us to know Him",
+     "God is the Creator of all things, perfectly holy and good. He made us to know Him and to live for Him.",
+     "And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent.", "John 17:3"),
+    ("Sin separates us from God",
+     "Every one of us has gone our own way instead of God’s. Sin is more than doing wrong things. It is turning away from God, and it leaves us guilty before Him. No amount of good living can undo it.",
+     "For all have sinned, and come short of the glory of God.", "Romans 3:23"),
+    ("Christ died for sinners and rose again",
+     "God sent His Son. The Lord Jesus lived a sinless life, died on the cross bearing the punishment our sins deserve, was buried, and rose again on the third day.",
+     "For Christ also hath once suffered for sins, the just for the unjust, that he might bring us to God.", "1 Peter 3:18"),
+    ("Salvation is God’s free gift",
+     "Forgiveness and eternal life cannot be earned or deserved. They are received by turning from sin and trusting the Lord Jesus Christ alone.",
+     "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast.", "Ephesians 2:8–9"),
+]
+
+def page_gospel():
+    steps = "".join(f'''<div class="gstep"><div class="gstep-h"><span class="gstep-n">{i}</span><h2 class="t-h3">{t}</h2></div>
+      <div><p class="body-l">{body}</p><blockquote class="callout">“{v}”<cite>{ref}</cite></blockquote></div></div>'''
+                    for i, (t, body, v, ref) in enumerate(GOSPEL, 1))
+    return phero("benches", "The Gospel", "The best news you will ever hear is about Jesus Christ: who He is, what He has done, and how you can know Him.",
+                 f'<a class="btn btn-gold" href="{L("contact")}?topic=gospel">Talk with someone</a><a class="btn btn-ghost" href="#good-news">Read it now</a>',
+                 alt="People praying quietly on benches") + f'''
+<section class="sec" id="good-news">
+  <div class="wrap">
+    <div class="gospel-head"><h2 class="t-serif-l">Good news, in four parts</h2><p class="body-l muted">This is the message the Bible calls the gospel. Each part is in Scripture’s own words, so you can read it for yourself.</p></div>
+    <div class="gsteps">{steps}</div>
+  </div>
+</section>
+
+<section class="verse" aria-label="John 5:24">
+  {im('holybible', 1800, '', cls='verse-bg')}
+  <div class="wrap verse-in"><blockquote><p>“He that heareth my word, and believeth on him that sent me, hath everlasting life, and shall not come into condemnation; but is passed from death unto life.”</p><cite>John 5:24</cite></blockquote></div>
+</section>
+
+<section class="bg-paper sec">
+  <div class="wrap">
+    <h2 class="t-h2" style="margin-bottom:40px">Where to go from here</h2>
+    <div class="cards3">
+      <div class="card"><h3 class="t-h3">Read it for yourself</h3><p class="muted">Start with the Gospel of John. It was written “that ye might believe that Jesus is the Christ, the Son of God” (John 20:31).</p>
+        <a class="btn btn-line" href="https://www.biblegateway.com/passage/?search=John+1&amp;version=KJV" target="_blank" rel="noopener">Read John, chapter 1</a></div>
+      <div class="card"><h3 class="t-h3">Talk with someone</h3><p class="muted">We would be glad to open the Bible with you and answer your questions, in person or by email.</p>
+        <a class="btn btn-dark" href="{L('contact')}?topic=gospel">Send us a note</a></div>
+      <div class="card"><h3 class="t-h3">Come on a Sunday</h3><p class="muted">The Family Bible Hour at ⟦FBH⟧ is a message from God’s Word for the whole family. Everyone is welcome.</p>
+        <a class="btn btn-line" href="{L('new-here')}">Plan your visit</a></div>
+    </div>
+  </div>
+</section>'''
+
+def page_watch():
+    FEAT = MESSAGES[0]
+    return shero("Messages", "Open the Word with us", "Brothers from the assembly and visiting speakers bring a message from God’s Word every Saturday and Sunday.",
+                 f'<a class="btn btn-gold" href="{YT}" target="_blank" rel="noopener">{YTI} Subscribe on YouTube</a>') + f'''
+<section class="sec">
+  <div class="wrap">
+    <div class="latest">
+      <div><span class="kicker">Latest message</span><h2 class="t-h2">{FEAT['title']}</h2><p class="meta muted">{FEAT['speaker']}. {FEAT['day']}, {FEAT['date']}</p>
+        <div class="btns"><button class="btn btn-dark" data-yt-open="{FEAT['id']}" data-yt-title="{FEAT['title']}">{PLAY} Watch now</button><a class="btn btn-line" href="https://www.youtube.com/watch?v={FEAT['id']}" target="_blank" rel="noopener">Open on YouTube</a></div></div>
+      <button class="vcard" data-yt-open="{FEAT['id']}" data-yt-title="{FEAT['title']}" aria-label="Play “{FEAT['title']}”"><img src="https://i.ytimg.com/vi/{FEAT['id']}/maxresdefault.jpg" alt="" width="1280" height="720"><span class="play">{PLAY}</span></button>
+    </div>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="Filter messages"><button data-filter="all" aria-pressed="true">All</button><button data-filter="sunday" aria-pressed="false">Sunday</button><button data-filter="saturday" aria-pressed="false">Saturday</button></div>
+      <label class="search"><span class="sr-only">Search messages</span>{SEARCH}<input type="search" placeholder="Search by title or speaker" data-msg-search></label>
+    </div>
+    <p class="muted" data-msg-count aria-live="polite" style="margin-bottom:22px"></p>
+    <div class="mgrid" data-msg-grid></div>
+    <div class="more-wrap"><button class="btn btn-line" data-more>Load more</button></div>
+    <div class="banner" style="margin-top:clamp(72px,9vw,120px)"><div><h2 class="t-h2">650+ messages on YouTube</h2><p>The full library goes back years. New messages every Saturday and Sunday.</p></div><a class="btn btn-dark" href="{YT}/videos" target="_blank" rel="noopener">{YTI} Browse the channel</a></div>
+  </div>
+</section>'''
+
+def page_contact():
+    return phero("palms", "Contact Us", "Questions about visiting, a prayer request, or the Zoom link for Ladies’ Prayer. We’d love to hear from you.", alt="Palm trees against the sky") + f'''
+<section class="sec">
+  <div class="wrap split">
+    <div>
+      <h2 class="t-h2" style="margin-bottom:36px">Ways to reach us</h2>
+      <div class="ways">
+        <a href="mailto:{EMAIL}"><small>Email</small><b>{EMAIL}</b><span class="row-go">{ARROW}</span></a>
+        <a href="{DIRS}" target="_blank" rel="noopener"><small>Visit</small><b>6565 Stirling Rd, Davie, FL 33314</b><span class="row-go">{ARROW}</span></a>
+        <a href="{YT}" target="_blank" rel="noopener"><small>Watch</small><b>Believers Assembly on YouTube</b><span class="row-go">{ARROW}</span></a>
+      </div>
+    </div>
+    <form class="form" data-note-form data-endpoint="/api/contact" data-fallback="{EMAIL}" novalidate>
+      <h3 class="t-h3">Send us a note</h3>
+      <p>We read every message and reply by email.</p>
+      <div class="two">
+        <div class="field"><label for="n-name">Your name</label><input id="n-name" name="name" autocomplete="name" required maxlength="100"></div>
+        <div class="field"><label for="n-email">Your email</label><input id="n-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+      </div>
+      <div class="field hp" aria-hidden="true"><label for="n-company">Leave this empty</label><input id="n-company" name="company" tabindex="-1" autocomplete="off"></div>
+      <div class="field"><label for="n-topic">About</label><select id="n-topic" name="topic"><option data-key="visit">Planning a visit</option><option data-key="gospel">Questions about the gospel</option><option data-key="prayer">Prayer request</option><option data-key="zoom">Ladies’ Prayer Zoom link</option><option data-key="youth">Youth meetings</option><option data-key="other">Something else</option></select></div>
+      <div class="field"><label for="n-msg">Message</label><textarea id="n-msg" name="message" required maxlength="5000"></textarea></div>
+      <button class="btn btn-dark" type="submit">Send message</button>
+      <p class="form-msg" role="status"></p>
+    </form>
+  </div>
+  <div class="wrap" style="margin-top:clamp(56px,7vw,96px)"><div class="map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" src="{MAP}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
+</section>'''
+
+def page_404():
+    return shero("Page not found", "Let’s get you home", "That page may have moved when we rebuilt the website. Try one of these instead.",
+                 f'<a class="btn btn-gold" href="{L("home")}">Home</a><a class="btn btn-ghost" href="{L("meetings")}">Meetings</a><a class="btn btn-ghost" href="{L("watch")}">Messages</a><a class="btn btn-ghost" href="{L("contact")}">Contact</a>')
+
+PAGES = [
+    # slug, title, group, builder
+    ("home", "Believers Assembly of South Florida | Davie, FL", "home", page_home),
+    ("new-here", "I’m New | Believers Assembly of South Florida", "about", page_new_here),
+    ("about", "Our Story | Believers Assembly of South Florida", "about", page_about),
+    ("beliefs", "What We Believe | Believers Assembly of South Florida", "about", page_beliefs),
+    ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
+    ("ministries", "Ministries | Believers Assembly of South Florida", "ministries", page_ministries),
+    ("sunday-school", "Sunday School | Believers Assembly of South Florida", "ministries", lambda: page_ministry("sunday-school")),
+    ("youth", "Youth Meetings | Believers Assembly of South Florida", "ministries", lambda: page_ministry("youth")),
+    ("mens-prayer", "Men’s Prayer | Believers Assembly of South Florida", "ministries", lambda: page_ministry("mens-prayer")),
+    ("ladies-prayer", "Ladies’ Prayer | Believers Assembly of South Florida", "ministries", lambda: page_ministry("ladies-prayer")),
+    ("watch", "Messages | Believers Assembly of South Florida", "watch", page_watch),
+    ("gospel", "The Gospel | Believers Assembly of South Florida", "gospel", page_gospel),
+    ("contact", "Contact | Believers Assembly of South Florida", "contact", page_contact),
+    ("404", "Page not found | Believers Assembly of South Florida", "", page_404),
+]
+
+DESC = "A Bible-centered assembly of families in Davie, Florida, gathered in the name of the Lord Jesus since 1990. Sunday Breaking of Bread at ⟦BB⟧, 6565 Stirling Rd."
+THEMES = {"gold": "#000000", "midnight": "#0C1A2B", "kasavu": "#3A0E13", "palm": "#0B2B25", "morning": "#1D3352"}
+THEME = CONFIG.get("theme", "gold") if CONFIG.get("theme") in THEMES else "gold"
+
+# ---------- meeting times from content/site.json ----------
+TOKENS = {"SS": "sunday_school", "BB": "breaking_of_bread", "FBH": "family_bible_hour",
+          "LP": "ladies_prayer", "MP": "mens_prayer", "BS": "bible_study"}
+
+def clock(hhmm):
+    h, m = (int(x) for x in hhmm.split(":"))
+    return f"{(h + 11) % 12 + 1}:{m:02d} {'PM' if h >= 12 else 'AM'}"
+
+def apply_times(text):
+    for tok, key in TOKENS.items():
+        text = text.replace(f"⟦{tok}⟧", clock(CONFIG["meetings"][key]["time"]))
+    return text
+
+SCHEDULE_JS = "window.BASF_SCHEDULE=" + json.dumps([
+    {"name": m["name"], "days": m["days"], "h": int(m["time"][:2]), "m": int(m["time"][3:]), "len": m["minutes"]}
+    for m in CONFIG["meetings"].values()], ensure_ascii=False) + ";"
+
+FONT_FILES = [
+    ("Inter Tight", "normal", "100 900", "inter-tight-latin-wght-normal.woff2"),
+    ("Inter Tight", "italic", "100 900", "inter-tight-latin-wght-italic.woff2"),
+    ("Instrument Serif", "normal", "400", "instrument-serif-latin-400-normal.woff2"),
+    ("Instrument Serif", "italic", "400", "instrument-serif-latin-400-italic.woff2"),
+]
+def font_css(inline=False):
+    out = []
+    for fam, style, weight, f in FONT_FILES:
+        if inline:
+            import base64
+            url = "data:font/woff2;base64," + base64.b64encode((SRC / "fonts" / f).read_bytes()).decode()
+        else:
+            url = f"/assets/fonts/{f}"
+        out.append(f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{weight};font-display:swap;src:url({url}) format('woff2')}}")
+    return "\n".join(out) + "\n"
+
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#000"/>'
+           '<path d="M13.4 30.2a8.6 8.6 0 0 1 17.2 0" fill="none" stroke="#F0B23C" stroke-width="2.4"/>'
+           '<path d="M8.8 30.2h26.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'
+           '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
+
+INTRO_JS = ("<script>try{if(!sessionStorage.getItem('basf-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
+            "document.documentElement.classList.add('intro-on')}catch(e){}</script>")
+
+def head(title, css, slug="home", favicon="/assets/favicon.svg"):
+    url = f"https://{CONFIG['domain']}{L(slug) if slug not in ('', '404') else '/'}"
+    return f"""<!DOCTYPE html>
+<html lang="en" data-theme="{THEME}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{DESC}">
+<meta name="theme-color" content="{THEMES[THEME]}">
+<link rel="icon" href="{favicon}" type="image/svg+xml">
+<link rel="canonical" href="{url}">
+{INTRO_JS if slug == "home" else ""}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{DESC}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{u('bread', 1200)}">
+{css}
+</head>"""
+
+def build_site():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    (DIST / "assets" / "fonts").mkdir(parents=True)
+    (DIST / "assets" / "site.css").write_text(font_css() + CSS)
+    (DIST / "assets" / "site.js").write_text(JS)
+    (DIST / "assets" / "data.js").write_text(MSG_JS + "\n" + SCHEDULE_JS + "\n")
+    (DIST / "assets" / "favicon.svg").write_text(FAVICON)
+    for _, _, _, f in FONT_FILES:
+        shutil.copy(SRC / "fonts" / f, DIST / "assets" / "fonts" / f)
+    for lic in (SRC / "fonts").glob("LICENSE*"):
+        shutil.copy(lic, DIST / "assets" / "fonts" / lic.name)
+    if VIDEO_DIR.exists():
+        shutil.copytree(VIDEO_DIR, DIST / "assets" / "video", ignore=shutil.ignore_patterns(".gitkeep"), dirs_exist_ok=True)
+    for f in STATIC.iterdir():                     # _redirects, _headers, robots.txt, photos/
+        if f.is_dir():
+            shutil.copytree(f, DIST / f.name, dirs_exist_ok=True)
+        else:
+            shutil.copy(f, DIST / f.name)
+
+    bodies = {}
+    for slug, title, group, fn in PAGES:
+        body = apply_times(fn())
+        bodies[slug] = (title, group, body)
+        html = (head(title, '<link rel="stylesheet" href="/assets/site.css">', slug)
+                + f'\n<body data-page="{slug}">\n<a class="skip" href="#main">Skip to content</a>'
+                + apply_times(header(slug, group))
+                + f'\n<main id="main" tabindex="-1">{body}\n</main>'
+                + apply_times(footer())
+                + '\n<script src="/assets/data.js"></script>\n<script src="/assets/site.js"></script>\n</body>\n</html>\n')
+        (DIST / ("index.html" if slug == "home" else f"{slug}.html")).write_text(apply_times(html))
+
+    pages = [slug for slug, *_ in PAGES if slug != "404"]
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>https://{CONFIG['domain']}{L(p)}</loc></url>\n" for p in pages) + "</urlset>\n")
+    return bodies
+
+def build_preview(bodies):
+    """One HTML file with every page inside, for sharing a draft. Includes the colour picker."""
+    def to_hash(s):
+        s = s.replace('href="/"', 'href="#/home"')
+        return re.sub(r'href="/([a-z][\w-]*)(\?[^"#]*)?"', r'href="#/\1\2"', s)
+    templates = "".join(
+        f'\n<template data-page="{slug}" data-group="{group}" data-title="{title}">{to_hash(body)}</template>'
+        for slug, (title, group, body) in bodies.items() if slug != "404")
+    favicon = "data:image/svg+xml," + FAVICON.replace("#", "%23").replace('"', "'")
+    css = f"<style>{font_css(inline=True)}{CSS}</style>"
+    html = (head("Believers Assembly of South Florida | Davie, FL", css, "home", favicon)
+            .replace(f'<html lang="en" data-theme="{THEME}">', f'<html lang="en" data-theme="{THEME}" data-bundle="1">')
+            + '\n<body data-page="home">\n<a class="skip" href="#main">Skip to content</a>'
+            + to_hash(apply_times(header("", ""))).replace('aria-current="page"', '')
+            + '\n<main id="main" tabindex="-1"></main>'
+            + to_hash(apply_times(footer()))
+            + templates
+            + '\n' + THEMER
+            + f'\n<script>{MSG_JS}\n{SCHEDULE_JS}</script>\n<script>{JS}</script>\n</body>\n</html>\n')
+    html = html.replace('/assets/video/', 'assets/video/')   # only used once videos are prepared
+    PREVIEW.mkdir(exist_ok=True)
+    (PREVIEW / "believers-assembly-preview.html").write_text(apply_times(html))
+    return len(html)
+
+def serve(port=8080):
+    """Local test server: clean URLs like the live site, and a pretend contact form."""
+    import http.server, functools
+    class H(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            path = self.path.split("?")[0]
+            if path != "/" and "." not in path.rsplit("/", 1)[-1] and (DIST / (path.strip("/") + ".html")).exists():
+                self.path = path + ".html"
+            elif not (DIST / path.lstrip("/")).exists() and path != "/":
+                self.send_response(404); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers()
+                self.wfile.write((DIST / "404.html").read_bytes()); return
+            return super().do_GET()
+        def do_POST(self):
+            if self.path != "/api/contact":
+                self.send_error(404); return
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            print("\n--- Contact form (local test, no email sent) ---\n" + body.decode("utf-8", "replace"))
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            self.wfile.write(b'{"ok":true}')
+    print(f"Serving dist/ at http://localhost:{port}  (Ctrl+C to stop)")
+    http.server.ThreadingHTTPServer(("", port), functools.partial(H, directory=str(DIST))).serve_forever()
+
+if __name__ == "__main__":
+    import sys
+    bodies = build_site()
+    size = build_preview(bodies)
+    clips = local_clips()
+    print(f"Built {len(PAGES)} pages into dist/  |  preview: preview/believers-assembly-preview.html ({size // 1024} KB)")
+    print(f"Theme: {THEME}  |  Form messages go to: {EMAIL}  |  Hero videos stored locally: {len(clips)} of {len(CLIPS)}")
+    if "--serve" in sys.argv:
+        serve()

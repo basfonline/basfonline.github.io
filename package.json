@@ -1,0 +1,13 @@
+{
+  "name": "believers-assembly-website",
+  "private": true,
+  "type": "module",
+  "description": "Website for Believers Assembly of South Florida",
+  "scripts": {
+    "build": "python3 build.py",
+    "deploy": "python3 build.py && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
