@@ -313,7 +313,7 @@ def page_home():
       </div>
       <article class="loc" data-loc>
         <div class="loc-media">
-          <img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy">
+          <img src="/photos/worship-davie-900.jpg" srcset="/photos/worship-davie-900.jpg 900w, /photos/worship-davie-1600.jpg 1600w" sizes="(max-width: 720px) 90vw, 460px" width="900" height="600" alt="The congregation standing in worship at BASF Davie" loading="lazy">
           <div class="loc-map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" data-src="{MAP}" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></div>
           <button class="loc-pill" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}">{PLAY} Preview</button>
           <button class="loc-pill loc-maptoggle" type="button" data-map-toggle aria-pressed="false">Map</button>
