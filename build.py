@@ -318,17 +318,18 @@ def page_home():
         <p>Join us every Sunday at our Davie location.</p>
         <a class="btn-mono" href="{L('new-here')}">Plan your visit</a>
       </div>
-      <div class="visit-grid">
-        <article class="loc">
-          <span class="loc-n">01</span>
-          <button class="loc-media" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}"><img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy"><span class="loc-pill">{PLAY} Preview</span></button>
-          <h3>BASF Davie</h3>
-          <p class="loc-times">⟦SS⟧ / ⟦BB⟧</p>
-          <p class="loc-what">Sunday School / Worship</p>
-          <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener">6565 Stirling Rd, Davie, FL 33314</a>
-        </article>
-        <div class="loc-map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" src="{MAP}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      </div>
+      <article class="loc" data-loc>
+        <div class="loc-media">
+          <img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy">
+          <div class="loc-map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" data-src="{MAP}" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></div>
+          <button class="loc-pill" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}">{PLAY} Preview</button>
+          <button class="loc-pill loc-maptoggle" type="button" data-map-toggle aria-pressed="false">Map</button>
+        </div>
+        <h3>BASF Davie</h3>
+        <p class="loc-times">⟦SS⟧ / ⟦BB⟧</p>
+        <p class="loc-what">Sunday School / Worship</p>
+        <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener">6565 Stirling Rd, Davie, FL 33314</a>
+      </article>
     </div>
   </section>
 

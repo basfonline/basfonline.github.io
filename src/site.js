@@ -420,6 +420,18 @@
       if (loader) loader.remove();
     }
 
+    // Visit card: the map loads the first time someone hovers or taps it, then swaps in for the picture
+    $$('[data-loc]', root).forEach(card => {
+      const frame = $('.loc-map iframe', card), btn = $('[data-map-toggle]', card);
+      const loadMap = () => { if (frame && !frame.src) frame.src = frame.dataset.src; };
+      card.addEventListener('pointerenter', loadMap, { once: true });
+      btn && btn.addEventListener('click', () => {
+        loadMap();
+        const on = card.classList.toggle('show-map');
+        btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Photo' : 'Map';
+      });
+    });
+
     // Sections whose shared background shifts colour as each one reaches the middle of the screen
     $$('[data-tones]', root).forEach(wrap => {
       if (!('IntersectionObserver' in window)) return;
