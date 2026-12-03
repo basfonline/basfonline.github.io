@@ -876,6 +876,7 @@ def build_preview(bodies):
     css = f"<style>{font_css(inline=True)}{CSS}</style>"
     html = (head("Believers Assembly of South Florida | Davie, FL", css, "home", favicon)
             .replace(f'<html lang="en" data-theme="{THEME}">', f'<html lang="en" data-theme="{THEME}" data-bundle="1">')
+            .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')   # drafts stay out of Google
             + '\n<body data-page="home">\n<a class="skip" href="#main">Skip to content</a>'
             + to_hash(apply_times(header("", ""))).replace('aria-current="page"', '')
             + '\n<main id="main" tabindex="-1"></main>'
