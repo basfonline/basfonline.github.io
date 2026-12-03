@@ -87,8 +87,8 @@
       "where": "",
       "details": "contact",
       "blurb": "An evening of Bible study, followed by prayer together.",
-      "photo": "handsbible",
-      "photo_alt": "Two people praying over a Bible"
+      "photo": "photos/bible-study-900.jpg",
+      "photo_alt": "Members of the assembly seated with their Bibles, listening"
     }
   },
   "_cards": "Home page cards that cover more than one meeting (see \"card\" on each meeting above).",
