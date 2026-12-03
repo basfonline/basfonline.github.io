@@ -6,6 +6,7 @@
 
 No packages to install: this uses only Python's standard library."""
 import hashlib, json, os, re, shutil
+from html import escape as html_escape
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -73,6 +74,7 @@ MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="1
 SEARCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 TOGGLE = ('<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>'
           '<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>')
+PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-6.6-5.7-6.6-11.1a6.6 6.6 0 0 1 13.2 0c0 5.4-6.6 11.1-6.6 11.1z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10.1" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 CHEVR = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="1.5"/>'
@@ -222,34 +224,24 @@ TILES = {
 # ======================================================================
 # PAGES
 # ======================================================================
-CLIPS = [(30307, 1.0), (49238, 0.6), (5901, 1.5), (17386, 0.5), (44504, 1.0), (47874, 1.0), (48607, 1.0), (1170, 1.0)]
+HERO_CLIP = 30307   # Mixkit: looking up through palm fronds (shown in black and white)
 
-def local_clips():
-    """Clip ids that scripts/prepare_videos.sh has stored in assets/video."""
-    return [cid for cid, _ in CLIPS if (VIDEO_DIR / f"{cid}.mp4").exists()]
+# Lines that appear word by word over the Home video, one per loop (KJV)
+HERO_WORDS = [
+    ("For God so loved the world", "John 3:16"),
+    ("He gave his only begotten Son", "John 3:16"),
+    ("Christ died for our sins", "1 Corinthians 15:3"),
+    ("He rose again the third day", "1 Corinthians 15:4"),
+    ("By grace are ye saved through faith", "Ephesians 2:8"),
+    ("Believe on the Lord Jesus Christ", "Acts 16:31"),
+]
 
-def montage_attrs():
-    have = local_clips()
-    if len(have) < 2:
-        return ""   # not prepared yet: the hero streams the clips from Mixkit
-    clips = json.dumps([{"id": c, "start": 0} for c in have])
-    return f" data-video-pattern=\"/assets/video/{{id}}.mp4\" data-clips='{clips}'"
-
-def hero_poster():
-    have = local_clips()
-    if have and (VIDEO_DIR / f"{have[0]}.jpg").exists():
-        return f"/assets/video/{have[0]}.jpg"
-    return "https://assets.mixkit.co/videos/44504/44504-thumb-720-0.jpg"
-
-def verse_video():
-    if (VIDEO_DIR / "verse-49238.mp4").exists():
-        return "/assets/video/verse-49238.mp4", "/assets/video/verse-49238.jpg"
-    return "https://assets.mixkit.co/videos/49238/49238-720.mp4", "https://assets.mixkit.co/videos/49238/49238-thumb-720-3.jpg"
-
-def story_video():
-    if (VIDEO_DIR / "story-47874.mp4").exists():
-        return "/assets/video/story-47874.mp4", "/assets/video/story-47874.jpg"
-    return "https://assets.mixkit.co/videos/47874/47874-720.mp4", "https://assets.mixkit.co/videos/47874/47874-thumb-720-0.jpg"
+def hero_video():
+    """The Home page clip: our own copy once scripts/prepare_videos.sh has run, else Mixkit's."""
+    if (VIDEO_DIR / f"hero-{HERO_CLIP}.mp4").exists():
+        return f"/assets/video/hero-{HERO_CLIP}.mp4", f"/assets/video/hero-{HERO_CLIP}.jpg"
+    return (f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-720.mp4",
+            f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-thumb-720-0.jpg")
 
 PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
     ("sunday-school", 1, "child", "A child reading the Bible", "Sundays, ⟦SS⟧. Bible classes for children and adults."),
@@ -260,25 +252,20 @@ PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
 
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
-    NEW = MESSAGES[0]
     intro = "".join(f'<div class="intro-f" style="background:var(--tone-{c})"><img src="{u(k, 700)}" alt=""></div>'
                     for k, c in [("praygroup", 1), ("bread", 2), ("girls", 3), ("openbible", 4), ("family", 0)])
     paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
                     for slug, c, k, alt, line in PATHS)
-    phs = "".join(f'<figure class="story-ph ph{i}" aria-hidden="true">{im(k, 400, "")}</figure>'
-                  for i, k in enumerate(["praygroup", "bread", "family", "girls"], 1))
     return f'''
 <div class="intro" data-intro aria-hidden="true">{intro}</div>
 <section class="hero" aria-label="Welcome">
-  <div class="montage" data-montage aria-hidden="true" data-photos="{'|'.join(u(k, 1600) for k in ['openbible','praygroup','bread','palms','handsbible','hymns','girls','kerala','holybible','woman'])}"{montage_attrs()}>
-    <img class="m-poster" src="{hero_poster()}" alt="" onerror="this.remove()">
-    <img class="m-img" alt=""><img class="m-img" alt="">
-    <video class="m-vid" muted playsinline webkit-playsinline autoplay preload="auto"></video>
-    <video class="m-vid" muted playsinline webkit-playsinline preload="auto"></video>
-    <canvas class="m-glitch"></canvas>
+  <div class="hero-media" data-hero-loop aria-hidden="true">
+    <video class="on" muted playsinline webkit-playsinline autoplay preload="auto" poster="{hero_video()[1]}"><source src="{hero_video()[0]}" type="video/mp4"></video>
+    <video muted playsinline webkit-playsinline preload="auto"><source src="{hero_video()[0]}" type="video/mp4"></video>
     <div class="m-grain"></div>
   </div>
-  <button class="vid-toggle" data-montage-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
+  <p class="hero-words" data-hero-words data-phrases="{html_escape(json.dumps(HERO_WORDS))}" aria-hidden="true"></p>
+  <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
   <div class="hero-in">
     <div class="hero-top">
       <div>
@@ -296,24 +283,12 @@ def page_home():
       </aside>
     </div>
     <h1 class="hero-word"><span class="ln"><span>Sundays at</span></span> <span class="ln"><span>⟦BB⟧</span></span></h1>
-    <div class="hero-base"><span>Breaking of Bread, 6565 Stirling Rd, Davie</span><a class="hero-down" href="#gathered" aria-label="Go to the next section">{DOWN}</a></div>
+    <div class="hero-base"><a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie, FL</span></a><a class="hero-down" href="#welcome" aria-label="Go to the next section">{DOWN}</a></div>
   </div>
 </section>
 
 <div class="tones" data-tones>
-  <section class="story" id="gathered" data-story data-tone="0" aria-labelledby="story-h">
-    <div class="story-pin">
-      <h2 class="story-word" id="story-h">Gathered</h2>
-      <div class="story-card">
-        <video class="story-vid" data-bgvideo muted loop playsinline webkit-playsinline preload="metadata" poster="{story_video()[1]}" aria-hidden="true"><source src="{story_video()[0]}" type="video/mp4"></video>
-        <button class="vid-toggle" aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
-        <button class="story-pill" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}">Watch the latest message {PLAY}</button>
-      </div>
-      {phs}
-    </div>
-  </section>
-
-  <section class="sec statement" data-tone="0">
+  <section class="sec statement" id="welcome" data-tone="0">
     <div class="wrap">
       <blockquote class="statement-verse"><p>“For where two or three are gathered together in my name, there am I in the midst of them.”</p><cite>Matthew 18:20</cite></blockquote>
       <h2 class="t-statement">We are a local church of families who meet in the name of the Lord Jesus Christ to remember Him, teach the Bible and carry the gospel from Davie to the Indian subcontinent.</h2>
@@ -377,10 +352,9 @@ def page_home():
   </div>
 </section>
 
-<section class="verse" aria-label="John 3:16">
-  <video class="verse-bg" data-bgvideo muted loop playsinline webkit-playsinline preload="metadata" poster="{verse_video()[1]}" aria-hidden="true"><source src="{verse_video()[0]}" type="video/mp4"></video>
-  <button class="vid-toggle" aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
-  <div class="wrap verse-in"><blockquote><p>“For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.”</p><cite>John 3:16</cite></blockquote>
+<section class="verse" aria-label="Romans 6:23">
+  <img class="verse-bg" src="{hero_video()[1]}" alt="" loading="lazy">
+  <div class="wrap verse-in"><blockquote><p>“For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord.”</p><cite>Romans 6:23</cite></blockquote>
     <div class="btns"><a class="btn btn-ghost" href="{L('gospel')}">Read the good news</a></div></div>
 </section>
 
@@ -929,8 +903,7 @@ if __name__ == "__main__":
     import sys
     bodies = build_site()
     size = build_preview(bodies)
-    clips = local_clips()
     print(f"Built {len(PAGES)} pages into dist/  |  preview: preview/believers-assembly-preview.html ({size // 1024} KB)")
-    print(f"Host: {HOST}  |  Theme: {THEME}  |  Form messages go to: {EMAIL}  |  Hero videos stored locally: {len(clips)} of {len(CLIPS)}")
+    print(f"Host: {HOST}  |  Theme: {THEME}  |  Form messages go to: {EMAIL}  |  Home video stored with the site: {'yes' if (VIDEO_DIR / f'hero-{HERO_CLIP}.mp4').exists() else 'not yet (streams from Mixkit)'}")
     if "--serve" in sys.argv:
         serve()

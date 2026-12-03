@@ -49,7 +49,7 @@ scripts/               The YouTube updater and the video preparer
 ## Automatic jobs (GitHub → Actions tab)
 
 - **Update messages from YouTube**: every morning. Adds new videos from the channel to the Messages page.
-- **Prepare hero videos**: run once by hand. Downloads and compresses the Home page clips so the site serves its own copies.
+- **Prepare hero videos**: run once by hand. Downloads and compresses the Home page clip so the site serves its own copy.
 - **Publish to GitHub Pages**: puts the site on its free github.io address after every change. Delete it once the site runs on Cloudflare with the church domain.
 
 ## Trying changes on your own computer (optional)

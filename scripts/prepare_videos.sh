@@ -13,10 +13,8 @@ mkdir -p "$OUT"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# clip id : start second : length in seconds
-HERO="30307:1.0:6 49238:0.6:6 5901:1.5:6 17386:0.5:6 44504:1.0:6 47874:1.0:6 48607:1.0:6 1170:1.0:6"
-VERSE="49238:0:12"
-STORY="47874:0:10"   # the Home page "Gathered" card, kept in colour
+# The Home page clip (Mixkit 30307, looking up through palm fronds): id : start second : length
+HERO="30307:0:14"
 
 fetch() {   # fetch <id> <file>
   local id=$1 file=$2
@@ -37,18 +35,8 @@ encode() {  # encode <in> <start> <length> <out-name>
   printf '  %-12s %s\n' "$name" "$(du -h "$OUT/$name.mp4" | cut -f1)"
 }
 
-echo "Preparing hero clips..."
-for spec in $HERO; do
-  IFS=: read -r id ss len <<<"$spec"
-  if fetch "$id" "$TMP/$id.mp4"; then encode "$TMP/$id.mp4" "$ss" "$len" "$id"; else echo "  $id: could not download, skipped"; fi
-done
-
-echo "Preparing the verse background..."
-IFS=: read -r id ss len <<<"$VERSE"
-if [ -f "$TMP/$id.mp4" ] || fetch "$id" "$TMP/$id.mp4"; then encode "$TMP/$id.mp4" "$ss" "$len" "verse-$id"; fi
-
-echo "Preparing the Home page story card..."
-IFS=: read -r id ss len <<<"$STORY"
-if [ -f "$TMP/$id.mp4" ] || fetch "$id" "$TMP/$id.mp4"; then encode "$TMP/$id.mp4" "$ss" "$len" "story-$id"; fi
+echo "Preparing the Home page clip..."
+IFS=: read -r id ss len <<<"$HERO"
+if fetch "$id" "$TMP/$id.mp4"; then encode "$TMP/$id.mp4" "$ss" "$len" "hero-$id"; else echo "  $id: could not download"; exit 1; fi
 
 echo "Done. Total: $(du -sh "$OUT" | cut -f1)"

@@ -192,210 +192,91 @@
     </button>`;
   }
 
-  // ---------- Hero montage: B&W fast cuts with glitch transitions ----------
-  // Plays stock video when the browser allows it. If video is blocked (Low Power
-  // Mode, data saver, a strict preview window) it falls back to the same cut-and-
-  // glitch effect over still photos, and tries video again after the first tap.
-  const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F0B23C';
+  // ---------- Home hero: one looping clip, with Scripture appearing word by word ----------
+  // Two copies of the clip cross-fade at the end of each loop, so the loop never jumps, and each
+  // new loop brings the next line. If video is blocked (Low Power Mode, data saver), the still
+  // frame shows, the lines keep changing on a timer, and the video tries again after the first tap.
   function prepVideo(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   }
-  function initMontage(root) {
-    const toggle = $('[data-montage-toggle]');
-    const vids = $$('.m-vid', root);
-    const imgs = $$('.m-img', root);
-    const canvas = $('.m-glitch', root);
-    const ctx = canvas.getContext('2d');
-    const CUT = 3200, GLITCH = 260;
-    const pattern = root.dataset.videoPattern || '';   // set once scripts/prepare_videos.sh has run
-    const src = (id, q) => pattern ? pattern.replace('{id}', id) : `https://assets.mixkit.co/videos/${id}/${id}-${q}.mp4`;
-    let clips = root.dataset.clips ? JSON.parse(root.dataset.clips) : [
-      { id: 30307, start: 1.0 },  // light through palm trees
-      { id: 49238, start: 0.6 },  // an old Bible, close up
-      { id: 5901,  start: 1.5 },  // young people gathering to pray
-      { id: 17386, start: 0.5 },  // pages turning
-      { id: 44504, start: 1.0 },  // sunset through palm leaves
-      { id: 47874, start: 1.0 },  // Bible study together
-      { id: 48607, start: 1.0 },  // studying the Bible at night
-      { id: 1170,  start: 1.0 }   // sun over palms and water
-    ];
-    const photos = (root.dataset.photos || '').split('|').filter(Boolean);
-    if (saveData) clips = [];
-    let mode = 'video', ptr = 0, pptr = 0, active = null, activeImg = null, timer = null, watchdog = null;
-    let paused = false, inView = true, alive = true, started = false, waited = 0;
-    vids.forEach(v => { prepVideo(v); v.loop = true; });
+  function initHero(root) {
+    const box = $('[data-hero-loop]', root), words = $('[data-hero-words]', root);
+    if (!box || !words) return () => {};
+    const vids = $$('video', box), toggle = $('[data-hero-toggle]', root), html = document.documentElement;
+    const phrases = JSON.parse(words.dataset.phrases || '[]');
+    let cur = 0, fading = false, playing = false, started = false, alive = true, inView = true;
+    let paused = reduce || saveData, pi = -1, outT = 0, cycleT = 0, fadeT = 0;
+    vids.forEach(v => { prepVideo(v); v.loop = false; });
 
-    const isReady = v => v.dataset.ready === '1' || v.readyState >= 3;
-    const warm = v => { if (alive && !paused && inView) { const p = v.play(); if (p) p.catch(() => {}); } };
-    function queue(v) {
-      if (!clips.length) { if (mode === 'video') toPhoto(false); return; }
-      let clip = clips[ptr % clips.length]; ptr++;
-      if (active && clips.length > 1 && String(clip.id) === active.dataset.id) { clip = clips[ptr % clips.length]; ptr++; }
-      load(v, clip);
-    }
-    function load(v, clip) {
-      v.dataset.q = pattern ? 'local' : '720'; v.dataset.id = clip.id; v.dataset.ready = '';
-      v.onloadedmetadata = () => { try { v.currentTime = Math.min(clip.start, Math.max(0, v.duration - 4)); } catch (e) {} };
-      v.oncanplay = () => { v.dataset.ready = '1'; };
-      v.onplaying = () => { v.dataset.ready = '1'; };
-      v.ontimeupdate = () => { if (!v.paused && v.currentTime > 0) started = true; };
-      v.onerror = () => {
-        if (!alive) return;
-        if (v.dataset.q === '720') { v.dataset.q = '360'; v.src = src(clip.id, '360'); v.load(); if (v !== active) warm(v); return; }
-        clips = clips.filter(c => c.id !== clip.id);
-        ptr = Math.max(0, ptr - 1);
-        queue(v);
+    const render = i => {
+      const [text, ref] = phrases[i], list = text.split(' ');
+      words.classList.remove('out');
+      words.style.setProperty('--n', list.length);
+      words.innerHTML = list.map((w, k) => `<span class="w" style="--i:${k}">${w}</span>`).join(' ') + ` <cite>${ref}</cite>`;
+    };
+    const show = () => {
+      if (!alive || !phrases.length) return;
+      clearTimeout(outT); clearTimeout(cycleT);
+      pi = (pi + 1) % phrases.length; render(pi);
+      if (paused) return;
+      const v = vids[cur], len = playing && isFinite(v.duration) && v.duration > 4 ? v.duration : 9;
+      outT = setTimeout(() => words.classList.add('out'), Math.max(3800, (len - 1.8) * 1000));
+      if (!playing) cycleT = setTimeout(show, len * 1000);
+    };
+    const begin = () => {
+      if (!alive || started) return;
+      if (html.classList.contains('intro-on')) { cycleT = setTimeout(begin, 250); return; }
+      started = true; show();
+    };
+    const crossfade = () => {
+      if (fading || !alive || paused) return;
+      fading = true;
+      const from = vids[cur], to = vids[1 - cur];
+      try { to.currentTime = 0; } catch (e) {}
+      const swap = () => {
+        to.classList.add('on'); from.classList.remove('on'); cur = 1 - cur; show();
+        fadeT = setTimeout(() => { from.pause(); fading = false; }, 1300);
       };
-      v.src = src(clip.id, '720');
-      v.load();
-      if (v !== active) warm(v);   // iPhones only buffer a video once it is playing
-    }
-    function showVid(v) {
-      vids.forEach(x => x.classList.toggle('on', x === v));
-      imgs.forEach(i => i.classList.remove('on'));
-      active = v;
-      const p = v.play();
-      if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') toPhoto(true); });
-    }
-    // ----- photo fallback -----
-    function nextPhoto(img, cb) {
-      if (!photos.length) return;
-      const url = photos[pptr % photos.length]; pptr++;
-      if (img.src === url && img.complete) { cb && cb(); return; }
-      img.onload = () => cb && cb();
-      img.onerror = () => { cb && cb(); };
-      img.src = url;
-    }
-    function toPhoto(retry) {
-      if (!alive || mode === 'photo') return;
-      mode = 'photo';
-      clearTimeout(watchdog);
-      vids.forEach(v => { v.pause(); v.classList.remove('on'); });
-      if (!photos.length) return;
-      activeImg = imgs[0];
-      nextPhoto(activeImg, () => { if (mode === 'photo') { activeImg.classList.add('on'); } });
-      nextPhoto(imgs[1]);
-      if (!paused) start();
-      if (retry) gestureRetry();
-    }
-    function gestureRetry() {
-      const tryVideo = () => {
-        removeGesture();
-        if (!alive || !clips.length) return;
-        const v = vids[0];
-        if (!v.src) queue(v);
-        const p = v.play();
-        if (p) p.then(() => {
-          if (!alive) return;
-          mode = 'video'; started = true;
-          showVid(v);
-          queue(vids[1]);
-          if (!paused) start();
-        }).catch(() => {});
-      };
-      const removeGesture = () => ['pointerdown', 'keydown', 'touchend'].forEach(t => document.removeEventListener(t, tryVideo, true));
-      ['pointerdown', 'keydown', 'touchend'].forEach(t => document.addEventListener(t, tryVideo, { capture: true, once: true }));
-      cleanupGesture = removeGesture;
-    }
-    let cleanupGesture = () => {};
-    // ----- glitch transition, drawn from video frames or photos -----
-    function drawCover(el, offX = 0, y = 0, h = canvas.height) {
-      const vw = el.videoWidth || el.naturalWidth, vh = el.videoHeight || el.naturalHeight; if (!vw) return;
-      const cw = canvas.width, ch = canvas.height;
-      const s = Math.max(cw / vw, ch / vh), sw = cw / s, sh = ch / s;
-      const sx = (vw - sw) / 2, sy = (vh - sh) / 2 + (y / ch) * sh;
-      try { ctx.drawImage(el, sx, sy, sw, (h / ch) * sh, offX, y, cw, h); } catch (e) {}
-    }
-    function glitch(from, to) {
-      if (reduce) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.round(root.clientWidth * dpr);
-      canvas.height = Math.round(root.clientHeight * dpr);
-      const w = canvas.width, h = canvas.height, bar = accent();
-      canvas.classList.add('go'); root.classList.remove('cut'); void root.offsetWidth; root.classList.add('cut');
-      const t0 = performance.now();
-      (function frame(t) {
-        const p = (t - t0) / GLITCH;
-        if (p >= 1 || !alive) { canvas.classList.remove('go'); return; }
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        ctx.filter = 'grayscale(1) contrast(1.3) brightness(.9)';
-        drawCover(p < .45 ? from : to);
-        ctx.filter = 'none';                     // slices of colour bleed through on the cut
-        for (let i = 0; i < 7; i++) {
-          const y = Math.random() * h, sh = 4 + Math.random() * h * .07;
-          drawCover(Math.random() < .6 ? to : from, (Math.random() - .5) * w * .14, y, sh);
-        }
-        ctx.globalCompositeOperation = 'difference'; ctx.globalAlpha = .3;
-        drawCover(to, 12 * (1 - p));
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .9; ctx.fillStyle = bar;
-        for (let i = 0; i < 2; i++) if (Math.random() < .6) ctx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 5);
-        requestAnimationFrame(frame);
-      })(t0);
-    }
-    function cut() {
-      if (!alive || paused || !inView) return;
-      if (mode === 'photo') {
-        if (photos.length < 2) return;
-        const next = activeImg === imgs[0] ? imgs[1] : imgs[0];
-        const prev = activeImg;
-        if (!next.complete || !next.naturalWidth) { nextPhoto(next); timer = setTimeout(cut, 400); return; }
-        glitch(prev, next);
-        setTimeout(() => {
-          if (!alive || mode !== 'photo') return;
-          next.classList.remove('on'); void next.offsetWidth; next.classList.add('on'); prev.classList.remove('on');
-          activeImg = next; nextPhoto(prev);
-        }, GLITCH * .45);
-        timer = setTimeout(cut, CUT);
-        return;
-      }
-      if (clips.length < 2) return;
-      const next = active === vids[0] ? vids[1] : vids[0];
-      if (!isReady(next)) {
-        waited += 300; warm(next);
-        if (waited > 2700) { waited = 0; queue(next); timer = setTimeout(cut, CUT); return; }  // skip this cut; current clip keeps looping
-        timer = setTimeout(cut, 300); return;
-      }
-      waited = 0;
-      const prev = active;
-      glitch(prev, next);
-      setTimeout(() => { if (!alive || mode !== 'video') return; showVid(next); prev.pause(); queue(prev); }, GLITCH * .45);
-      timer = setTimeout(cut, CUT);
-    }
-    function start() {
-      clearTimeout(timer);
-      if (mode === 'video') { if (active) { const p = active.play(); if (p) p.catch(() => {}); } vids.filter(v => v !== active && !isReady(v)).forEach(warm); }
-      timer = setTimeout(cut, CUT);
-    }
-    function stop() { clearTimeout(timer); vids.forEach(v => v.pause()); }
-    function setPaused(p) {
+      const p = to.play();
+      if (p) p.then(swap).catch(() => { try { from.currentTime = 0; from.play().catch(() => {}); } catch (e) {} fading = false; show(); });
+      else swap();
+    };
+    vids.forEach(v => {
+      v.addEventListener('timeupdate', () => {
+        if (v !== vids[cur] || !isFinite(v.duration)) return;
+        if (v.duration - v.currentTime < 1.25) crossfade();
+      });
+      v.addEventListener('ended', () => { if (v === vids[cur]) crossfade(); });
+    });
+    vids[0].addEventListener('playing', () => {
+      if (playing) return;
+      playing = true; clearTimeout(cycleT);
+      if (!started) begin();
+    });
+    const play = () => { const p = vids[cur].play(); if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') retryOnTap(); }); };
+    const retryOnTap = () => document.addEventListener('pointerdown', () => { if (alive && !paused) play(); }, { capture: true, once: true });
+    const setPaused = p => {
       paused = p;
       if (toggle) { toggle.setAttribute('aria-pressed', p ? 'true' : 'false'); toggle.setAttribute('aria-label', p ? 'Play background video' : 'Pause background video'); }
-      p ? stop() : start();
-    }
+      if (p) { vids.forEach(v => v.pause()); clearTimeout(outT); clearTimeout(cycleT); words.classList.remove('out'); }
+      else { play(); if (!playing) cycleT = setTimeout(show, 4000); }
+    };
 
-    if (!clips.length) toPhoto(false);
-    else {
-      queue(vids[0]); showVid(vids[0]);
-      if (clips.length > 1) queue(vids[1]);
-      // If nothing is actually playing after a few seconds, switch to photos
-      watchdog = setTimeout(() => { if (mode === 'video' && !started && !paused) toPhoto(true); }, 4500);
-    }
-    if (reduce) setPaused(true); else start();
+    const watchdog = setTimeout(begin, 3000);   // nothing playing yet: start the lines anyway
+    if (paused) { setPaused(true); if (phrases.length) render(0); }
+    else play();
     const onToggle = () => setPaused(!paused);
     toggle && toggle.addEventListener('click', onToggle);
     let io = null;
     if ('IntersectionObserver' in window) {
-      io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!paused) inView ? start() : stop(); }, { threshold: .1 });
-      io.observe(root);
+      io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!paused) inView ? vids[cur].play().catch(() => {}) : vids.forEach(v => v.pause()); }, { threshold: .05 });
+      io.observe(box);
     }
-    const onVis = () => { if (!paused) document.hidden ? stop() : start(); };
-    document.addEventListener('visibilitychange', onVis);
     return () => {
-      alive = false; stop(); clearTimeout(watchdog); io && io.disconnect(); cleanupGesture();
-      document.removeEventListener('visibilitychange', onVis);
-      toggle && toggle.removeEventListener('click', onToggle);
-      vids.forEach(v => { v.onerror = null; v.removeAttribute('src'); v.load(); });
+      alive = false; [outT, cycleT, fadeT, watchdog].forEach(clearTimeout);
+      io && io.disconnect(); toggle && toggle.removeEventListener('click', onToggle);
+      vids.forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
     };
   }
 
@@ -403,8 +284,7 @@
   function initPage(root) {
     const cleanups = [];
 
-    const m = $('[data-montage]', root);
-    if (m) cleanups.push(initMontage(m));
+    cleanups.push(initHero(root));
 
     // Background verse video: plays only while on screen
     $$('[data-bgvideo]', root).forEach(v => {
@@ -561,45 +441,6 @@
       $$('[data-tone]', wrap).forEach(sec => io.observe(sec));
       cleanups.push(() => io.disconnect());
     });
-
-    // "Gathered": the video card shrinks in front of the giant word as you scroll
-    const story = $('[data-story]', root);
-    if (story) {
-      const geo = () => {
-        const vw = document.documentElement.clientWidth, vh = window.innerHeight, phone = vw < 720;
-        const w = phone ? vw * .84 : Math.min(vw * .46, 820), h = phone ? vw * .63 : Math.min(vw * .28, 500);
-        const cy = phone ? vh * .6 : vh / 2;
-        return { x: (vw - w) / 2, t: cy - h / 2, b: vh - cy - h / 2 };
-      };
-      const paint = (p, e) => {
-        const g = geo();
-        story.style.setProperty('--p', p.toFixed(4));
-        story.style.setProperty('--e', e.toFixed(4));
-        story.style.setProperty('--ix', (g.x * e).toFixed(1) + 'px');
-        story.style.setProperty('--it', (g.t * e).toFixed(1) + 'px');
-        story.style.setProperty('--ib', (g.b * e).toFixed(1) + 'px');
-        story.style.setProperty('--rad', (22 * e).toFixed(1) + 'px');
-        story.classList.toggle('ready', e > .9);
-      };
-      if (reduce) {
-        story.classList.add('ready');          // static: the card sits at its final size
-      } else {
-        story.classList.add('live');
-        let raf = 0;
-        const update = () => {
-          raf = 0;
-          const r = story.getBoundingClientRect(), run = r.height - window.innerHeight;
-          const p = Math.min(1, Math.max(0, -r.top / run));
-          const k = Math.min(1, p / .5), e = 1 - Math.pow(1 - k, 3);
-          paint(p, e);
-        };
-        const onS = () => { if (!raf) raf = requestAnimationFrame(update); };
-        window.addEventListener('scroll', onS, { passive: true });
-        window.addEventListener('resize', onS);
-        update();
-        cleanups.push(() => { window.removeEventListener('scroll', onS); window.removeEventListener('resize', onS); cancelAnimationFrame(raf); });
-      }
-    }
 
     paintNext();
     return () => cleanups.forEach(fn => { try { fn(); } catch (e) {} });

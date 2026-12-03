@@ -70,7 +70,7 @@ From now on, every change committed on GitHub goes live by itself.
 ## 4. Store the Home page videos (5 minutes)
 
 On GitHub, open the **Actions** tab. If asked, click to enable workflows. Then choose
-**Prepare hero videos → Run workflow**. In a few minutes it saves about 17 MB of compressed clips to
+**Prepare hero videos → Run workflow**. In a few minutes it saves the compressed Home page clip (a few MB) to
 `assets/video/`, and Cloudflare republishes the site with them.
 
 The **Update messages from YouTube** job needs nothing. It runs every morning by itself.
