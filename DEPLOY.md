@@ -76,6 +76,12 @@ On GitHub, open the **Actions** tab. If asked, click to enable workflows. Then c
 The **Update messages from YouTube** job needs nothing. It runs every morning by itself.
 (You can click *Run workflow* on it once to check that it works.)
 
+To show the church's Google Calendar under **Happening this week**: make the calendar public (Google Calendar →
+the calendar's Settings → Access permissions), copy its **Public address in iCal format** (Settings → Integrate
+calendar), paste it into `content/site.json` as `"google_calendar_ics"`, and save. Then run
+**Update events from Google Calendar → Run workflow** once. After that it updates every morning, and the weekly
+meeting list in `site.json` is no longer used on the Home page.
+
 ## 5. Switch-over: point the domain at Cloudflare (30 minutes, then a short wait)
 
 Do this once the elders have approved the test address, on a weekday evening rather than near a

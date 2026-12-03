@@ -1,5 +1,5 @@
 # Publishes the website to GitHub Pages (the free github.io address) after every change,
-# and again after new sermons or video clips are saved. On github.io the contact form
+# and again after new sermons, calendar events or video clips are saved. On github.io the contact form
 # opens the visitor's email app, because there is no server to send it.
 #
 # When the site moves to Cloudflare and the church domain (DEPLOY.md), delete this file and
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Update messages from YouTube", "Prepare hero videos"]
+    workflows: ["Update messages from YouTube", "Update events from Google Calendar", "Prepare hero videos"]
     types: [completed]
   workflow_dispatch:
 

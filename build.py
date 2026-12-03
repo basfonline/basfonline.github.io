@@ -103,6 +103,8 @@ def acc(title, body, ref="", open_=False):
 # ---------- messages (from the assembly's YouTube channel, Nov 2026) ----------
 MESSAGES = sorted(json.loads((CONTENT / "messages.json").read_text()), key=lambda m: m.get("published", ""), reverse=True)
 THEMER = '<div class="themer"><div class="themer-panel" role="group" aria-label="Color theme"><p>Try a color theme</p><button class="themer-opt" data-theme="gold" aria-pressed="true"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#F0B23C"></i><i style="background:#F1F0EC"></i></span><b>Black &amp; Gold</b><small>Cinematic, like NYICA and Bethel</small></button><button class="themer-opt" data-theme="midnight" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0C1A2B"></i><i style="background:#C9A45C"></i><i style="background:#EFEBE2"></i></span><b>Midnight &amp; Brass</b><small>Deep navy with warm brass, classic and calm</small></button><button class="themer-opt" data-theme="kasavu" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#3A0E13"></i><i style="background:#D4A23C"></i><i style="background:#F4ECDD"></i></span><b>Kasavu</b><small>Kerala cream and gold, with deep maroon</small></button><button class="themer-opt" data-theme="palm" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0B2B25"></i><i style="background:#FF7F5C"></i><i style="background:#EDF2EE"></i></span><b>Palm &amp; Coral</b><small>South Florida palm green with sunset coral</small></button><button class="themer-opt" data-theme="morning" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#1D3352"></i><i style="background:#FFDA7E"></i><i style="background:#B7D1E6"></i></span><b>Morning Light</b><small>Soft colors on warm white, like the Quaker School</small></button></div><button class="themer-btn" aria-expanded="false"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#0C1A2B"></i><i style="background:#3A0E13"></i><i style="background:#0B2B25"></i><i style="background:#1D3352"></i></span><span>Colors: <span data-theme-name>Black &amp; Gold</span></span></button></div>'
+EVENTS = json.loads((CONTENT / "events.json").read_text()) if (CONTENT / "events.json").exists() else {"source": "manual", "events": []}
+EVENTS_JS = "window.BASF_EVENTS=" + json.dumps({"source": EVENTS.get("source", "manual"), "events": EVENTS.get("events", [])}, ensure_ascii=False)
 MSG_JS = "window.BASF_MESSAGES=" + json.dumps(
     [{k: m.get(k, "") for k in ("id", "title", "speaker", "day", "date", "dur")} for m in MESSAGES],
     ensure_ascii=False) + ";"
@@ -272,6 +274,18 @@ def loader_html():
   </div>
 </div>'''
 
+def week_fallback():
+    """The weekly meetings by day, for browsers without JavaScript. The script replaces this with
+    the next seven dated days (or the Google Calendar's events, once connected)."""
+    names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    out = ""
+    for d in range(7):
+        evs = sorted((m for m in CONFIG["meetings"].values() if d in m["days"]), key=lambda m: m["time"])
+        items = "".join(f'<li class="wk-ev"><span class="wk-time">{clock(m["time"])}</span><span class="wk-name">{m["name"]}</span>'
+                        f'<span class="wk-where">{m.get("where", "")}</span></li>' for m in evs)
+        out += f'<li class="wk-day"><div class="wk-date"><span>{names[d][:3]}</span></div><ul class="wk-list">{items}</ul></li>'
+    return out
+
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
     NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
@@ -304,8 +318,7 @@ def page_home():
   </div>
 </section>
 
-<div class="tones" data-tones>
-  <section class="sec visit" id="visit" data-tone="0">
+  <section class="sec visit" id="visit">
     <div class="wrap">
       <div class="visit-head">
         <h2>Come Worship with BASF</h2>
@@ -329,21 +342,15 @@ def page_home():
     </div>
   </section>
 
-  <section class="sec pillars" data-tone="1">
+  <section class="sec week" id="this-week">
     <div class="wrap">
-      <div class="pillars-head">
-        <h2 class="t-serif-l">Like the first church</h2>
-        <blockquote><p>“And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers.”</p><cite>Acts 2:42</cite></blockquote>
+      <div class="week-head">
+        <div><h2>Happening this week</h2><p>Everything on the BASF calendar for the next seven days.</p></div>
+        <a class="btn-mono" href="{L('meetings')}">All meetings</a>
       </div>
-      <div class="pillars-row">
-        <div><h3>The Word</h3><p>Every gathering opens the Bible. Scripture is our only rule of faith and practice.</p></div>
-        <div><h3>Fellowship</h3><p>More than thirty families who share life through the week, not only on Sundays.</p></div>
-        <div><h3>Breaking of Bread</h3><p>Each Lord’s Day we remember the Lord Jesus with the bread and the cup.</p></div>
-        <div><h3>Prayer</h3><p>Men and women meet through the week to carry the assembly’s needs to God.</p></div>
-      </div>
+      <ol class="wk" data-week data-dirs="{DIRS}" data-contact="{L('contact')}">{week_fallback()}</ol>
     </div>
   </section>
-</div>
 
 <section class="bg-black sec">
   <div class="wrap">
@@ -851,7 +858,7 @@ def build_site():
     (DIST / "assets" / "fonts").mkdir(parents=True)
     (DIST / "assets" / "site.css").write_text(font_css() + CSS)
     (DIST / "assets" / "site.js").write_text(JS)
-    (DIST / "assets" / "data.js").write_text(MSG_JS + "\n" + SCHEDULE_JS + "\n")
+    (DIST / "assets" / "data.js").write_text(MSG_JS + "\n" + SCHEDULE_JS + "\n" + EVENTS_JS + "\n")
     (DIST / "assets" / "favicon.svg").write_text(FAVICON)
     for _, _, _, f in FONT_FILES:
         shutil.copy(SRC / "fonts" / f, DIST / "assets" / "fonts" / f)
@@ -904,7 +911,7 @@ def build_preview(bodies):
             + to_hash(apply_times(footer()))
             + templates
             + '\n' + THEMER
-            + f'\n<script>{MSG_JS}\n{SCHEDULE_JS}</script>\n<script>{JS}</script>\n</body>\n</html>\n')
+            + f'\n<script>{MSG_JS}\n{SCHEDULE_JS}\n{EVENTS_JS}</script>\n<script>{JS}</script>\n</body>\n</html>\n')
     html = html.replace('/assets/video/', 'assets/video/')   # only used once videos are prepared
     PREVIEW.mkdir(exist_ok=True)
     (PREVIEW / "believers-assembly-preview.html").write_text(apply_times(html))

@@ -1,0 +1,6 @@
+{
+  "_read_me": "Filled in daily from the church's Google Calendar by scripts/update_events.py once a calendar address is set in site.json (google_calendar_ics). Until then the Home page shows the weekly meetings from site.json.",
+  "source": "manual",
+  "updated": null,
+  "events": []
+}

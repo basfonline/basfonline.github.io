@@ -507,20 +507,7 @@ button:disabled{opacity:.6;cursor:progress}
 .sw i{flex:1}
 
 
-/* ---------- Colour-shifting run of sections (Quaker School style) ---------- */
-.tones{background:var(--tone-now, var(--tone-0));transition:background-color .8s ease}
 
-
-/* ---------- Acts 2:42 row ---------- */
-.pillars-head{display:grid;grid-template-columns:1fr 1fr;gap:24px 60px;align-items:end;padding-bottom:clamp(32px, 4vw, 48px);border-bottom:1px solid var(--line)}
-.pillars-head blockquote p{font-size:clamp(1.1rem, 1.5vw, 1.35rem);line-height:1.45}
-.pillars-head cite{display:block;margin-top:10px;font-style:normal;font-weight:600;font-size:.95rem;color:var(--accent-ink)}
-.pillars-row{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));margin-top:clamp(32px, 4vw, 48px)}
-.pillars-row > div{padding:0 clamp(16px, 2.2vw, 32px)}
-.pillars-row > div:first-child{padding-left:0}
-.pillars-row > div + div{border-left:1px solid var(--line)}
-.pillars-row h3{font-weight:650;font-size:1.15rem;letter-spacing:-.015em}
-.pillars-row p{margin-top:10px;color:color-mix(in srgb, var(--text) 78%, transparent)}
 
 /* ---------- Ministry cards (Quaker "Pathways") ---------- */
 .paths-word{font-family:var(--serif);font-weight:400;font-size:clamp(4.4rem, 15vw, 15rem);line-height:.85;letter-spacing:-.03em;text-align:center}
@@ -574,7 +561,8 @@ button:disabled{opacity:.6;cursor:progress}
 .ld-sub{margin-top:18px;font-family:var(--serif);font-size:1.15rem;opacity:.7}
 
 /* ---------- Come Worship with BASF (VOUS "Visit" style) ---------- */
-.visit{padding-block:clamp(64px, 7vw, 104px)}
+.visit,.week{background:var(--paper)}
+.visit{padding-block:clamp(64px, 7vw, 104px) clamp(36px, 4vw, 56px)}
 .visit-head{text-align:center;max-width:760px;margin-inline:auto}
 .visit-head h2{font-weight:500;font-size:clamp(2.2rem, 3.8vw, 3.5rem);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
 .visit-head p{margin-top:10px;font-size:clamp(1.02rem, 1.3vw, 1.2rem);color:color-mix(in srgb, var(--text) 68%, transparent)}
@@ -602,6 +590,35 @@ button:disabled{opacity:.6;cursor:progress}
 .loc-addr b{font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text);white-space:nowrap}
 .loc-addr:hover b{text-decoration:underline;text-underline-offset:3px}
 
+
+/* ---------- Happening this week (Home) ---------- */
+.week{padding-block:clamp(36px, 4vw, 56px) clamp(64px, 7vw, 104px)}
+.week .wrap{max-width:1000px}
+.week-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:18px 40px}
+.week-head h2{font-weight:500;font-size:clamp(2rem, 3.2vw, 3rem);line-height:1.05;letter-spacing:-.035em}
+.week-head p{margin-top:8px;color:color-mix(in srgb, var(--text) 66%, transparent)}
+.week-head .btn-mono{margin-top:0}
+.wk{list-style:none;margin:clamp(22px, 2.6vw, 32px) 0 0;padding:0;background:var(--light)}
+.wk-day{display:grid;grid-template-columns:116px minmax(0,1fr);border-top:1px solid var(--line)}
+.wk-day:first-child{border-top:0}
+.wk-date{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;column-gap:10px;row-gap:1px;padding:16px 22px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb, var(--text) 58%, transparent)}
+.wk-date > span:first-child{grid-column:2;grid-row:1;align-self:end}
+.wk-date > span:nth-of-type(2){grid-column:2;grid-row:2;align-self:start}
+.wk-date b{grid-column:1;grid-row:1 / 3;font-family:var(--sans);font-size:2.1rem;font-weight:500;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.wk-date em{grid-column:1 / 3;margin-top:8px;font-style:normal;color:var(--accent-ink)}
+.wk-day.is-today .wk-date{color:var(--text)}
+.wk-list{list-style:none;margin:0;padding:4px 24px 4px 0}
+.wk-ev{display:grid;grid-template-columns:92px minmax(0,1.25fr) minmax(0,1fr) 150px;align-items:baseline;gap:4px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.wk-ev:first-child{border-top:0}
+.wk-time{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.86rem;white-space:nowrap}
+.wk-name{font-weight:600;font-size:1.06rem;letter-spacing:-.01em}
+.wk-now{margin-left:8px;font-style:normal;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+.wk-where{color:color-mix(in srgb, var(--text) 62%, transparent)}
+.wk-link{grid-column:4;justify-self:end;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb, var(--text) 75%, transparent);text-decoration:underline;text-underline-offset:4px}
+.wk-link:hover{color:var(--text)}
+.wk-ev.is-past{opacity:.42}
+.wk-empty .wk-name{font-weight:400;color:color-mix(in srgb, var(--text) 55%, transparent)}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px){
   .nav,.hdr-cta .btn-line-w{display:none}
@@ -611,9 +628,6 @@ button:disabled{opacity:.6;cursor:progress}
 }
 @media (max-width: 1000px){
   .paths-grid{grid-template-columns:1fr 1fr}
-  .pillars-row{grid-template-columns:1fr 1fr;row-gap:32px}
-  .pillars-row > div:nth-child(3){padding-left:0;border-left:0}
-  .pillars-head,.gospel-head,.gstep{grid-template-columns:1fr}
   .toast{max-width:420px}
   .latest,.split,.alt{grid-template-columns:1fr}
   .alt:nth-child(even) .alt-img{order:0}
@@ -646,6 +660,17 @@ button:disabled{opacity:.6;cursor:progress}
   .facts > div{padding:18px 0}
 }
 @media (max-width: 720px){
+  .wk-day{grid-template-columns:62px minmax(0,1fr)}
+  .wk-date{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 10px 16px 14px;font-size:.66rem;letter-spacing:.12em}
+  .wk-date > span:first-child,.wk-date > span:nth-of-type(2){align-self:auto}
+  .wk-date em{margin-top:4px}
+  .wk-date b{font-size:1.5rem}
+  .wk-list{padding-right:14px}
+  .wk-ev{grid-template-columns:70px minmax(0,1fr);gap:2px 10px;padding:13px 0}
+  .wk-time{grid-column:1;grid-row:1}
+  .wk-name{grid-column:2;grid-row:1}
+  .wk-where{grid-column:2;grid-row:2;font-size:.92rem}
+  .wk-link{grid-column:2;grid-row:3;justify-self:start;margin-top:4px}
   .loc-info{grid-template-columns:1fr;padding-inline:2px}
   .loc-what{grid-column:1;grid-row:auto;text-align:left;padding-bottom:0}
   .loc-addr{margin-inline:2px}
@@ -654,9 +679,7 @@ button:disabled{opacity:.6;cursor:progress}
   .rail{display:none}
   .watch b{font-size:1.7rem}
   .hero-loc span{white-space:nowrap}
-    .paths-grid,.pillars-row{grid-template-columns:1fr}
-  .pillars-row > div{padding:0 0 24px !important;border-left:0 !important;border-bottom:1px solid var(--line)}
-  .pillars-row > div:last-child{border-bottom:0;padding-bottom:0 !important}
+    .paths-grid{grid-template-columns:1fr}
   :root{--hdr:68px}
   body{font-size:16px}
   .logo svg{width:38px;height:38px}

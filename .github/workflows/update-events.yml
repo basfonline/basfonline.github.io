@@ -1,0 +1,32 @@
+# Copies the church's Google Calendar into the website every morning (and whenever run by hand).
+# Does nothing until a calendar address is set in content/site.json (google_calendar_ics).
+name: Update events from Google Calendar
+
+on:
+  schedule:
+    - cron: "41 10 * * *"   # about 5:41 AM Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install calendar tools
+        run: pip install icalendar recurring-ical-events
+      - name: Fetch the calendar
+        run: python3 scripts/update_events.py
+      - name: Save changes
+        run: |
+          if git diff --quiet content/events.json; then
+            echo "Nothing new."
+          else
+            git config user.name "BASF website"
+            git config user.email "actions@users.noreply.github.com"
+            git add content/events.json
+            git commit -m "Update events from Google Calendar"
+            git push
+          fi

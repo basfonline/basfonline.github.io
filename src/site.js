@@ -32,11 +32,11 @@
   }, true);
 
   // ---------- Time helpers (always Eastern) ----------
-  function nyNow() {
+  function nyNow(date = new Date()) {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date());
+    }).formatToParts(date);
     const get = t => parts.find(p => p.type === t).value;
     return {
       wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')),
@@ -78,7 +78,55 @@
       if (el.dataset.days.split(',').map(Number).includes(n.wd)) el.classList.add('is-today');
     });
   }
-  setInterval(paintNext, 60000);
+  // ---------- Happening this week (Home): the next seven days ----------
+  // Until the church's Google Calendar is connected, this is built from the weekly meetings in
+  // content/site.json. Once connected, content/events.json holds the calendar's events instead.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function renderWeek() {
+    const list = $('[data-week]');
+    if (!list) return;
+    const DIRECTIONS = list.dataset.dirs, CONTACT_URL = (document.documentElement.dataset.bundle ? '#' : '') + list.dataset.contact;
+    const n = nyNow(), nowMin = n.h * 60 + n.mi;
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(Date.UTC(n.y, n.mo - 1, n.d + i));
+      days.push({ i, wd: (n.wd + i) % 7, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate(), items: [] });
+    }
+    const EV = window.BASF_EVENTS || { events: [] };
+    const fromCalendar = EV.source === 'google';
+    if (!fromCalendar) {
+      SCHEDULE.forEach(ev => ev.days.forEach(wd => {
+        const day = days.find(x => x.wd === wd);
+        if (day) day.items.push({ name: ev.name, h: ev.h, m: ev.m, len: ev.len, where: ev.where || '', details: ev.details, topic: ev.topic });
+      }));
+    }
+    (EV.events || []).forEach(e => {
+      const start = new Date(e.start); if (isNaN(start)) return;
+      const p = nyNow(start), day = days.find(x => x.y === p.y && x.mo === p.mo && x.d === p.d);
+      if (!day) return;
+      const len = e.end ? Math.max(30, (new Date(e.end) - start) / 60000) : 60;
+      day.items.push({ name: e.title, h: p.h, m: p.mi, len, allDay: !!e.allDay, where: e.where || '', details: e.details || '', link: e.link || '', topic: e.topic });
+    });
+    const linkFor = it => {
+      if (it.details === 'directions') return `<a class="wk-link" href="${esc(it.link || DIRECTIONS)}" target="_blank" rel="noopener">Directions</a>`;
+      if (it.link) return `<a class="wk-link" href="${esc(it.link)}" target="_blank" rel="noopener">Details</a>`;
+      if (it.details === 'contact') return `<a class="wk-link" href="${esc(CONTACT_URL)}?topic=${esc(it.topic || 'visit')}">Contact for details</a>`;
+      return '';
+    };
+    list.innerHTML = days.map(day => {
+      const items = day.items.sort((a, b) => (a.allDay ? -1 : a.h * 60 + a.m) - (b.allDay ? -1 : b.h * 60 + b.m)).map(it => {
+        const start = it.h * 60 + it.m, past = day.i === 0 && !it.allDay && nowMin >= start + it.len;
+        const live = day.i === 0 && !it.allDay && nowMin >= start && nowMin < start + it.len;
+        return `<li class="wk-ev${past ? ' is-past' : ''}${live ? ' is-live' : ''}">` +
+          `<span class="wk-time">${it.allDay ? 'All day' : fmtTime(it.h, it.m)}</span>` +
+          `<span class="wk-name">${esc(it.name)}${live ? ' <em class="wk-now">Now</em>' : ''}</span>` +
+          `<span class="wk-where">${esc(it.where)}</span>${linkFor(it)}</li>`;
+      }).join('') || '<li class="wk-ev wk-empty"><span class="wk-name">Nothing scheduled</span></li>';
+      return `<li class="wk-day${day.i === 0 ? ' is-today' : ''}"><div class="wk-date"><span>${DAYS[day.wd].slice(0, 3)}</span>` +
+        `<b>${day.d}</b><span>${MONTHS[day.mo - 1]}</span>${day.i === 0 ? '<em>Today</em>' : ''}</div><ul class="wk-list">${items}</ul></li>`;
+    }).join('');
+  }
+  setInterval(() => { paintNext(); renderWeek(); }, 60000);
 
   // ---------- Calendar file for Sunday mornings ----------
   const pad2 = x => String(x).padStart(2, '0');
@@ -425,17 +473,7 @@
       });
     });
 
-    // Sections whose shared background shifts colour as each one reaches the middle of the screen
-    $$('[data-tones]', root).forEach(wrap => {
-      if (!('IntersectionObserver' in window)) return;
-      const io = new IntersectionObserver(ens => ens.forEach(en => {
-        if (en.isIntersecting) wrap.style.setProperty('--tone-now', `var(--tone-${en.target.dataset.tone})`);
-      }), { rootMargin: '-50% 0px -50% 0px' });
-      $$('[data-tone]', wrap).forEach(sec => io.observe(sec));
-      cleanups.push(() => io.disconnect());
-    });
-
-    paintNext();
+    paintNext(); renderWeek();
     return () => cleanups.forEach(fn => { try { fn(); } catch (e) {} });
   }
 
