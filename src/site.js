@@ -110,15 +110,16 @@
     if (EV.source !== 'google') {
       for (let i = 0; i <= 7; i++) {
         const wd = (n.wd + i) % 7;
-        SCHEDULE.forEach(s => { if (s.days.includes(wd)) add({ ...s, key: nameKey(s.name) }, i); });
+        SCHEDULE.forEach(s => { if (s.days.includes(wd)) add({ ...s, name: s.card || s.name, key: nameKey(s.card || s.name) }, i); });
       }
     }
     (EV.events || []).forEach(e => {
       const start = new Date(e.start); if (isNaN(start)) return;
       const p = nyNow(start), i = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - today) / 864e5);
       const len = e.end ? Math.max(30, (new Date(e.end) - start) / 60000) : 60;
-      const key = nameKey(e.title), same = meetingByName[key], pic = same || (EV.photos || {})[key] || EV.fallback || {};
-      add({ key, name: e.title, h: p.h, m: p.mi, len, allDay: !!e.allDay, where: e.where || '', details: e.details || '',
+      const same = meetingByName[nameKey(e.title)], name = same ? same.card || same.name : e.title, key = nameKey(name);
+      const pic = same || (EV.photos || {})[key] || EV.fallback || {};
+      add({ key, name, h: p.h, m: p.mi, len, allDay: !!e.allDay, where: e.where || '', details: e.details || '',
         link: e.link || '', topic: e.topic || 'visit', blurb: e.blurb || (same ? same.blurb : ''), img: pic.img, alt: pic.alt || '' }, i);
     });
     const groups = new Map();
@@ -134,7 +135,7 @@
       const sameTime = g.every(o => o.allDay === it.allDay && o.h === it.h && o.m === it.m);
       const time = it.allDay ? '' : ', ' + fmtTime(it.h, it.m);
       const when = days.size > 1 ? daysLabel(days) + (sameTime ? time : '') : `${DAYS[it.wd]}, ${MONTHS[it.mo]} ${it.d}${time}`;
-      const live = it.start <= nowMin && nowMin < it.end && !it.allDay;
+      const live = g.some(o => !o.allDay && o.start <= nowMin && nowMin < o.end);
       return `<li class="ec${live ? ' is-live' : ''}"><div class="ec-img">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.alt)}" loading="lazy" decoding="async">` : ''}</div>` +
         `<div class="ec-body"><h3 class="ec-name">${esc(it.name)}</h3><p class="ec-when">${esc(when)}${live ? ' <em class="ec-now">Now</em>' : ''}</p>` +
         (it.blurb ? `<p class="ec-blurb">${esc(it.blurb)}</p>` : '') + (place(it) ? `<p class="ec-where">${place(it)}</p>` : '') + '</div></li>';

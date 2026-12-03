@@ -9,7 +9,7 @@
   "google_calendar_ics": "",
   "_event_photos": "Photos for Google Calendar events on the Home page, by event title, e.g. \"Youth Retreat\": \"photos/youth-retreat.jpg\". Events named like a meeting below use that meeting's photo; anything else uses the church photo.",
   "event_photos": {},
-  "_meetings": "Each meeting: name, days (0 = Sunday … 6 = Saturday), time, minutes, where (leave \"\" if it changes), details (\"directions\" shows a directions link, \"contact\" shows Contact us for details), and the Home page card's blurb and photo. For a photo, put the file in static/photos/ and write \"photos/your-file.jpg\" (or use a name from the IMG list in build.py); photo_alt describes it.",
+  "_meetings": "Each meeting: name, days (0 = Sunday … 6 = Saturday), time, minutes, where (leave \"\" if it changes), details (\"directions\" shows a directions link, \"contact\" shows Contact us for details), and the Home page card's blurb and photo. For a photo, put the file in static/photos/ and write \"photos/your-file.jpg\" (or use a name from the IMG list in build.py); photo_alt describes it. Meetings with the same \"card\" share one Home page card, described under \"cards\".",
   "meetings": {
     "sunday_school": {
       "name": "Sunday School",
@@ -33,9 +33,7 @@
       "minutes": 80,
       "where": "6565 Stirling Rd, Davie",
       "details": "directions",
-      "blurb": "We remember the Lord Jesus with the bread and the cup, as He asked us to.",
-      "photo": "bread",
-      "photo_alt": "Bread and a cup on a linen cloth"
+      "card": "Worship"
     },
     "family_bible_hour": {
       "name": "Family Bible Hour",
@@ -46,9 +44,7 @@
       "minutes": 60,
       "where": "6565 Stirling Rd, Davie",
       "details": "directions",
-      "blurb": "A message from God’s Word for the whole family.",
-      "photo": "family",
-      "photo_alt": "Families with small children in a meeting room"
+      "card": "Worship"
     },
     "ladies_prayer": {
       "name": "Ladies’ Prayer",
@@ -93,6 +89,14 @@
       "blurb": "An evening of Bible study, followed by prayer together.",
       "photo": "handsbible",
       "photo_alt": "Two people praying over a Bible"
+    }
+  },
+  "_cards": "Home page cards that cover more than one meeting (see \"card\" on each meeting above).",
+  "cards": {
+    "Worship": {
+      "blurb": "We remember the Lord Jesus in the Breaking of Bread, then open God’s Word together in the Family Bible Hour.",
+      "photo": "photos/worship-900.jpg",
+      "photo_alt": "Sisters in lace head coverings and brothers facing the front during worship"
     }
   }
 }

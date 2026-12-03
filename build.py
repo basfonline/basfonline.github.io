@@ -306,13 +306,14 @@ def place_line(where, details, topic):
 def week_fallback():
     """The meeting cards for "Happening this week", for browsers without JavaScript. The script
     replaces them with this week's dates in order (or the Google Calendar's events, once connected)."""
-    out = ""
+    cards = {}
     for m in sorted(CONFIG["meetings"].values(), key=lambda m: (min(m["days"]), m["time"])):
-        img = photo(m["photo"]).replace("&", "&amp;") if m.get("photo") else CHURCH_PHOTO["img"]
-        alt = m.get("photo_alt", "") if m.get("photo") else CHURCH_PHOTO["alt"]
-        out += (f'<li class="ec"><div class="ec-img"><img src="{img}" alt="{alt}" loading="lazy" decoding="async"></div>'
-                f'<div class="ec-body"><h3 class="ec-name">{m["name"]}</h3><p class="ec-when">{days_label(m["days"])}, {clock(m["time"])}</p>'
-                f'<p class="ec-blurb">{m.get("blurb", "")}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"))}</p></div></li>')
+        cards.setdefault(m.get("card", m["name"]), (m, card_for(m)))
+    out = ""
+    for name, (m, c) in cards.items():
+        out += (f'<li class="ec"><div class="ec-img"><img src="{c["img"].replace("&", "&amp;")}" alt="{c["alt"]}" loading="lazy" decoding="async"></div>'
+                f'<div class="ec-body"><h3 class="ec-name">{name}</h3><p class="ec-when">{days_label(m["days"])}, {clock(m["time"])}</p>'
+                f'<p class="ec-blurb">{c["blurb"]}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"))}</p></div></li>')
     return out
 
 def page_home():
@@ -830,11 +831,18 @@ def apply_times(text):
         text = text.replace(f"⟦{tok}⟧", clock(CONFIG["meetings"][key]["time"]))
     return text
 
+def card_for(m):
+    """The Home page card a meeting appears on: its own, or a shared one such as Worship."""
+    c = CONFIG.get("cards", {}).get(m.get("card", ""), {})
+    src = c if m.get("card") else m
+    return {"card": m.get("card", m["name"]), "blurb": src.get("blurb", ""),
+            "img": photo(src["photo"]) if src.get("photo") else CHURCH_PHOTO["img"],
+            "alt": src.get("photo_alt", "") if src.get("photo") else CHURCH_PHOTO["alt"]}
+
 SCHEDULE_JS = "window.BASF_SCHEDULE=" + json.dumps([
     {"name": m["name"], "days": m["days"], "h": int(m["time"][:2]), "m": int(m["time"][3:]), "len": m["minutes"],
      "where": m.get("where", ""), "details": m.get("details", "contact"), "topic": m.get("topic", "visit"),
-     "blurb": m.get("blurb", ""), "img": photo(m["photo"]) if m.get("photo") else CHURCH_PHOTO["img"],
-     "alt": m.get("photo_alt", "") if m.get("photo") else CHURCH_PHOTO["alt"]}
+     **card_for(m)}
     for m in CONFIG["meetings"].values()], ensure_ascii=False) + ";"
 
 FONT_FILES = [
