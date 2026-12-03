@@ -40,7 +40,8 @@ def parse_entry(entry):
         title, speaker, day = m["title"].strip(), m["speaker"].strip(), m["day"].capitalize()
     else:   # a video titled differently: keep it, using YouTube's own date
         when = dt.date.fromisoformat(published) if published else dt.date.today()
-        title, speaker, day = raw.strip('"“” '), "", when.strftime("%A")
+        quoted = re.search(r'["“](.+?)["”]', raw)   # use the part in quotes, if there is one
+        title, speaker, day = (quoted[1] if quoted else raw).strip('"“” '), "", when.strftime("%A")
     return {"id": vid, "title": title, "speaker": speaker, "day": day,
             "date": when.strftime("%b %-d, %Y"), "dur": "", "published": when.isoformat()}
 
