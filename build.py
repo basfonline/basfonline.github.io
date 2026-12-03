@@ -253,25 +253,44 @@ PATHS = [   # Home page ministry cards: slug, colour, photo, alt, one line
     ("ladies-prayer", 4, "woman", "A woman praying", "Monday to Friday, ⟦LP⟧, on Zoom."),
 ]
 
+def loader_html():
+    """First-visit loading screen: "Sundays at 10:00 AM", with the time's digits rolling into place
+    like a clock being set, shown while the background sermon gets ready to play."""
+    hm, ap = clock(CONFIG["meetings"]["breaking_of_bread"]["time"]).split(" ")
+    k, digits = 0, ""
+    for ch in hm:
+        if ch.isdigit():
+            strip = "".join(f"<span>{n % 10}</span>" for n in range(11 + int(ch)))
+            digits += f'<span class="dg" style="--t:{10 + int(ch)};--k:{k}"><span class="dg-s">{strip}</span></span>'
+            k += 1
+        else:
+            digits += f'<span class="dg-c">{ch}</span>'
+    return f'''<div class="loader" data-loader aria-hidden="true">
+  <div class="ld-cols">{"<i></i>" * 6}</div>
+  <div class="ld-in">
+    <p class="ld-word"><span class="ln"><span>Sundays</span></span> <span class="ln"><span>at</span></span> <span class="ln"><span class="ld-time">{digits}</span></span> <span class="ln"><span>{ap}</span></span></p>
+    <div class="ld-bar"><i></i></div>
+    <p class="ld-sub">Believers Assembly of South Florida</p>
+  </div>
+</div>'''
+
 def page_home():
     FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
     NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
     icons = {"youtube": (YTI, "YouTube"), "instagram": (IG, "Instagram"), "facebook": (FB, "Facebook"), "tiktok": (TT, "TikTok")}
     social = "".join(f'<a href="{url}" target="_blank" rel="noopener" aria-label="{icons[k][1]}">{icons[k][0]}</a>'
                      for k, url in CONFIG.get("social", {}).items() if url and k in icons)
-    intro = "".join(f'<div class="intro-f" style="background:var(--tone-{c})"><img src="{u(k, 700)}" alt=""></div>'
-                    for k, c in [("praygroup", 1), ("bread", 2), ("girls", 3), ("openbible", 4), ("family", 0)])
     paths = "".join(f'''<a class="path" href="{L(slug)}" style="--bg:var(--tone-{c})"><span class="path-top"><h3>{MIN[slug]['title']}</h3><span class="path-go">Details {CHEVR}</span></span><p>{line}</p><span class="path-img">{im(k, 800, alt)}</span></a>'''
                     for slug, c, k, alt, line in PATHS)
     return f'''
-<div class="intro" data-intro aria-hidden="true">{intro}</div>
+{loader_html()}
 <section class="hero" aria-label="Welcome">
   <div class="hero-media hero-yt" data-hero-yt="{NEW['id']}" data-start="{bg_start(NEW)}" aria-hidden="true">
     <img class="hero-still" src="https://i.ytimg.com/vi/{NEW['id']}/maxresdefault.jpg" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{NEW['id']}/hqdefault.jpg'">
     <div class="m-grain"></div>
   </div>
   <div class="rail rail-l">{social}<span class="rail-line" aria-hidden="true"></span><span class="rail-txt" aria-hidden="true">Follow</span></div>
-  <a class="rail rail-r" href="#welcome" aria-label="Scroll down to discover more"><span class="tri3" aria-hidden="true"><i></i><i></i><i></i></span><span class="rail-txt">Discover</span><span class="rail-line"></span><span class="rail-cross">{CROSS}</span><span class="tri-big"></span></a>
+  <a class="rail rail-r" href="#visit" aria-label="Scroll down to discover more"><span class="tri3" aria-hidden="true"><i></i><i></i><i></i></span><span class="rail-txt">Discover</span><span class="rail-line"></span><span class="rail-cross">{CROSS}</span><span class="tri-big"></span></a>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
   <div class="hero-in">
     <div class="hero-top">
@@ -286,18 +305,30 @@ def page_home():
         <p class="toast-addr">6565 Stirling Rd, Davie, FL 33314<br><a href="{DIRS}" target="_blank" rel="noopener">Get directions</a></p>
       </aside>
     </div>
-    <h1 class="hero-word"><span class="ln"><span>Sundays at</span></span> <span class="ln"><span>⟦BB⟧</span></span></h1>
+    <h1 class="sr-only">Believers Assembly of South Florida</h1>
     <div class="hero-base"><a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie, FL</span></a></div>
   </div>
 </section>
 
 <div class="tones" data-tones>
-  <section class="sec statement" id="welcome" data-tone="0">
+  <section class="sec visit" id="visit" data-tone="0">
     <div class="wrap">
-      <blockquote class="statement-verse"><p>“For where two or three are gathered together in my name, there am I in the midst of them.”</p><cite>Matthew 18:20</cite></blockquote>
-      <h2 class="t-statement">We are a local church of families who meet in the name of the Lord Jesus Christ to remember Him, teach the Bible and carry the gospel from Davie to the Indian subcontinent.</h2>
-      <p class="body-l muted">It began in 1990 with a few families who had come here from India. Today more than thirty families gather each week, and the door is open to anyone who wants to know Christ.</p>
-      <div class="btns"><a class="btn btn-dark" href="{L('about')}">Our story</a><a class="btn btn-line" href="{L('beliefs')}">What we believe</a></div>
+      <div class="visit-head">
+        <h2>Come Worship with BASF</h2>
+        <p>Join us every Sunday at our Davie location.</p>
+        <a class="btn-mono" href="{L('new-here')}">Plan your visit</a>
+      </div>
+      <div class="visit-grid">
+        <article class="loc">
+          <span class="loc-n">01</span>
+          <button class="loc-media" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}"><img src="https://i.ytimg.com/vi/{FEAT_SUN['id']}/maxresdefault.jpg" alt="" loading="lazy"><span class="loc-pill">{PLAY} Preview</span></button>
+          <h3>BASF Davie</h3>
+          <p class="loc-times">⟦SS⟧ / ⟦BB⟧</p>
+          <p class="loc-what">Sunday School / Worship</p>
+          <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener">6565 Stirling Rd, Davie, FL 33314</a>
+        </article>
+        <div class="loc-map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" src="{MAP}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div>
     </div>
   </section>
 
@@ -792,7 +823,7 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect wi
            '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
 
 INTRO_JS = ("<script>try{if(!sessionStorage.getItem('basf-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
-            "document.documentElement.classList.add('intro-on')}catch(e){}</script>")
+            "document.documentElement.classList.add('ld-on')}catch(e){}</script>")
 
 def head(title, css, slug="home", favicon="/assets/favicon.svg"):
     url = f"https://{CONFIG['domain']}{L(slug) if slug not in ('', '404') else '/'}"

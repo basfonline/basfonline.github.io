@@ -200,9 +200,12 @@
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   }
+  let heroIsReady = false;
+  const markHeroReady = () => { if (heroIsReady) return; heroIsReady = true; document.dispatchEvent(new Event('basf:hero-ready')); };
   function initHero(root) {
     const box = $('[data-hero-yt]', root);
-    if (!box) return () => {};
+    if (!box) { markHeroReady(); return () => {}; }
+    heroIsReady = false;
     const toggle = $('[data-hero-toggle]', root);
     let alive = true, paused = reduce || saveData, frame = null, shown = false, showT = 0;
 
@@ -217,11 +220,12 @@
       if (state === 1) {
         noCaptions();
         // Wait for YouTube's own start-up buttons to fade before revealing the video
-        if (!shown && !showT) showT = setTimeout(() => { shown = true; box.classList.add('playing'); noCaptions(); }, 3200);
+        if (!shown && !showT) showT = setTimeout(() => { shown = true; box.classList.add('playing'); noCaptions(); markHeroReady(); }, 2200);
       }
     };
     const load = () => {
-      if (frame || location.protocol === 'file:') return;   // YouTube refuses to play inside a file opened from disk
+      if (frame) return;
+      if (location.protocol === 'file:') { markHeroReady(); return; }   // YouTube refuses to play inside a file opened from disk
       const id = encodeURIComponent(box.dataset.heroYt), start = parseInt(box.dataset.start, 10) || 0;
       frame = document.createElement('iframe');
       frame.className = 'hero-ytf'; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
@@ -243,7 +247,7 @@
       else load();
     };
 
-    if (paused) setPaused(true); else load();
+    if (paused) { setPaused(true); markHeroReady(); } else load();
     const onToggle = () => setPaused(!paused);
     toggle && toggle.addEventListener('click', onToggle);
     let io = null;
@@ -384,31 +388,36 @@
       if (opt) form.elements.topic.value = opt.value;
     }
 
-    // Opening flipbook (Home, once per visit). The <head> decides whether it runs, so nothing flashes.
+    // Loading screen (Home, first visit in a session): "Sundays at 10:00 AM" while the background
+    // sermon gets ready, so visitors arrive to it already playing. The <head> decides whether it runs.
     const html = document.documentElement;
-    const intro = $('[data-intro]', root);
-    if (intro && html.classList.contains('intro-on')) {
+    const loader = $('[data-loader]', root);
+    if (loader && html.classList.contains('ld-on')) {
       store.set('basf-intro', '1');
-      const frames = $$('.intro-f', intro);
-      let i = 0, timer = 0, done = false;
+      const bar = $('.ld-bar i', loader), t0 = performance.now(), MIN = 2600, MAX = 7000;
+      const timers = [];
+      let done = false;
+      const prog = v => bar && bar.style.setProperty('--prog', v);
+      [[60, .14], [500, .42], [1500, .66], [3200, .82], [5000, .9]].forEach(([t, v]) => timers.push(setTimeout(() => !done && prog(v), t)));
       const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
       const finish = () => {
-        if (done) return; done = true; clearTimeout(timer);
+        if (done) return; done = true;
+        timers.forEach(clearTimeout); prog(1);
         skipEvents.forEach(ev => window.removeEventListener(ev, finish, true));
-        html.classList.add('intro-lift'); intro.classList.add('lift');
-        setTimeout(() => { html.classList.remove('intro-on', 'intro-lift'); intro.remove(); }, 820);
+        document.removeEventListener('basf:hero-ready', whenReady);
+        setTimeout(() => {
+          html.classList.add('ld-lift'); loader.classList.add('lift');
+          setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 1250);
+        }, 280);
       };
-      const step = () => {
-        frames.forEach((f, n) => f.classList.toggle('on', n === i));
-        i++;
-        timer = setTimeout(i < frames.length ? step : finish, i < frames.length ? 300 : 380);
-      };
+      const whenReady = () => { const wait = MIN - (performance.now() - t0); wait > 0 ? timers.push(setTimeout(finish, wait)) : finish(); };
+      if (heroIsReady) whenReady(); else document.addEventListener('basf:hero-ready', whenReady);
+      timers.push(setTimeout(finish, MAX));   // never keep anyone waiting longer than this
       skipEvents.forEach(ev => window.addEventListener(ev, finish, { capture: true, passive: true }));
-      if (document.hidden) finish(); else step();
       cleanups.push(finish);
     } else {
-      html.classList.remove('intro-on');
-      if (intro) intro.remove();
+      html.classList.remove('ld-on');
+      if (loader) loader.remove();
     }
 
     // Sections whose shared background shifts colour as each one reaches the middle of the screen
