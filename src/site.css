@@ -569,6 +569,17 @@ button:disabled{opacity:.6;cursor:progress}
 .ld-ref::before{content:"";width:44px;height:1px;background:currentColor;transform-origin:left;animation:ld-line .7s cubic-bezier(.2,.7,.1,1) both;animation-delay:var(--ref-at, 1.6s)}
 @keyframes ld-ref{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes ld-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Dust version (site.js verseDust): the canvas draws the gathering, then the real text fades in over it */
+.ld-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s ease}
+.ld-pt .ld-verse{opacity:0;transition:opacity .55s ease}
+.ld-pt .ld-verse span{animation:none}
+.ld-pt.ld-formed .ld-verse{opacity:1}
+.ld-pt.ld-formed .ld-cv{opacity:0}
+.ld-pt.ld-scatter .ld-cv{opacity:1;transition:none}
+.ld-pt.ld-scatter .ld-verse{opacity:0;transition:opacity .15s ease}
+.ld-pt .ld-ref,.ld-pt .ld-ref::before{animation:none;opacity:0}
+.ld-pt.ld-formed .ld-ref{animation:ld-ref .9s cubic-bezier(.2,.7,.1,1) .2s both}
+.ld-pt.ld-formed .ld-ref::before{opacity:1;animation:ld-line .7s cubic-bezier(.2,.7,.1,1) .2s both}
 .ld-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .ld-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--prog, 0));transition:transform .7s cubic-bezier(.2,.7,.1,1)}
 

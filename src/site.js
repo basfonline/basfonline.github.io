@@ -345,6 +345,126 @@
   }
 
   // ---------- Per-page setup (runs on load, and on every route in the preview) ----------
+
+  // ---------- Loading screen verse: gold dust gathers into the words ----------
+  // The verse is drawn once off-screen, sampled into a few thousand points, and grains of gold dust
+  // scattered across the screen flow into those points in reading order, turning white as they land.
+  // Then the real text fades in over them, crisp. When the loader leaves, the dust lifts away upward.
+  function verseDust(loader, onFormed) {
+    const q = $('[data-verse]', loader);
+    const words = q ? [...q.children] : [];
+    if (!words.length || !window.CanvasRenderingContext2D) return null;
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    cv.className = 'ld-cv';
+    loader.insertBefore(cv, $('.ld-in', loader));
+    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.scale(dpr, dpr);
+    const GOLD = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f0b23c', PALE = '#ffe6a8';
+    let pts = [], t0 = 0, raf = 0, mode = 'gather', scatterAt = 0, formed = false;
+    const ease = t => 1 - Math.pow(1 - t, 4);
+
+    function sample() {
+      const cs = getComputedStyle(q), fs = parseFloat(cs.fontSize);
+      const lh = parseFloat(cs.lineHeight) || fs * 1.05;
+      const box = q.getBoundingClientRect();
+      const bx = Math.max(0, Math.floor(box.left) - 4), by = Math.max(0, Math.floor(box.top) - 4);
+      const bw = Math.min(W - bx, Math.ceil(box.width) + 8), bh = Math.min(H - by, Math.ceil(box.height) + 8);
+      const off = document.createElement('canvas');
+      off.width = bw; off.height = bh;
+      const o = off.getContext('2d');
+      o.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      o.fillStyle = '#fff'; o.textBaseline = 'alphabetic';
+      const m = o.measureText('Hg');
+      const asc = m.fontBoundingBoxAscent || fs * .8, desc = m.fontBoundingBoxDescent || fs * .2;
+      words.forEach(w => {   // draw each word where the page put it, on its baseline
+        const r = w.getBoundingClientRect();
+        o.fillText(w.textContent, r.left - bx, r.top - by + (lh - (asc + desc)) / 2 + asc);
+      });
+      const data = o.getImageData(0, 0, bw, bh).data;
+      const cap = W < 600 ? 1500 : 2800;
+      let gap = Math.max(2, Math.round(fs / 26)), found;
+      do {
+        found = [];
+        for (let y = 0; y < bh; y += gap) for (let x = 0; x < bw; x += gap) if (data[(y * bw + x) * 4 + 3] > 140) found.push([x + bx, y + by]);
+        gap++;
+      } while (found.length > cap && gap < 12);
+      const rows = Math.max(1, Math.round(box.height / lh));
+      pts = found.map(([x, y]) => {
+        const line = Math.min(rows - 1, Math.floor((y - box.top) / lh));
+        const order = (line + (x - box.left) / box.width) / rows;          // 0 → 1 in reading order
+        const sx = Math.random() * W, sy = Math.random() * H;
+        const mx = (sx + x) / 2 + (Math.random() - .5) * 220, my = (sy + y) / 2 + (Math.random() - .5) * 220;
+        return { x, y, sx, sy, mx, my, d: 250 + order * 1100 + Math.random() * 200, dur: 800 + Math.random() * 350,
+                 s: Math.random() < .2 ? 2.4 : 1.6, tw: Math.random() * 6.28, vx: (Math.random() - .5) * 90, vy: -(70 + Math.random() * 230) };
+      });
+    }
+
+    function frame(now) {
+      if (!t0) t0 = now;
+      const t = now - t0;
+      // fade what was drawn last frame instead of wiping it, so moving grains leave short streaks of light
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = mode === 'gather' ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.22)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      let landed = 0;
+      for (const p of pts) {
+        let x, y, a, c;
+        if (mode === 'gather') {
+          const k = Math.min(1, Math.max(0, (t - p.d) / p.dur));
+          if (k === 0) {   // waiting: faint twinkling dust where it was scattered
+            x = p.sx; y = p.sy; a = .14 + .14 * Math.sin(p.tw + t / 260); c = GOLD;
+          } else {
+            const e = ease(k), u = 1 - e;
+            x = u * u * p.sx + 2 * u * e * p.mx + e * e * p.x;
+            y = u * u * p.sy + 2 * u * e * p.my + e * e * p.y;
+            a = .45 + .55 * e; c = e > .9 ? PALE : GOLD;
+            if (k === 1) landed++;
+          }
+        } else {   // scatter: lift up and drift, fading back to gold
+          const k = Math.min(1, (now - scatterAt) / 1000), e = 1 - Math.pow(1 - k, 2);
+          x = p.x + p.vx * e; y = p.y + p.vy * e; a = 1 - k; c = k < .2 ? '#fff' : k < .45 ? PALE : GOLD;
+        }
+        if (a <= 0) continue;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = c;
+        ctx.fillRect(x, y, p.s, p.s);
+      }
+      if (mode === 'gather' && !formed && landed === pts.length) {
+        formed = true;
+        loader.classList.add('ld-formed');
+        onFormed && onFormed();
+      }
+      if (mode === 'scatter' && now - scatterAt > 1100) { ctx.clearRect(0, 0, W, H); return; }
+      raf = requestAnimationFrame(frame);
+    }
+
+    const fontWait = document.fonts && document.fonts.load
+      ? Promise.race([document.fonts.load(`${parseFloat(getComputedStyle(q).fontSize)}px "Instrument Serif"`), new Promise(r => setTimeout(r, 700))])
+      : Promise.resolve();
+    let started = false;
+    fontWait.then(() => {
+      try { sample(); } catch (e) { pts = []; }
+      if (!pts.length) { loader.classList.remove('ld-pt'); cv.remove(); onFormed && onFormed(); return; }
+      started = true;
+      raf = requestAnimationFrame(frame);
+    });
+    return {
+      scatter() {
+        if (!started) return;
+        cancelAnimationFrame(raf);
+        mode = 'scatter'; scatterAt = performance.now();
+        loader.classList.add('ld-scatter');
+        raf = requestAnimationFrame(frame);
+      },
+      stop() { cancelAnimationFrame(raf); }
+    };
+  }
+
   function initPage(root) {
     const cleanups = [];
 
@@ -477,9 +597,23 @@
     if (loader && html.classList.contains('ld-on')) {
       const words = Number(loader.dataset.words) || 14;
       const bar = $('.ld-bar i', loader), t0 = performance.now();
-      const MIN = 450 + words * 60 + 900 + Math.max(1100, words * 110), MAX = MIN + 2500;
+      const HOLD = Math.max(1100, words * 105);   // time to read the verse once it has formed
       const timers = [];
-      let done = false;
+      let done = false, heroOk = false, formedAt = 0;
+      // Leaves once the verse has formed and been up long enough to read, and the sermon video is playing
+      const check = () => {
+        if (done || !heroOk || !formedAt) return;
+        const wait = formedAt + HOLD - performance.now();
+        wait > 0 ? timers.push(setTimeout(check, wait)) : finish();
+      };
+      const onFormed = () => {
+        if (formedAt) return;
+        formedAt = performance.now();
+        timers.push(setTimeout(() => finish(), HOLD + 2200));   // don't wait on a slow video for long
+        check();
+      };
+      const dust = loader.classList.contains('ld-pt') ? verseDust(loader, onFormed) : null;
+      if (!dust) { loader.classList.remove('ld-pt'); timers.push(setTimeout(onFormed, 450 + words * 60 + 900)); }
       const prog = v => bar && bar.style.setProperty('--prog', v);
       [[60, .14], [500, .42], [1500, .66], [3200, .82], [5000, .9]].forEach(([t, v]) => timers.push(setTimeout(() => !done && prog(v), t)));
       const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
@@ -488,14 +622,15 @@
         timers.forEach(clearTimeout); prog(1);
         skipEvents.forEach(ev => window.removeEventListener(ev, finish, true));
         document.removeEventListener('basf:hero-ready', whenReady);
+        if (dust) dust.scatter();
         setTimeout(() => {
           html.classList.add('ld-lift'); loader.classList.add('lift');
-          setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 1250);
-        }, 280);
+          setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); if (dust) dust.stop(); loader.remove(); }, 1250);
+        }, dust ? 420 : 280);
       };
-      const whenReady = () => { const wait = MIN - (performance.now() - t0); wait > 0 ? timers.push(setTimeout(finish, wait)) : finish(); };
+      const whenReady = () => { heroOk = true; check(); };
       if (heroIsReady) whenReady(); else document.addEventListener('basf:hero-ready', whenReady);
-      timers.push(setTimeout(finish, MAX));   // never keep anyone waiting longer than this
+      timers.push(setTimeout(finish, 10000));   // never keep anyone waiting longer than this
       skipEvents.forEach(ev => window.addEventListener(ev, finish, { capture: true, passive: true }));
       cleanups.push(finish);
     } else {
