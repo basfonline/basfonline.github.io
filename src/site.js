@@ -469,13 +469,15 @@
       if (opt) form.elements.topic.value = opt.value;
     }
 
-    // Loading screen (Home, first visit in a session): "Sundays at 10:00 AM" while the background
+    // Loading screen (Home, every visit): a verse of the Lord Jesus, word by word, while the background
     // sermon gets ready, so visitors arrive to it already playing. The <head> decides whether it runs.
+    // It stays long enough to read the verse, and a tap, key or scroll skips it.
     const html = document.documentElement;
     const loader = $('[data-loader]', root);
     if (loader && html.classList.contains('ld-on')) {
-      store.set('basf-intro', '1');
-      const bar = $('.ld-bar i', loader), t0 = performance.now(), MIN = 2600, MAX = 7000;
+      const words = Number(loader.dataset.words) || 14;
+      const bar = $('.ld-bar i', loader), t0 = performance.now();
+      const MIN = 450 + words * 60 + 900 + Math.max(1100, words * 110), MAX = MIN + 2500;
       const timers = [];
       let done = false;
       const prog = v => bar && bar.style.setProperty('--prog', v);

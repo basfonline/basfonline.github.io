@@ -277,26 +277,26 @@ def hero_video():
     return (f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-720.mp4",
             f"https://assets.mixkit.co/videos/{HERO_CLIP}/{HERO_CLIP}-thumb-720-0.jpg")
 
+VERSES = json.loads((CONTENT / "verses.json").read_text())
+
 def loader_html():
-    """First-visit loading screen: "Sundays at 10:00 AM", with the time's digits rolling into place
-    like a clock being set, shown while the background sermon gets ready to play."""
-    hm, ap = clock(CONFIG["meetings"]["breaking_of_bread"]["time"]).split(" ")
-    k, digits = 0, ""
-    for ch in hm:
-        if ch.isdigit():
-            strip = "".join(f"<span>{n % 10}</span>" for n in range(11 + int(ch)))
-            digits += f'<span class="dg" style="--t:{10 + int(ch)};--k:{k}"><span class="dg-s">{strip}</span></span>'
-            k += 1
-        else:
-            digits += f'<span class="dg-c">{ch}</span>'
+    """Home page loading screen: "And Jesus said," then one of the verses in content/verses.json, word by
+    word, coming into focus out of a gold blur, then its reference. A different verse each time the page
+    opens (never the same one twice in a row). It stays while the background sermon gets ready to play."""
+    pick = json.dumps(VERSES["verses"], ensure_ascii=False)
     return f'''<div class="loader" data-loader aria-hidden="true">
   <div class="ld-cols">{"<i></i>" * 6}</div>
   <div class="ld-in">
-    <p class="ld-word"><span class="ln"><span>Sundays</span></span> <span class="ln"><span>at</span></span> <span class="ln"><span class="ld-time">{digits}</span></span> <span class="ln"><span>{ap}</span></span></p>
-    <div class="ld-bar"><i></i></div>
-    <p class="ld-sub">Believers Assembly of South Florida</p>
+    <p class="ld-lead">{VERSES.get("lead", "And Jesus said,")}</p>
+    <p class="ld-verse" data-verse></p>
+    <p class="ld-ref" data-ref></p>
   </div>
-</div>'''
+  <div class="ld-bar"><i></i></div>
+</div>
+<script>(function(){{var V={pick},l=document.querySelector('[data-loader]');if(!l)return;var i=Math.floor(Math.random()*V.length);
+try{{var last=localStorage.getItem('basf-verse');if(V.length>1&&String(i)===last)i=(i+1)%V.length;localStorage.setItem('basf-verse',i)}}catch(e){{}}
+var w=V[i][0].split(' '),q=l.querySelector('[data-verse]');w.forEach(function(t,n){{var s=document.createElement('span');s.textContent=t;s.style.setProperty('--i',n);q.appendChild(s);q.appendChild(document.createTextNode(' '))}});
+l.querySelector('[data-ref]').textContent=V[i][1];l.dataset.words=w.length;q.dataset.size=w.length<=10?'l':w.length<=17?'m':'s';l.style.setProperty('--ref-at',(450+w.length*60+450)+'ms')}})();</script>'''
 
 DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -803,7 +803,7 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect wi
            '<path d="M8.8 30.2h26.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'
            '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
 
-INTRO_JS = ("<script>try{if(!sessionStorage.getItem('basf-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
+INTRO_JS = ("<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)"
             "document.documentElement.classList.add('ld-on')}catch(e){}</script>")
 
 def head(title, css, slug="home", favicon="/assets/favicon.svg"):
