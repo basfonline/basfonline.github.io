@@ -96,6 +96,24 @@ def WORDMARK(open_=False):
 def L(slug):
     return "/" if slug == "home" else f"/{slug}"
 
+PAGES_READY = CONFIG.get("pages_ready", False)   # false: only the Home page is open, the rest says "Coming soon"
+
+def contact_base():
+    """Where "Contact us for details" goes: the Contact page, or an email while that page is coming soon."""
+    return L("contact") if PAGES_READY else f"mailto:{CONFIG['contact_email']}"
+
+def contact_href(topic, subject):
+    if PAGES_READY:
+        return f"{L('contact')}?topic={topic}"
+    return f"mailto:{CONFIG['contact_email']}?subject=" + subject.replace(" ", "%20").replace("&", "%26")
+
+def soon(inner, tag="div", cls=""):
+    """Links to pages that aren't finished yet: shown blurred, not clickable, with a Coming soon label."""
+    if PAGES_READY:
+        return inner
+    return (f'<{tag} class="soon {cls}"><div class="soon-blur" inert aria-hidden="true">{inner}</div>'
+            f'<span class="soon-tag">Coming soon</span></{tag}>')
+
 def acc(title, body, ref="", open_=False):
     r = f'<span class="acc-ref">{ref}</span>' if ref else ""
     o = " open" if open_ else ""
@@ -132,8 +150,8 @@ def header(page, group):
 <header class="hdr">
   <div class="hdr-in">
     <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK()}</a>
-    <nav aria-label="Main">
-      <ul class="nav">
+    <nav aria-label="Main" class="hdr-nav">
+{soon(f'''      <ul class="nav">
         <li class="nav-item has-mega">
           <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
           <div class="mega" id="mega-about">
@@ -166,10 +184,10 @@ def header(page, group):
         <li class="nav-item"><a class="nav-link{act('watch')}" href="{L('watch')}" data-nav="watch" data-group="watch"{cur('watch')}>Messages</a></li>
         <li class="nav-item"><a class="nav-link{act('gospel')}" href="{L('gospel')}" data-nav="gospel" data-group="gospel"{cur('gospel')}>The Gospel</a></li>
         <li class="nav-item"><a class="nav-link{act('contact')}" href="{L('contact')}" data-nav="contact" data-group="contact"{cur('contact')}>Contact</a></li>
-      </ul>
+      </ul>''', 'div', 'soon-nav')}
     </nav>
     <div class="hdr-cta">
-      <a class="btn btn-gold btn-sm" href="{L('new-here')}">I’m New</a>
+      <a class="btn btn-gold btn-sm" href="{L('new-here') if PAGES_READY else L('home') + '#visit'}">I’m New</a>
       <button class="burger" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i aria-hidden="true"><b></b><b></b></i><span class="sr-only">Open menu</span></button>
     </div>
   </div>
@@ -177,13 +195,13 @@ def header(page, group):
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
   <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
-    <nav class="mnav-big" aria-label="Main">
+    {soon(f'''<nav class="mnav-big" aria-label="Main">
       <a href="{L('new-here')}">I’m New</a><a href="{L('meetings')}">Meetings</a><a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
     </nav>
     <div class="mnav-groups">
       <div><h4>About</h4><a href="{L('about')}">Our Story</a><a href="{L('beliefs')}">What We Believe</a><a href="{L('home')}">Home</a></div>
       <div><h4>Ministries</h4><a href="{L('sunday-school')}">Sunday School</a><a href="{L('youth')}">Youth Meetings</a><a href="{L('mens-prayer')}">Men’s Prayer</a><a href="{L('ladies-prayer')}">Ladies’ Prayer</a><a href="{L('ministries')}">All ministries</a></div>
-    </div>
+    </div>''', 'div', 'soon-menu')}
     <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
@@ -203,10 +221,10 @@ def footer():
         <p>Sundays from ⟦SS⟧</p>
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
-      <nav class="ftr-links" aria-label="Footer">
+      {soon(f'''<nav class="ftr-links" aria-label="Footer">
         <a href="{L('new-here')}">I’m New</a><a href="{L('about')}">Our Story</a><a href="{L('meetings')}">Meetings</a><a href="{L('ministries')}">Ministries</a>
         <a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
-      </nav>
+      </nav>''', 'div', 'soon-ftr')}
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
@@ -290,12 +308,12 @@ def days_label(days):
     names = [DAY_NAMES[x] + "s" for x in d]
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
-def place_line(where, details, topic):
+def place_line(where, details, topic, name=""):
     if details == "directions" and where:
         return f'<a href="{DIRS}" target="_blank" rel="noopener">{where}</a>'
     if details == "contact":
         lead = "On Zoom. " if where == "Zoom" else (f"{where}. " if where else "")
-        return f'{lead}<a href="{L('contact')}?topic={topic}">Contact us for details</a>'
+        return f'{lead}<a href="{contact_href(topic, name)}">Contact us for details</a>'
     return where
 
 def week_fallback():
@@ -308,7 +326,7 @@ def week_fallback():
     for name, (m, c) in cards.items():
         out += (f'<li class="ec"><div class="ec-img"><img src="{c["img"].replace("&", "&amp;")}" alt="{c["alt"]}" loading="lazy" decoding="async"></div>'
                 f'<div class="ec-body"><h3 class="ec-name">{name}</h3><p class="ec-when">{days_label(m["days"])}, {clock(m["time"])}</p>'
-                f'<p class="ec-blurb">{c["blurb"]}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"))}</p></div></li>')
+                f'<p class="ec-blurb">{c["blurb"]}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"), name)}</p></div></li>')
     return out
 
 def page_home():
@@ -333,7 +351,7 @@ def page_home():
         <p class="toast-when" data-next-when>Sunday, ⟦BB⟧</p>
         <p class="toast-where" data-next-where>6565 Stirling Rd, Davie</p>
         <p class="toast-now" data-next-now hidden></p>
-        <a class="toast-link" data-next-link href="{DIRS}" data-dirs="{DIRS}" data-contact="{L('contact')}" target="_blank" rel="noopener">Get directions</a>
+        <a class="toast-link" data-next-link href="{DIRS}" data-dirs="{DIRS}" data-contact="{contact_base()}" target="_blank" rel="noopener">Get directions</a>
       </aside>
     </div>
     <h1 class="sr-only">Believers Assembly of South Florida</h1>
@@ -346,7 +364,7 @@ def page_home():
       <div class="visit-head">
         <h2>Come Worship with BASF</h2>
         <p>Join us every Sunday at our Davie location.</p>
-        <a class="btn-mono" href="{L('new-here')}">Plan your visit</a>
+        {f'<a class="btn-mono" href="{L("new-here")}">Plan your visit</a>' if PAGES_READY else '<a class="btn-mono" href="#" data-ics>Add Sundays to my calendar</a>'}
       </div>
       <article class="loc" data-loc>
         <div class="loc-media">
@@ -373,7 +391,7 @@ def page_home():
         <button type="button" data-ev-step="1" aria-label="More events">{CHEVR}</button>
       </div>
     </div>
-    <ul class="ecs" data-week data-dirs="{DIRS}" data-contact="{L('contact')}" tabindex="0" aria-label="Events this week">{week_fallback()}</ul>
+    <ul class="ecs" data-week data-dirs="{DIRS}" data-contact="{contact_base()}" tabindex="0" aria-label="Events this week">{week_fallback()}</ul>
   </section>'''
 
 def page_new_here():

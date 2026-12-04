@@ -61,7 +61,7 @@
     $$('[data-next-link]').forEach(el => {
       const dirs = next.ev.details === 'directions';
       el.textContent = dirs ? 'Get directions' : 'Contact us for details';
-      el.href = dirs ? el.dataset.dirs : `${el.dataset.contact}?topic=${next.ev.topic || 'visit'}`;
+      el.href = dirs ? el.dataset.dirs : contactHref(el.dataset.contact, next.ev.topic, next.ev.name);
       if (dirs) { el.target = '_blank'; el.rel = 'noopener'; } else { el.removeAttribute('target'); el.removeAttribute('rel'); }
     });
     $$('[data-next-now]').forEach(el => {
@@ -82,6 +82,11 @@
   // Until the church's Google Calendar is connected, this is built from the weekly meetings in
   // content/site.json. Once connected, content/events.json holds the calendar's events instead.
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // "Contact us for details": the Contact page with a topic, or an email named after the meeting while that page is coming soon
+  function contactHref(base, topic, name) {
+    if (base.startsWith('mailto:')) return `${base}?subject=${encodeURIComponent(name || 'A question')}`;
+    return `${document.documentElement.dataset.bundle ? '#' : ''}${base}?topic=${topic || 'visit'}`;
+  }
   const nameKey = t => String(t || '').replace(/’/g, "'").toLowerCase().replace(/\s+/g, ' ').trim();
   function daysLabel(set) {
     const d = [...set].sort();
@@ -94,7 +99,7 @@
   function renderWeek() {
     const list = $('[data-week]');
     if (!list) return;
-    const DIRECTIONS = list.dataset.dirs, CONTACT_URL = (document.documentElement.dataset.bundle ? '#' : '') + list.dataset.contact;
+    const DIRECTIONS = list.dataset.dirs, CONTACT_URL = list.dataset.contact;
     const EV = window.BASF_EVENTS || { events: [] };
     const n = nyNow(), today = Date.UTC(n.y, n.mo - 1, n.d), nowMin = n.h * 60 + n.mi, horizon = nowMin + 7 * 1440;
     const meetingByName = {};
@@ -126,7 +131,7 @@
     occ.sort((a, b) => a.start - b.start).forEach(o => { if (!groups.has(o.key)) groups.set(o.key, []); groups.get(o.key).push(o); });
     const place = it => {
       if (it.details === 'directions' && it.where) return `<a href="${esc(it.link || DIRECTIONS)}" target="_blank" rel="noopener">${esc(it.where)}</a>`;
-      if (it.details === 'contact') return `${it.where === 'Zoom' ? 'On Zoom. ' : it.where ? esc(it.where) + '. ' : ''}<a href="${esc(CONTACT_URL)}?topic=${esc(it.topic || 'visit')}">Contact us for details</a>`;
+      if (it.details === 'contact') return `${it.where === 'Zoom' ? 'On Zoom. ' : it.where ? esc(it.where) + '. ' : ''}<a href="${esc(contactHref(CONTACT_URL, it.topic, it.name))}">Contact us for details</a>`;
       if (it.link) return `${it.where ? esc(it.where) + '. ' : ''}<a href="${esc(it.link)}" target="_blank" rel="noopener">More details</a>`;
       return esc(it.where || '');
     };

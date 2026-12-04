@@ -4,6 +4,8 @@
   "theme": "gold",
   "_themes": "Choose one: gold (Black & Gold), midnight (Midnight & Brass), kasavu (Kasavu), palm (Palm & Coral), morning (Morning Light)",
   "contact_email": "southfloridabelieversassembly@gmail.com",
+  "_pages_ready": "false while only the Home page is finished: the menu and footer links to other pages are blurred with “Coming soon”, I’m New jumps to Come Worship, and “Contact us for details” opens an email. Set to true when the other pages are ready.",
+  "pages_ready": false,
   "youtube_channel_id": "UCvNr1W1bMHUtd5GiijhSfKA",
   "_google_calendar_ics": "Paste the church Google Calendar's 'Public address in iCal format' here (Calendar settings > Integrate calendar). Leave empty to show the weekly meetings below instead.",
   "google_calendar_ics": "",
