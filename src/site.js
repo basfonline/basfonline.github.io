@@ -139,7 +139,7 @@
       const it = g[0], days = new Set(g.map(o => o.wd));
       const sameTime = g.every(o => o.allDay === it.allDay && o.h === it.h && o.m === it.m);
       const time = it.allDay ? '' : ', ' + fmtTime(it.h, it.m);
-      const when = days.size > 1 ? daysLabel(days) + (sameTime ? time : '') : `${DAYS[it.wd]}, ${MONTHS[it.mo]} ${it.d}${time}`;
+      const when = days.size > 1 ? daysLabel(days) + (sameTime ? time : '') : `${DAYS[it.wd]}${time}`;
       const live = g.some(o => !o.allDay && o.start <= nowMin && nowMin < o.end);
       return `<li class="ec${live ? ' is-live' : ''}"><div class="ec-img">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.alt)}" loading="lazy" decoding="async">` : ''}</div>` +
         `<div class="ec-body"><h3 class="ec-name">${esc(it.name)}</h3><p class="ec-when">${esc(when)}${live ? ' <em class="ec-now">Now</em>' : ''}</p>` +

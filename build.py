@@ -118,7 +118,7 @@ def contact_href(topic, subject):
         return f"{L('contact')}?topic={topic}"
     return f"mailto:{CONFIG['contact_email']}?subject=" + subject.replace(" ", "%20").replace("&", "%26")
 
-IM_NEW = L("new-here") if live("new-here") else L("home") + "#visit"
+IM_NEW = L("new-here") if live("new-here") else L("home") + "#first-sunday"
 
 def acc(title, body, ref="", open_=False):
     r = f'<span class="acc-ref">{ref}</span>' if ref else ""
@@ -162,7 +162,6 @@ def header(page, group):
           <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
           <div class="mega mega-r" id="mega-about">
             <ul>{"".join(f'<li><a href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}<span>{DESCS[p]}</span></a></li>' for p in ABOUT_GROUP)}</ul>
-            <a class="mega-card" href="{L('home')}#this-week"><img src="/photos/worship-900.jpg" alt="" loading="lazy" decoding="async"><small>Happening this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
           </div>
         </li>''' if ABOUT_GROUP else ""}
         {"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in OTHER_LIVE)}
@@ -179,7 +178,11 @@ def header(page, group):
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
       <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
-    <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
+    <div class="mnav-visit">
+      <a class="btn btn-gold" href="{IM_NEW}">I’m New</a>
+      <p class="mnav-times"><b>Sundays</b><span>⟦SS⟧ Sunday School</span><span>⟦BB⟧ Worship</span></p>
+      <a class="mnav-addr" href="{DIRS}" target="_blank" rel="noopener">6565 Stirling Rd, Davie</a>
+    </div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
 </div>'''
@@ -318,30 +321,29 @@ def page_home():
     <img class="hero-still" src="https://i.ytimg.com/vi/{NEW['id']}/maxresdefault.jpg" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{NEW['id']}/hqdefault.jpg'">
     <div class="m-grain"></div>
   </div>
-  <a class="rail rail-r" href="#visit" aria-label="Scroll down to discover more"><span class="tri3" aria-hidden="true"><i></i><i></i><i></i></span><span class="rail-txt">Discover</span><span class="rail-line"></span><span class="rail-cross">{CROSS}</span><span class="tri-big"></span></a>
   <button class="vid-toggle" data-hero-toggle aria-pressed="false" aria-label="Pause background video">{TOGGLE}</button>
   <div class="hero-in">
-    <div class="hero-top">
+    <div class="hero-name">
+      <h1>Believers Assembly of South Florida</h1>
+      <p class="hero-sub">Join us Sundays at ⟦SS⟧ and ⟦BB⟧ <a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie</span></a></p>
       <button class="watch" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}"><span class="watch-ic">{PLAYC}</span><span class="watch-t"><small>Watch now</small><b>{NEW['title']}</b></span></button>
-      <aside class="toast" data-toast aria-label="Happening this week">
+    </div>
+    <aside class="toast" data-toast aria-label="Next gathering">
         <button class="toast-x" data-toast-close aria-label="Close">{CLOSE}</button>
-        <p class="toast-h">Happening this week</p>
+        <p class="toast-h">Next gathering</p>
         <p class="toast-name" data-next-name>Breaking of Bread</p>
         <p class="toast-when" data-next-when>Sunday, ⟦BB⟧</p>
         <p class="toast-where" data-next-where>6565 Stirling Rd, Davie</p>
         <p class="toast-now" data-next-now hidden></p>
         <a class="toast-link" data-next-link href="{DIRS}" data-dirs="{DIRS}" data-contact="{contact_base()}" target="_blank" rel="noopener">Get directions</a>
-      </aside>
-    </div>
-    <h1 class="sr-only">Believers Assembly of South Florida</h1>
-    <div class="hero-base"><a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie, FL</span></a></div>
+    </aside>
   </div>
 </section>
 
   <section class="sec visit" id="visit">
     <div class="wrap">
       <div class="visit-head">
-        <h2>Come Worship with BASF</h2>
+        <h2>Come worship with BASF</h2>
         <p>Join us every Sunday at our Davie location.</p>
         {f'<a class="btn-mono" href="{L("new-here")}">Plan your visit</a>' if live("new-here") else '<a class="btn-mono" href="#" data-ics>Add Sundays to my calendar</a>'}
       </div>
@@ -359,6 +361,24 @@ def page_home():
         </div>
         <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener"><span>6565 Stirling Rd, Davie, FL 33314</span><b>Directions</b></a>
       </article>
+    </div>
+  </section>
+
+  <section class="sec first" id="first-sunday" aria-labelledby="first-h">
+    <div class="wrap">
+      <div class="first-head">
+        <h2 id="first-h">Your first Sunday</h2>
+        <p>Come for one hour or stay for all three. Nobody will single you out, and there’s nothing you need to know beforehand.</p>
+      </div>
+      <ol class="first-steps">
+        <li><p class="fs-time">⟦SS⟧</p><h3>Sunday School</h3><p>Bible classes for children and adults. Bring the kids, and a teacher will help them find their class.</p></li>
+        <li><p class="fs-time">⟦BB⟧</p><h3>Breaking of Bread</h3><p>A quiet, unhurried hour of worship centered on the Lord Jesus: hymns, Scripture and prayer, then the bread and the cup, as He asked. Guests are warmly welcome to sit with us.</p></li>
+        <li><p class="fs-time">⟦FBH⟧</p><h3>Family Bible Hour</h3><p>A message from God’s Word for the whole family, with time to talk afterward.</p></li>
+      </ol>
+      <ul class="first-notes">
+        <li><b>No need to let us know you’re coming.</b> If you’d like someone to look out for you, <a href="mailto:{EMAIL}?subject=Visiting%20this%20Sunday">email us</a>.</li>
+        <li><b>Want to hear a message first?</b> <a href="{YT}" target="_blank" rel="noopener">Every Sunday message is on YouTube.</a></li>
+      </ul>
     </div>
   </section>
 
