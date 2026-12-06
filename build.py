@@ -200,7 +200,6 @@ def footer():
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
       <span>© 2026 Believers Assembly of South Florida</span>
-      <span>Scripture from the King James Version. Some photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</span>
     </div>
   </div>
 </footer>
