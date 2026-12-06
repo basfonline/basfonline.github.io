@@ -197,6 +197,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
 
+  // Christmas touches in the footer (Santa hat, light snow) from 1 December to 6 January, New York time
+  { const n = nyNow(); if (n.mo === 12 || (n.mo === 1 && n.d <= 6)) document.documentElement.classList.add('xmas'); }
+
   // ---------- Header, dropdowns, full-screen menu ----------
   const header = $('.hdr');
 

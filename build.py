@@ -187,6 +187,7 @@ def header(page, group):
 def footer():
     return f'''
 <footer class="ftr">
+  <div class="ftr-snow" aria-hidden="true"></div>
   <div class="wrap">
     <div class="ftr-top">
       <div class="ftr-visit">
@@ -197,7 +198,13 @@ def footer():
 {f'      <nav class="ftr-links" aria-label="Footer">{"".join(f"<a href=\"{L(p)}\">{LABELS[p]}</a>" for p in OTHER_LIVE)}</nav>' if OTHER_LIVE else ""}
       <div class="social ftr-social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
     </div>
-    <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
+    <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text>
+      <g class="ftr-hat" aria-hidden="true" transform="translate(34 13) rotate(-8)">
+        <path d="M-31 -10C-30 -46 -2 -74 28 -68C44 -65 55 -54 60 -40C49 -45 38 -44 31 -10Z" fill="#D4232B"/>
+        <path d="M28 -68C44 -65 55 -54 60 -40C52 -46 44 -47 38 -40C36 -52 33 -61 28 -68Z" fill="#A9161D"/>
+        <rect x="-40" y="-14" width="80" height="17" rx="8.5" fill="#F7F4EC"/>
+        <circle cx="60" cy="-38" r="10" fill="#F7F4EC"/>
+      </g></svg></div>
     <div class="ftr-base">
       <span>© 2026 Believers Assembly of South Florida</span>
       <span class="ftr-love" role="img" aria-label="BASF loves Jesus">BASF<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.2 10.6 20C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.6z"/></svg>JESUS</span>

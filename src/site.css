@@ -500,6 +500,15 @@ button:disabled{opacity:.6;cursor:progress}
 .ftr-mark{margin-top:clamp(72px, 9vw, 130px);color:var(--on-dark)}
 .ftr-mark svg{width:100%;height:auto;overflow:visible}
 .ftr-mark text{font-family:var(--sans);font-weight:800;letter-spacing:-.05em;fill:currentColor}
+/* Christmas (1 December to 6 January, switched on by site.js): a Santa hat on the B and light snow */
+.ftr-hat,.ftr-snow{display:none}
+.xmas .ftr-hat{display:inline}
+.xmas .ftr{position:relative;overflow:hidden}
+.xmas .ftr-snow{display:block;position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(circle, #fff 0 1.4px, transparent 2px), radial-gradient(circle, #fff 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255,255,255,.8) 0 2px, transparent 2.6px);
+  background-size:180px 180px, 120px 120px, 260px 260px;background-position:0 0, 40px 60px, 90px 20px}
+@media (prefers-reduced-motion: no-preference){ .xmas .ftr-snow{animation:snow 22s linear infinite} }
+@keyframes snow{to{background-position:30px 540px, 60px 600px, 90px 520px}}
 .ftr-base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;padding-block:28px;margin-top:20px;border-top:1px solid var(--line-w);font-size:.86rem;color:color-mix(in srgb, var(--on-dark) 55%, transparent)}
 .ftr-base a{color:color-mix(in srgb, var(--on-dark) 80%, transparent)}
 /* BASF ♥ JESUS: a small sign-off in the corner, in the logo's lettering with a red heart */
