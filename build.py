@@ -188,16 +188,13 @@ def footer():
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr-top">
-      <div class="ftr-about">
-        <p class="ftr-say">A Bible-centered assembly of families gathered in the name of the Lord Jesus Christ in Davie, Florida, since 1990.</p>
-        <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
-      </div>
       <div class="ftr-visit">
         <p>6565 Stirling Rd<br>Davie, FL 33314</p>
         <p>Sundays from ⟦SS⟧</p>
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
       <nav class="ftr-links" aria-label="Footer">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP + OTHER_LIVE)}</nav>
+      <div class="social ftr-social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
@@ -432,6 +429,10 @@ def about_head(slug, title, lede):
   </div>
 </section>'''
 
+def red_name(html):
+    """"Lord Jesus Christ" in red wherever it appears in a page's text, like the verses."""
+    return html.replace("Lord Jesus Christ", '<span class="jc">Lord Jesus Christ</span>')
+
 def verse(text, ref):
     return f'<blockquote class="scr"><p>{text}</p><cite>{ref}</cite></blockquote>'
 
@@ -442,11 +443,6 @@ def about_next(slug):
 
 def page_about():
     C = ABOUT["church"]
-    steps = ""
-    for st in C["timeline"]:
-        pic = f'<figure class="tl-img">{photo_tag(st["photo"], st.get("alt", ""), "(max-width: 760px) 100vw, 40vw")}</figure>' if st.get("photo") else ""
-        steps += (f'<li class="tl-step"><span class="tl-dot" aria-hidden="true"></span><p class="tl-year">{st["year"]}</p>'
-                  f'<div class="tl-body"><div class="tl-text"><h3>{st["title"]}</h3><p>{st["text"]}</p></div>{pic}</div></li>')
     purposes = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in C["purposes"])
     return about_head("about", "Our Church", C["lede"]) + f'''
 <figure class="ab-photo">{photo_tag("worship", "The assembly gathered for worship in Davie", eager=True)}</figure>
@@ -457,16 +453,9 @@ def page_about():
   </div>
 </section>
 
-<section class="ab-sec ab-tl" aria-labelledby="tl-h">
-  <div class="wrap">
-    <h2 id="tl-h" class="ab-h2">Our story so far</h2>
-    <ol class="tl" data-tl><span class="tl-fill" aria-hidden="true"></span>{steps}</ol>
-  </div>
-</section>
-
 <section class="ab-sec ab-why" aria-labelledby="why-h">
   <div class="wrap">
-    <div class="ab-why-head"><h2 id="why-h" class="ab-h2">Why we exist</h2><p>{C["purposes_note"]}</p></div>
+    <h2 id="why-h" class="ab-h2">Why we exist</h2>
     <ol class="why">{purposes}</ol>
   </div>
 </section>
@@ -735,9 +724,9 @@ PAGES = [
     # slug, title, group, builder
     ("home", "Believers Assembly of South Florida | Davie, FL", "home", page_home),
     ("new-here", "I’m New | Believers Assembly of South Florida", "about", page_new_here),
-    ("about", "Our Church | Believers Assembly of South Florida", "about", page_about),
-    ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", page_leaders),
-    ("beliefs", "Our Beliefs | Believers Assembly of South Florida", "about", page_beliefs),
+    ("about", "Our Church | Believers Assembly of South Florida", "about", lambda: red_name(page_about())),
+    ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", lambda: red_name(page_leaders())),
+    ("beliefs", "Our Beliefs | Believers Assembly of South Florida", "about", lambda: red_name(page_beliefs())),
     ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
     ("ministries", "Ministries | Believers Assembly of South Florida", "ministries", page_ministries),
     ("sunday-school", "Sunday School | Believers Assembly of South Florida", "ministries", lambda: page_ministry("sunday-school")),
