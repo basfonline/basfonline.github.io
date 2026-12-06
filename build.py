@@ -438,12 +438,9 @@ def page_about():
     C = ABOUT["church"]
     purposes = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in C["purposes"])
     return about_head("about", "Our Church", C["lede"]) + f'''
-<figure class="ab-photo">{photo_tag("worship", "The assembly gathered for worship in Davie", eager=True)}</figure>
-
-<section class="ab-sec ab-story">
-  <div class="wrap">
-    <p class="ab-big">{C["story"]}</p>
-  </div>
+<section class="ab-photo" aria-label="How we gather">
+  {photo_tag("worship", "The assembly gathered for worship in Davie", eager=True)}
+  <div class="wrap ab-photo-in"><p class="ab-big">{C["story"]}</p></div>
 </section>
 
 <section class="ab-sec ab-why" aria-labelledby="why-h">
