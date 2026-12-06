@@ -96,23 +96,24 @@ def WORDMARK(open_=False):
 def L(slug):
     return "/" if slug == "home" else f"/{slug}"
 
-PAGES_READY = CONFIG.get("pages_ready", False)   # false: only the Home page is open, the rest says "Coming soon"
+LIVE = ["home"] + [p for p in CONFIG.get("pages_live", []) if p != "home"]   # pages on the site, in menu order
+LABELS = {"home": "Home", "about": "Our Church", "leaders": "Our Leaders", "beliefs": "What We Believe",
+          "new-here": "I’m New", "meetings": "Meetings", "ministries": "Ministries", "watch": "Messages",
+          "gospel": "The Gospel", "contact": "Contact"}
+
+def live(slug):
+    return slug in LIVE
 
 def contact_base():
-    """Where "Contact us for details" goes: the Contact page, or an email while that page is coming soon."""
-    return L("contact") if PAGES_READY else f"mailto:{CONFIG['contact_email']}"
+    """Where "Contact us for details" goes: the Contact page once it is live, or an email until then."""
+    return L("contact") if live("contact") else f"mailto:{CONFIG['contact_email']}"
 
 def contact_href(topic, subject):
-    if PAGES_READY:
+    if live("contact"):
         return f"{L('contact')}?topic={topic}"
     return f"mailto:{CONFIG['contact_email']}?subject=" + subject.replace(" ", "%20").replace("&", "%26")
 
-def soon(inner, tag="div", cls=""):
-    """Links to pages that aren't finished yet: shown blurred, not clickable, with a Coming soon label."""
-    if PAGES_READY:
-        return inner
-    return (f'<{tag} class="soon {cls}"><div class="soon-blur" inert aria-hidden="true">{inner}</div>'
-            f'<span class="soon-tag">Coming soon</span></{tag}>')
+IM_NEW = L("new-here") if live("new-here") else L("home") + "#visit"
 
 def acc(title, body, ref="", open_=False):
     r = f'<span class="acc-ref">{ref}</span>' if ref else ""
@@ -151,44 +152,10 @@ def header(page, group):
   <div class="hdr-in">
     <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK()}</a>
     <nav aria-label="Main" class="hdr-nav">
-{soon(f'''      <ul class="nav">
-        <li class="nav-item has-mega">
-          <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
-          <div class="mega" id="mega-about">
-            <div><h4>Who we are</h4><ul>
-              <li><a href="{L('about')}" data-nav="about"{cur('about')}>Our Church<span>A few families in 1990, more than 30 today</span></a></li>
-              <li><a href="{L('leaders')}" data-nav="leaders"{cur('leaders')}>Our Leaders<span>How the assembly is cared for</span></a></li>
-              <li><a href="{L('beliefs')}" data-nav="beliefs"{cur('beliefs')}>What We Believe<span>Our convictions from Scripture</span></a></li>
-            </ul></div>
-            <div><h4>Visiting</h4><ul>
-              <li><a href="{L('new-here')}" data-nav="new-here"{cur('new-here')}>I’m New<span>What your first Sunday looks like</span></a></li>
-              <li><a href="{L('contact')}" data-nav="contact"{cur('contact')}>Contact Us<span>Email, address and map</span></a></li>
-            </ul></div>
-            <a class="mega-card" href="{L('new-here')}">{im('bread', 500, '')}<small>Happening this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
-          </div>
-        </li>
-        <li class="nav-item"><a class="nav-link{act('meetings')}" href="{L('meetings')}" data-nav="meetings" data-group="meetings"{cur('meetings')}>Meetings</a></li>
-        <li class="nav-item has-mega">
-          <button class="nav-link{act('ministries')}" data-group="ministries" aria-expanded="false" aria-controls="mega-min">Ministries {CHEV}</button>
-          <div class="mega" id="mega-min">
-            <div><h4>For every age</h4><ul>
-              <li><a href="{L('sunday-school')}" data-nav="sunday-school"{cur('sunday-school')}>Sunday School<span>Sundays, ⟦SS⟧</span></a></li>
-              <li><a href="{L('youth')}" data-nav="youth"{cur('youth')}>Youth Meetings<span>Middle and high school</span></a></li>
-            </ul></div>
-            <div><h4>Prayer</h4><ul>
-              <li><a href="{L('mens-prayer')}" data-nav="mens-prayer"{cur('mens-prayer')}>Men’s Prayer<span>Wednesdays, ⟦MP⟧</span></a></li>
-              <li><a href="{L('ladies-prayer')}" data-nav="ladies-prayer"{cur('ladies-prayer')}>Ladies’ Prayer<span>Weekdays, ⟦LP⟧ on Zoom</span></a></li>
-            </ul></div>
-            <a class="mega-card" href="{L('ministries')}" data-nav="ministries">{im('girls', 500, '')}<small>Ministries</small><b>See all four</b><span>Ways to grow through the week</span></a>
-          </div>
-        </li>
-        <li class="nav-item"><a class="nav-link{act('watch')}" href="{L('watch')}" data-nav="watch" data-group="watch"{cur('watch')}>Messages</a></li>
-        <li class="nav-item"><a class="nav-link{act('gospel')}" href="{L('gospel')}" data-nav="gospel" data-group="gospel"{cur('gospel')}>The Gospel</a></li>
-        <li class="nav-item"><a class="nav-link{act('contact')}" href="{L('contact')}" data-nav="contact" data-group="contact"{cur('contact')}>Contact</a></li>
-      </ul>''', 'div', 'soon-nav')}
+      <ul class="nav">{"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in LIVE if p != "home")}</ul>
     </nav>
     <div class="hdr-cta">
-      <a class="btn btn-gold btn-sm" href="{L('new-here') if PAGES_READY else L('home') + '#visit'}">I’m New</a>
+      <a class="btn btn-gold btn-sm" href="{IM_NEW}">I’m New</a>
       <button class="burger" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i aria-hidden="true"><b></b><b></b></i><span class="sr-only">Open menu</span></button>
     </div>
   </div>
@@ -196,13 +163,7 @@ def header(page, group):
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
   <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
-    {soon(f'''<nav class="mnav-big" aria-label="Main">
-      <a href="{L('new-here')}">I’m New</a><a href="{L('meetings')}">Meetings</a><a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
-    </nav>
-    <div class="mnav-groups">
-      <div><h4>About</h4><a href="{L('about')}">Our Church</a><a href="{L('leaders')}">Our Leaders</a><a href="{L('beliefs')}">What We Believe</a></div>
-      <div><h4>Ministries</h4><a href="{L('sunday-school')}">Sunday School</a><a href="{L('youth')}">Youth Meetings</a><a href="{L('mens-prayer')}">Men’s Prayer</a><a href="{L('ladies-prayer')}">Ladies’ Prayer</a><a href="{L('ministries')}">All ministries</a></div>
-    </div>''', 'div', 'soon-menu')}
+    <nav class="mnav-big" aria-label="Main">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in LIVE)}</nav>
     <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
@@ -222,10 +183,7 @@ def footer():
         <p>Sundays from ⟦SS⟧</p>
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
-      {soon(f'''<nav class="ftr-links" aria-label="Footer">
-        <a href="{L('new-here')}">I’m New</a><a href="{L('about')}">Our Church</a><a href="{L('meetings')}">Meetings</a><a href="{L('ministries')}">Ministries</a>
-        <a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
-      </nav>''', 'div', 'soon-ftr')}
+      <nav class="ftr-links" aria-label="Footer">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in LIVE)}</nav>
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
@@ -366,7 +324,7 @@ def page_home():
       <div class="visit-head">
         <h2>Come Worship with BASF</h2>
         <p>Join us every Sunday at our Davie location.</p>
-        {f'<a class="btn-mono" href="{L("new-here")}">Plan your visit</a>' if PAGES_READY else '<a class="btn-mono" href="#" data-ics>Add Sundays to my calendar</a>'}
+        {f'<a class="btn-mono" href="{L("new-here")}">Plan your visit</a>' if live("new-here") else '<a class="btn-mono" href="#" data-ics>Add Sundays to my calendar</a>'}
       </div>
       <article class="loc" data-loc>
         <div class="loc-media">
@@ -755,8 +713,9 @@ def page_contact():
 </section>'''
 
 def page_404():
+    links = "".join(f'<a class="btn btn-ghost" href="{L(p)}">{LABELS[p]}</a>' for p in LIVE if p != "home")
     return shero("Page not found", "Let’s get you home", "That page may have moved when we rebuilt the website. Try one of these instead.",
-                 f'<a class="btn btn-gold" href="{L("home")}">Home</a><a class="btn btn-ghost" href="{L("meetings")}">Meetings</a><a class="btn btn-ghost" href="{L("watch")}">Messages</a><a class="btn btn-ghost" href="{L("contact")}">Contact</a>')
+                 f'<a class="btn btn-gold" href="{L("home")}">Home</a>{links}<a class="btn btn-ghost" href="mailto:{CONFIG["contact_email"]}">Email us</a>')
 
 PAGES = [
     # slug, title, group, builder
@@ -880,6 +839,8 @@ def build_site():
     css_v, js_v, data_v = ver("site.css"), ver("site.js"), ver("data.js")
     bodies = {}
     for slug, title, group, fn in PAGES:
+        if slug != "404" and not live(slug):     # not finished yet: left off the site for now
+            continue
         body = apply_times(fn())
         bodies[slug] = (title, group, body)
         html = (head(title, f'<link rel="stylesheet" href="/assets/site.css?v={css_v}">', slug)
@@ -890,7 +851,7 @@ def build_site():
                 + f'\n<script src="/assets/data.js?v={data_v}"></script>\n<script src="/assets/site.js?v={js_v}"></script>\n</body>\n</html>\n')
         (DIST / ("index.html" if slug == "home" else f"{slug}.html")).write_text(apply_times(html))
 
-    pages = [slug for slug, *_ in PAGES if slug != "404"]
+    pages = [slug for slug, *_ in PAGES if slug != "404" and live(slug)]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>https://{CONFIG['domain']}{L(p)}</loc></url>\n" for p in pages) + "</urlset>\n")
     return bodies

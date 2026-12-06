@@ -132,12 +132,6 @@ main:focus{outline:none}
 .nav-item.open > .nav-link svg{transform:rotate(180deg)}
 .nav-link[aria-current="page"],.nav-link.active{box-shadow:inset 0 -2px 0 var(--accent)}
 .hdr-cta{display:flex;align-items:center;gap:10px;margin-left:10px}
-/* Pages that aren't finished: blurred, not clickable, one "Coming soon" label on top */
-.soon{position:relative}
-.soon-blur{filter:blur(5px);opacity:.45;user-select:none;pointer-events:none}
-.soon-tag{position:absolute;left:50%;top:50%;transform:translate(-50%, -50%);padding:9px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-.soon-nav .soon-tag{padding:7px 13px;font-size:.66rem}
-.soon-ftr{justify-self:start}
 .burger{display:none;align-items:center;gap:10px;height:46px;padding:0 6px 0 16px;border-radius:999px;font-weight:650}
 .burger i{display:grid;gap:6px;width:46px;height:46px;place-content:center;border-radius:50%;background:var(--light)}
 .burger i b{display:block;width:20px;height:2px;background:var(--dark)}
@@ -643,7 +637,7 @@ button:disabled{opacity:.6;cursor:progress}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px){
-  .nav,.soon-nav,.hdr-cta .btn-line-w{display:none}
+  .nav,.hdr-cta .btn-line-w{display:none}
   .burger{display:inline-flex}
   .ftr-top{grid-template-columns:1fr 1fr}
   .ftr-about{grid-column:1 / -1}
