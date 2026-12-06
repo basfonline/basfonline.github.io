@@ -97,12 +97,17 @@ def L(slug):
     return "/" if slug == "home" else f"/{slug}"
 
 LIVE = ["home"] + [p for p in CONFIG.get("pages_live", []) if p != "home"]   # pages on the site, in menu order
-LABELS = {"home": "Home", "about": "Our Church", "leaders": "Our Leaders", "beliefs": "What We Believe",
+LABELS = {"home": "Home", "about": "Our Church", "leaders": "Our Leaders", "beliefs": "Our Beliefs",
           "new-here": "I’m New", "meetings": "Meetings", "ministries": "Ministries", "watch": "Messages",
           "gospel": "The Gospel", "contact": "Contact"}
 
 def live(slug):
     return slug in LIVE
+
+ABOUT_GROUP = [p for p in ("about", "leaders", "beliefs") if live(p)]   # shown together under "About"
+OTHER_LIVE = [p for p in LIVE if p not in ABOUT_GROUP and p != "home"]  # the logo is the way home
+DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
+         "beliefs": "What we hold from Scripture"}
 
 def contact_base():
     """Where "Contact us for details" goes: the Contact page once it is live, or an email until then."""
@@ -152,7 +157,16 @@ def header(page, group):
   <div class="hdr-in">
     <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK()}</a>
     <nav aria-label="Main" class="hdr-nav">
-      <ul class="nav">{"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in LIVE if p != "home")}</ul>
+      <ul class="nav">
+        {f'''<li class="nav-item has-mega">
+          <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
+          <div class="mega mega-r" id="mega-about">
+            <ul>{"".join(f'<li><a href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}<span>{DESCS[p]}</span></a></li>' for p in ABOUT_GROUP)}</ul>
+            <a class="mega-card" href="{L('home')}#this-week"><img src="/photos/worship-900.jpg" alt="" loading="lazy" decoding="async"><small>Happening this week</small><b data-next-name>Breaking of Bread</b><span data-next-when>Sunday, ⟦BB⟧</span></a>
+          </div>
+        </li>''' if ABOUT_GROUP else ""}
+        {"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in OTHER_LIVE)}
+      </ul>
     </nav>
     <div class="hdr-cta">
       <a class="btn btn-gold btn-sm" href="{IM_NEW}">I’m New</a>
@@ -163,7 +177,7 @@ def header(page, group):
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
   <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
-    <nav class="mnav-big" aria-label="Main">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in LIVE)}</nav>
+    <nav class="mnav-big" aria-label="Main">{'<h4>About</h4>' + "".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP) if ABOUT_GROUP else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
     <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
@@ -183,7 +197,7 @@ def footer():
         <p>Sundays from ⟦SS⟧</p>
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
-      <nav class="ftr-links" aria-label="Footer">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in LIVE)}</nav>
+      <nav class="ftr-links" aria-label="Footer">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP + OTHER_LIVE)}</nav>
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
     <div class="ftr-base">
@@ -400,7 +414,7 @@ def page_new_here():
 </section>'''
 
 ABOUT = json.loads((CONTENT / "about.json").read_text())
-ABOUT_TABS = [("about", "Our Church"), ("leaders", "Our Leaders"), ("beliefs", "What We Believe")]
+ABOUT_TABS = [("about", "Our Church"), ("leaders", "Our Leaders"), ("beliefs", "Our Beliefs")]
 
 def photo_tag(name, alt, sizes="100vw", eager=False):
     """One of the church's own photos (static/photos/<name>-900.jpg and -1600.jpg)."""
@@ -483,7 +497,7 @@ def page_beliefs():
     B = ABOUT["beliefs"]
     rows = "".join(f'<li class="bl"><h2>{t}</h2><div><p>{d}</p>{verse(v, r)}</div></li>' for t, d, v, r in B["list"])
     ask = contact_href("visit", "A question about what we believe")
-    return about_head("beliefs", "What We Believe", B["lede"]) + f'''
+    return about_head("beliefs", "Our Beliefs", B["lede"]) + f'''
 <section class="ab-sec ab-beliefs" aria-label="Our beliefs">
   <div class="wrap">
     <ol class="bls">{rows}</ol>
@@ -713,7 +727,7 @@ def page_contact():
 </section>'''
 
 def page_404():
-    links = "".join(f'<a class="btn btn-ghost" href="{L(p)}">{LABELS[p]}</a>' for p in LIVE if p != "home")
+    links = "".join(f'<a class="btn btn-ghost" href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP + OTHER_LIVE)
     return shero("Page not found", "Let’s get you home", "That page may have moved when we rebuilt the website. Try one of these instead.",
                  f'<a class="btn btn-gold" href="{L("home")}">Home</a>{links}<a class="btn btn-ghost" href="mailto:{CONFIG["contact_email"]}">Email us</a>')
 
@@ -723,7 +737,7 @@ PAGES = [
     ("new-here", "I’m New | Believers Assembly of South Florida", "about", page_new_here),
     ("about", "Our Church | Believers Assembly of South Florida", "about", page_about),
     ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", page_leaders),
-    ("beliefs", "What We Believe | Believers Assembly of South Florida", "about", page_beliefs),
+    ("beliefs", "Our Beliefs | Believers Assembly of South Florida", "about", page_beliefs),
     ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
     ("ministries", "Ministries | Believers Assembly of South Florida", "ministries", page_ministries),
     ("sunday-school", "Sunday School | Believers Assembly of South Florida", "ministries", lambda: page_ministry("sunday-school")),

@@ -150,6 +150,9 @@ main:focus{outline:none}
 .mega-card small{font-family:var(--serif);font-size:1.02rem;opacity:.85}
 .mega-card b{display:block;font-weight:800;font-size:1.35rem;letter-spacing:-.035em;line-height:1.05;margin-top:4px}
 .mega-card span{display:block;font-size:.88rem;margin-top:6px;opacity:.9}
+.mega-r{left:auto;right:-12px;width:540px;grid-template-columns:1fr 200px}
+.mega-r .mega-card img{filter:none;opacity:.6}
+.mnav-big h4{margin-bottom:6px;font-family:var(--serif);font-weight:400;font-size:1.2rem;color:color-mix(in srgb, var(--on-dark) 55%, transparent)}
 
 /* Full-screen menu (Passion-style) */
 .mnav{position:fixed;inset:0;z-index:80;background:var(--dark);color:var(--on-dark);overflow-y:auto;visibility:hidden;clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1), visibility 0s linear .55s}
