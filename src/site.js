@@ -236,6 +236,16 @@
   burger && burger.addEventListener('click', () => setMenu(true));
   mnav && $('.mnav-x', mnav).addEventListener('click', () => setMenu(false));
   mnav && $$('a', mnav).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  // Phone menu: About opens to show Our Church, Our Leaders and Our Beliefs
+  mnav && $$('.mnav-acc', mnav).forEach(btn => {
+    const sub = document.getElementById(btn.getAttribute('aria-controls')), inner = sub && sub.firstElementChild;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      sub.classList.toggle('open', open);
+      if (inner) inner.inert = !open;
+    });
+  });
 
   // ---------- Video lightbox ----------
   const lb = $('.lb');

@@ -177,7 +177,8 @@ def header(page, group):
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
   <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
-    <nav class="mnav-big" aria-label="Main">{'<h4>About</h4>' + "".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP) if ABOUT_GROUP else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
+    <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
+      <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
     <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
     <div class="social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email">{MAIL}</a></div>
   </div>
@@ -193,7 +194,7 @@ def footer():
         <p>Sundays from ⟦SS⟧</p>
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
-      <nav class="ftr-links" aria-label="Footer">{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP + OTHER_LIVE)}</nav>
+{f'      <nav class="ftr-links" aria-label="Footer">{"".join(f"<a href=\"{L(p)}\">{LABELS[p]}</a>" for p in OTHER_LIVE)}</nav>' if OTHER_LIVE else ""}
       <div class="social ftr-social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
     </div>
     <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text></svg></div>
@@ -411,7 +412,6 @@ def page_new_here():
 </section>'''
 
 ABOUT = json.loads((CONTENT / "about.json").read_text())
-ABOUT_TABS = [("about", "Our Church"), ("leaders", "Our Leaders"), ("beliefs", "Our Beliefs")]
 
 def photo_tag(name, alt, sizes="100vw", eager=False):
     """One of the church's own photos (static/photos/<name>-900.jpg and -1600.jpg)."""
@@ -419,11 +419,9 @@ def photo_tag(name, alt, sizes="100vw", eager=False):
             f'sizes="{sizes}" alt="{alt}"{"" if eager else " loading=\"lazy\""} decoding="async">')
 
 def about_head(slug, title, lede):
-    """Shared top of the three About pages: tabs to move between them, the title and one line."""
-    tabs = "".join(f'<a href="{L(s)}"{" aria-current=\"page\"" if s == slug else ""}>{t}</a>' for s, t in ABOUT_TABS)
+    """Shared top of the three About pages: the title and one line. (The pages are reached from the About menu.)"""
     return f'''<section class="ab-head">
   <div class="wrap">
-    <nav class="ab-tabs" aria-label="About">{tabs}</nav>
     <h1>{title}</h1>
     <p class="ab-lede">{lede}</p>
   </div>
@@ -435,11 +433,6 @@ def red_name(html):
 
 def verse(text, ref):
     return f'<blockquote class="scr"><p>{text}</p><cite>{ref}</cite></blockquote>'
-
-def about_next(slug):
-    """Links to the other two About pages, at the foot of each."""
-    rest = [(s, t) for s, t in ABOUT_TABS if s != slug]
-    return f'''<nav class="ab-next" aria-label="More about us"><div class="wrap">{"".join(f'<a href="{L(s)}"><span>{t}</span>{CHEVR}</a>' for s, t in rest)}</div></nav>'''
 
 def page_about():
     C = ABOUT["church"]
@@ -459,7 +452,7 @@ def page_about():
     <ol class="why">{purposes}</ol>
   </div>
 </section>
-''' + about_next("about")
+'''
 
 def page_leaders():
     D = ABOUT["leaders"]
@@ -480,7 +473,7 @@ def page_leaders():
     <p class="off-note">{D["office"]}</p>
   </div>
 </section>
-''' + about_next("leaders")
+'''
 
 def page_beliefs():
     B = ABOUT["beliefs"]
@@ -493,7 +486,7 @@ def page_beliefs():
     <p class="bl-ask">Have a question about any of this? <a href="{ask}">We’d be glad to open the Bible with you.</a></p>
   </div>
 </section>
-''' + about_next("beliefs")
+'''
 
 TIMETABLE = f'''
 <div class="tt" role="list" aria-label="Weekly schedule">
@@ -716,7 +709,7 @@ def page_contact():
 </section>'''
 
 def page_404():
-    links = "".join(f'<a class="btn btn-ghost" href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP + OTHER_LIVE)
+    links = "".join(f'<a class="btn btn-ghost" href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)
     return shero("Page not found", "Let’s get you home", "That page may have moved when we rebuilt the website. Try one of these instead.",
                  f'<a class="btn btn-gold" href="{L("home")}">Home</a>{links}<a class="btn btn-ghost" href="mailto:{CONFIG["contact_email"]}">Email us</a>')
 
