@@ -383,7 +383,7 @@ def page_home():
     <button class="fs-x" type="button" data-first-close aria-label="Close">{CLOSE}</button>
     <div class="first-head">
       <h2 id="first-h">Your first Sunday</h2>
-      <p>Come for one hour or stay for all three. Nobody will single you out, and there’s nothing you need to know beforehand.</p>
+      <p>Come for an hour or stay for all three.<br>Come as you are. There’s nothing you need to know beforehand.</p>
     </div>
     <ol class="first-steps">
       <li><p class="fs-time">⟦SS⟧</p><h3>Sunday School</h3><p>Bible classes for children and adults. Bring the kids, and a teacher will help them find their class.</p></li>
