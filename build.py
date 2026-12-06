@@ -445,12 +445,9 @@ def page_about():
   <span class="ab-hint" aria-hidden="true"><span class="h-hover">Hover to see everyone</span><span class="h-tap">Tap to see everyone</span></span>
 </section>
 
-<section class="ab-punch" aria-label="How we gather">
-  <div class="wrap"><p>{C["story"]}</p></div>
-</section>
-
 <section class="ab-sec ab-why" aria-labelledby="why-h">
   <div class="wrap">
+    <p class="ab-punch">{C["story"]}</p>
     <h2 id="why-h" class="ab-h2">Why we exist</h2>
     <ol class="why">{purposes}</ol>
   </div>
