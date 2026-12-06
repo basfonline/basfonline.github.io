@@ -436,19 +436,17 @@ def verse(text, ref):
 def page_about():
     C = ABOUT["church"]
     purposes = "".join(f'<li><h3>{t}</h3><div><p>{d}</p>{verse(v, r)}</div></li>' for t, d, v, r in C["purposes"])
-    return f'''<section class="ab-hero">
-  <div class="wrap ab-hero-in">
+    return f'''<section class="ab-hero" data-reveal tabindex="0" aria-label="Our Church. Hover or tap to see the whole church family.">
+  <img src="/photos/church-family-1200.jpg" srcset="/photos/church-family-1200.jpg 1200w, /photos/church-family-2000.jpg 2000w" sizes="100vw" alt="The Believers Assembly church family, children to grandparents, together in matching BASF shirts under two palm trees">
+  <div class="ab-hero-in">
     <h1>Our Church</h1>
     <p class="ab-lede">{C["lede"]}</p>
   </div>
-  <div class="ab-hero-img"><img src="/photos/church-family-1200.jpg" srcset="/photos/church-family-1200.jpg 1200w, /photos/church-family-2000.jpg 2000w" sizes="100vw" alt="The Believers Assembly church family, children to grandparents, together in matching BASF shirts under two palm trees"></div>
+  <span class="ab-hint" aria-hidden="true"><span class="h-hover">Hover to see everyone</span><span class="h-tap">Tap to see everyone</span></span>
 </section>
 
-<section class="ab-gather" aria-label="How we gather">
-  <div class="wrap ab-gather-in">
-    <figure class="ab-gather-img">{photo_tag("worship", "Sisters in lace head coverings and brothers facing the front during worship", "(max-width: 760px) 100vw, 50vw")}</figure>
-    <p class="ab-big">{C["story"]}</p>
-  </div>
+<section class="ab-punch" aria-label="How we gather">
+  <div class="wrap"><p>{C["story"]}</p></div>
 </section>
 
 <section class="ab-sec ab-why" aria-labelledby="why-h">

@@ -648,6 +648,13 @@
       if (loader) loader.remove();
     }
 
+    // Our Church: tap the photo (or press Enter) to move the words aside and see everyone; tap again to bring them back
+    $$('[data-reveal]', root).forEach(el => {
+      const flip = () => el.classList.toggle('reveal');
+      el.addEventListener('click', e => { if (!matchMedia('(hover: hover)').matches) flip(); });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    });
+
     // Visit card: the map loads the first time someone hovers or taps it, then swaps in for the picture
     $$('[data-loc]', root).forEach(card => {
       const frame = $('.loc-map iframe', card), btn = $('[data-map-toggle]', card);
