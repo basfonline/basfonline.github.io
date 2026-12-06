@@ -156,7 +156,8 @@ def header(page, group):
           <button class="nav-link{act('about')}" data-group="about" aria-expanded="false" aria-controls="mega-about">About {CHEV}</button>
           <div class="mega" id="mega-about">
             <div><h4>Who we are</h4><ul>
-              <li><a href="{L('about')}" data-nav="about"{cur('about')}>Our Story<span>A few families in 1990, more than 30 today</span></a></li>
+              <li><a href="{L('about')}" data-nav="about"{cur('about')}>Our Church<span>A few families in 1990, more than 30 today</span></a></li>
+              <li><a href="{L('leaders')}" data-nav="leaders"{cur('leaders')}>Our Leaders<span>How the assembly is cared for</span></a></li>
               <li><a href="{L('beliefs')}" data-nav="beliefs"{cur('beliefs')}>What We Believe<span>Our convictions from Scripture</span></a></li>
             </ul></div>
             <div><h4>Visiting</h4><ul>
@@ -199,7 +200,7 @@ def header(page, group):
       <a href="{L('new-here')}">I’m New</a><a href="{L('meetings')}">Meetings</a><a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
     </nav>
     <div class="mnav-groups">
-      <div><h4>About</h4><a href="{L('about')}">Our Story</a><a href="{L('beliefs')}">What We Believe</a><a href="{L('home')}">Home</a></div>
+      <div><h4>About</h4><a href="{L('about')}">Our Church</a><a href="{L('leaders')}">Our Leaders</a><a href="{L('beliefs')}">What We Believe</a></div>
       <div><h4>Ministries</h4><a href="{L('sunday-school')}">Sunday School</a><a href="{L('youth')}">Youth Meetings</a><a href="{L('mens-prayer')}">Men’s Prayer</a><a href="{L('ladies-prayer')}">Ladies’ Prayer</a><a href="{L('ministries')}">All ministries</a></div>
     </div>''', 'div', 'soon-menu')}
     <div class="mnav-card"><small>Next gathering</small><b data-next-name>Breaking of Bread</b><p data-next-when>Sunday, ⟦BB⟧</p><p data-next-where>6565 Stirling Rd, Davie</p></div>
@@ -222,7 +223,7 @@ def footer():
         <a href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
       </div>
       {soon(f'''<nav class="ftr-links" aria-label="Footer">
-        <a href="{L('new-here')}">I’m New</a><a href="{L('about')}">Our Story</a><a href="{L('meetings')}">Meetings</a><a href="{L('ministries')}">Ministries</a>
+        <a href="{L('new-here')}">I’m New</a><a href="{L('about')}">Our Church</a><a href="{L('meetings')}">Meetings</a><a href="{L('ministries')}">Ministries</a>
         <a href="{L('watch')}">Messages</a><a href="{L('gospel')}">The Gospel</a><a href="{L('contact')}">Contact</a>
       </nav>''', 'div', 'soon-ftr')}
     </div>
@@ -440,74 +441,98 @@ def page_new_here():
   </div>
 </section>'''
 
+ABOUT = json.loads((CONTENT / "about.json").read_text())
+ABOUT_TABS = [("about", "Our Church"), ("leaders", "Our Leaders"), ("beliefs", "What We Believe")]
+
+def photo_tag(name, alt, sizes="100vw", eager=False):
+    """One of the church's own photos (static/photos/<name>-900.jpg and -1600.jpg)."""
+    return (f'<img src="/photos/{name}-900.jpg" srcset="/photos/{name}-900.jpg 900w, /photos/{name}-1600.jpg 1600w" '
+            f'sizes="{sizes}" alt="{alt}"{"" if eager else " loading=\"lazy\""} decoding="async">')
+
+def about_head(slug, title, lede):
+    """Shared top of the three About pages: tabs to move between them, the title and one line."""
+    tabs = "".join(f'<a href="{L(s)}"{" aria-current=\"page\"" if s == slug else ""}>{t}</a>' for s, t in ABOUT_TABS)
+    return f'''<section class="ab-head">
+  <div class="wrap">
+    <nav class="ab-tabs" aria-label="About">{tabs}</nav>
+    <h1>{title}</h1>
+    <p class="ab-lede">{lede}</p>
+  </div>
+</section>'''
+
+def verse(text, ref):
+    return f'<blockquote class="scr"><p>{text}</p><cite>{ref}</cite></blockquote>'
+
+def about_next(slug):
+    """Links to the other two About pages, at the foot of each."""
+    rest = [(s, t) for s, t in ABOUT_TABS if s != slug]
+    return f'''<nav class="ab-next" aria-label="More about us"><div class="wrap">{"".join(f'<a href="{L(s)}"><span>{t}</span>{CHEVR}</a>' for s, t in rest)}</div></nav>'''
+
 def page_about():
-    return phero("friends", "Our Story", "Believers Assembly of South Florida began in 1990 as a small group of immigrants from India who gathered to worship God and encourage one another.",
-                 f'<a class="btn btn-white" href="{L("beliefs")}">What we believe</a><a class="btn btn-ghost" href="{L("new-here")}">Plan a visit</a>',
-                 alt="Friends with their arms around each other at sunset") + f'''
-<section class="sec">
+    C = ABOUT["church"]
+    steps = ""
+    for st in C["timeline"]:
+        pic = f'<figure class="tl-img">{photo_tag(st["photo"], st.get("alt", ""), "(max-width: 760px) 100vw, 40vw")}</figure>' if st.get("photo") else ""
+        steps += (f'<li class="tl-step"><span class="tl-dot" aria-hidden="true"></span><p class="tl-year">{st["year"]}</p>'
+                  f'<div class="tl-body"><div class="tl-text"><h3>{st["title"]}</h3><p>{st["text"]}</p></div>{pic}</div></li>')
+    purposes = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in C["purposes"])
+    return about_head("about", "Our Church", C["lede"]) + f'''
+<figure class="ab-photo">{photo_tag("worship", "The assembly gathered for worship in Davie", eager=True)}</figure>
+
+<section class="ab-sec ab-story">
   <div class="wrap">
-    <span class="kicker">Since 1990</span>
-    <h2 class="t-h2">A few families then.<br>A family of families now.</h2>
-    <ol class="timeline">
-      <li><span class="yr">1990</span><p>A handful of families who had moved from India begin meeting to worship God and to fellowship with each other.</p></li>
-      <li><span class="yr">The years since</span><p>The assembly grows from a few households to more than thirty families in attendance.</p></li>
-      <li><span class="yr">Today</span><p>Six gatherings every week in Davie, and more than 650 messages from God’s Word shared on YouTube.</p></li>
-    </ol>
+    <p class="ab-big">{C["story"]}</p>
   </div>
 </section>
 
-<section class="bg-black sec">
+<section class="ab-sec ab-tl" aria-labelledby="tl-h">
   <div class="wrap">
-    <span class="kicker">Why we exist</span>
-    <h2 class="t-serif-l">Gathered in the name of the Lord Jesus Christ</h2>
-    <div class="grid4">
-      <div><h3 class="t-h3">Meet as a local church</h3><p>To let Christian believers come together as a local church in the name of the Lord Jesus Christ, for worship, fellowship and the life of the assembly.</p></div>
-      <div><h3 class="t-h3">Teach and preach the Bible</h3><p>To hold services, teach and preach the Word of God, and keep the ordinances the Lord gave His church.</p></div>
-      <div><h3 class="t-h3">Send the gospel out</h3><p>To support the preaching of the gospel and the planting of churches in the United States and abroad.</p></div>
-      <div><h3 class="t-h3">Keep a home for it all</h3><p>To own, lease or care for a place where all of this can happen, week after week.</p></div>
-    </div>
+    <h2 id="tl-h" class="ab-h2">Our story so far</h2>
+    <ol class="tl" data-tl><span class="tl-fill" aria-hidden="true"></span>{steps}</ol>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap alt">
-    <div class="alt-img">{im('kerala', 1200, 'A houseboat on palm-lined backwaters in Kerala, India')}</div>
-    <div><span class="kicker">Our missionary burden</span><h2 class="t-h2">From Davie to the Indian subcontinent</h2>
-      <p class="body-l muted" style="margin-top:20px">Many of our families trace their roots to India, and the assembly has a special burden for the Indian subcontinent. We support the preaching of the gospel and the establishment of churches there, as well as here at home.</p>
-      <div class="btns"><a class="btn btn-dark" href="{L('contact')}">Ask how to pray with us</a></div></div>
+<section class="ab-sec ab-why" aria-labelledby="why-h">
+  <div class="wrap">
+    <div class="ab-why-head"><h2 id="why-h" class="ab-h2">Why we exist</h2><p>{C["purposes_note"]}</p></div>
+    <ol class="why">{purposes}</ol>
   </div>
 </section>
-''' + cta_band("Spend a Sunday with us", "There’s nothing like being there. Join us on a Sunday morning.", f'<a class="btn btn-gold" href="{L("new-here")}">Plan your visit</a><a class="btn btn-ghost" href="{L("meetings")}">See all meetings</a>')
+''' + about_next("about")
 
-BELIEFS = [
-    ("The Scriptures", "2 Timothy 3:16", "The whole Bible, Old and New Testaments, is inspired by God, without error in what it teaches, and is the final authority for what we believe and how we live."),
-    ("One God", "Matthew 28:19", "There is one God, eternally existing as Father, Son and Holy Spirit."),
-    ("The Lord Jesus Christ", "John 1:1, 14", "The eternal Son of God became man, lived a sinless life, died on the cross for our sins, rose bodily from the dead, and is now at the right hand of God."),
-    ("Salvation by grace", "Ephesians 2:8–9", "Salvation is the free gift of God, received through faith in Christ alone and not earned by any work of our own."),
-    ("Baptism", "Romans 6:3–4", "Those who have believed are baptized by immersion as a public testimony of their union with Christ in His death and resurrection."),
-    ("The Lord’s Supper", "Acts 20:7", "Following the pattern of the early church, believers gather on the first day of every week to break bread in remembrance of the Lord until He comes (1 Corinthians 11:23–26)."),
-    ("The church", "1 Peter 2:9", "Every true believer belongs to the one body of Christ. Each believer is a priest before God, and the local assembly gathers to His name alone."),
-    ("The Lord’s return", "1 Thessalonians 4:16–17", "The Lord Jesus will come again for His people, and we live in that hope."),
-]
+def page_leaders():
+    D = ABOUT["leaders"]
+    how = "".join(f'<li><h3>{t}</h3><p>{d}</p>{verse(v, r)}</li>' for t, d, v, r in D["how"])
+    officers = "".join(f'<li><span class="off-name">{n}</span><span class="off-role">{r}</span></li>' for n, r in D["officers"])
+    return about_head("leaders", "Our Leaders", D["lede"]) + f'''
+<section class="ab-sec" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h" class="ab-h2">How the assembly is led</h2>
+    <ol class="how">{how}</ol>
+  </div>
+</section>
+
+<section class="ab-sec ab-off" aria-labelledby="off-h">
+  <div class="wrap">
+    <div class="ab-why-head"><h2 id="off-h" class="ab-h2">Assembly officers</h2><p>{D["officers_note"]}</p></div>
+    <ul class="off">{officers}</ul>
+    <p class="off-note">{D["office"]}</p>
+  </div>
+</section>
+''' + about_next("leaders")
 
 def page_beliefs():
-    items = "".join(acc(t, b, r, i == 0) for i, (t, r, b) in enumerate(BELIEFS))
-    return shero("Doctrinal statements", "What we believe", "The Bible is our only rule of faith and practice. These are the convictions we hold together, each one grounded in Scripture.") + f'''
-<section class="sec">
-  <div class="wrap split">
-    <div class="sticky">
-      <h2 class="t-serif-m">“Thy word is a lamp unto my feet, and a light unto my path.”</h2>
-      <p class="muted" style="margin-top:12px;font-weight:600">Psalm 119:105</p>
-      <p class="body-l muted" style="margin-top:28px">Have a question about anything here? We’d be glad to open the Bible with you.</p>
-      <div class="btns" style="margin-top:24px"><a class="btn btn-dark" href="{L('contact')}">Ask us a question</a></div>
-    </div>
-    <div class="acc-list">{items}</div>
+    B = ABOUT["beliefs"]
+    rows = "".join(f'<li class="bl"><h2>{t}</h2><div><p>{d}</p>{verse(v, r)}</div></li>' for t, d, v, r in B["list"])
+    ask = contact_href("visit", "A question about what we believe")
+    return about_head("beliefs", "What We Believe", B["lede"]) + f'''
+<section class="ab-sec ab-beliefs" aria-label="Our beliefs">
+  <div class="wrap">
+    <ol class="bls">{rows}</ol>
+    <p class="bl-ask">Have a question about any of this? <a href="{ask}">We’d be glad to open the Bible with you.</a></p>
   </div>
 </section>
-<section class="verse" aria-label="2 Timothy 3:16–17">
-  {im('openbible', 1800, '', cls='verse-bg')}
-  <div class="wrap verse-in"><blockquote><p>“All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.”</p><cite>2 Timothy 3:16</cite></blockquote></div>
-</section>''' + cta_band("See it lived out", "The best way to understand what we believe is to spend a Sunday with us.", f'<a class="btn btn-dark" href="{L("new-here")}">Plan your visit</a><a class="btn btn-line" href="{L("watch")}">Watch a message</a>', dark=False)
+''' + about_next("beliefs")
 
 TIMETABLE = f'''
 <div class="tt" role="list" aria-label="Weekly schedule">
@@ -737,7 +762,8 @@ PAGES = [
     # slug, title, group, builder
     ("home", "Believers Assembly of South Florida | Davie, FL", "home", page_home),
     ("new-here", "I’m New | Believers Assembly of South Florida", "about", page_new_here),
-    ("about", "Our Story | Believers Assembly of South Florida", "about", page_about),
+    ("about", "Our Church | Believers Assembly of South Florida", "about", page_about),
+    ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", page_leaders),
     ("beliefs", "What We Believe | Believers Assembly of South Florida", "about", page_beliefs),
     ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
     ("ministries", "Ministries | Believers Assembly of South Florida", "ministries", page_ministries),

@@ -1,0 +1,62 @@
+{
+  "_read_me": "Words for the three About pages: Our Church (/about), Our Leaders (/leaders) and What We Believe (/beliefs). Scripture is quoted from the King James Version. The elders should read all of it before the pages are opened in the menu.",
+
+  "church": {
+    "lede": "A few families who had come from India began meeting in 1990 to worship God and encourage one another. Today we are more than thirty families in Davie, Florida.",
+    "story": "Believers Assembly of South Florida is a local church of families gathered in the name of the Lord Jesus Christ. We meet simply, as the early believers did: to remember the Lord in the breaking of bread, to open God’s Word together, and to pray.",
+    "_timeline": "Each step: year (or a short label), title, text, and an optional photo (a file in static/photos, without -900.jpg).",
+    "timeline": [
+      {"year": "1990", "title": "It began with a few families", "text": "A small group of believers who had come from India began meeting to worship God and to fellowship with one another."},
+      {"year": "The years since", "title": "A family of families", "text": "The Lord added to the assembly. What began with a few households grew to more than thirty families in attendance."},
+      {"year": "2020", "title": "The Word goes online", "text": "In August 2020 we began sharing messages on YouTube. More than 650 are there now, including verse-by-verse studies in Mark, Daniel and Revelation."},
+      {"year": "2026", "title": "Family Retreat", "text": "Families from the assembly spent a retreat together around one theme: “Seek ye first the kingdom of God” (Matthew 6:33).", "photo": "sunday-school", "alt": "Children and families laughing and clapping together at the 2026 Family Retreat"},
+      {"year": "Today", "title": "6565 Stirling Road, Davie", "text": "Six gatherings every week, from Sunday School and the Breaking of Bread to prayer and Bible study through the week.", "photo": "bible-study", "alt": "Members of the assembly seated with their Bibles at a meeting in Davie"}
+    ],
+    "purposes_note": "From our bylaws",
+    "purposes": [
+      ["Gather as a local church", "To let Christian believers come together in the name of the Lord Jesus Christ as a local church."],
+      ["Preach and teach the Bible", "To hold meetings, teach and preach the Word of God, and keep the ordinances of the church."],
+      ["Send the gospel out", "To support the preaching of the gospel and the planting of churches, in the United States and beyond, with a special burden for the Indian subcontinent."],
+      ["Keep a place to meet", "To own, lease or care for a place where all of this can happen, week after week."]
+    ]
+  },
+
+  "leaders": {
+    "lede": "The Lord Jesus Christ is the head of the church. Brothers from among us care for the assembly and serve it.",
+    "_how": "How the assembly is led. Each point: title, text, verse, reference. Please have the elders confirm these.",
+    "how": [
+      ["Christ is the head", "We have no clergy or paid pastor. The assembly looks to the Lord Jesus as its head, and to His Word for how it gathers and lives.", "And he is the head of the body, the church.", "Colossians 1:18"],
+      ["Elders shepherd the flock", "Brothers recognized as elders watch over the believers, teach the Word and give spiritual care, as the New Testament describes.", "Feed the flock of God which is among you, taking the oversight thereof, not by constraint, but willingly.", "1 Peter 5:2"],
+      ["Every believer serves", "Brothers share the preaching and teaching, and every believer has a part to play in the life of the assembly.", "As every man hath received the gift, even so minister the same one to another.", "1 Peter 4:10"]
+    ],
+    "officers_note": "Believers Assembly of South Florida, Inc. is a registered nonprofit. These brothers serve as its officers.",
+    "officers": [
+      ["Donald Pidigu", "President and Registered Agent"],
+      ["Johnson Idiculla", "Vice President"],
+      ["Symon Thomas", "Secretary"],
+      ["Dr. Thomas Samuel", "Assistant Secretary"],
+      ["Prestin Prasad", "Treasurer"],
+      ["Abraham Mammen", "Assistant Treasurer"]
+    ],
+    "office": "Principal office: 6565 Stirling Road, Davie, FL 33314"
+  },
+
+  "beliefs": {
+    "lede": "The Bible is our only rule of faith and practice. This is what we hold together, each truth in the words of Scripture.",
+    "_list": "Each belief: title, what we believe, verse (King James Version), reference.",
+    "list": [
+      ["The Bible", "The whole Bible, Old and New Testaments, is the inspired Word of God, without error, and our final authority for what we believe and how we live.", "All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.", "2 Timothy 3:16"],
+      ["One God", "There is one God, eternally existing as Father, Son and Holy Spirit.", "…baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.", "Matthew 28:19"],
+      ["The Lord Jesus Christ", "The eternal Son of God became man. He lived a sinless life and is both fully God and fully man.", "In the beginning was the Word, and the Word was with God, and the Word was God.", "John 1:1"],
+      ["Our need", "Every person has sinned and is separated from God, and no one can save himself.", "For all have sinned, and come short of the glory of God.", "Romans 3:23"],
+      ["The cross and the empty tomb", "Christ died for our sins in our place, was buried, and rose bodily from the dead on the third day.", "Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures.", "1 Corinthians 15:3–4"],
+      ["Salvation by grace", "Salvation is the free gift of God, received by faith in Christ alone and never earned by our own works.", "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast.", "Ephesians 2:8–9"],
+      ["Kept forever", "Everyone who truly believes has eternal life and is kept safe in the hand of God.", "And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand.", "John 10:28"],
+      ["The Holy Spirit", "The Holy Spirit lives in every believer from the moment of salvation and enables them to live for God.", "What? know ye not that your body is the temple of the Holy Ghost which is in you, which ye have of God, and ye are not your own?", "1 Corinthians 6:19"],
+      ["Baptism", "Those who have believed are baptized by immersion, showing that they have died and risen with Christ.", "Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life.", "Romans 6:4"],
+      ["The Lord’s Supper", "On the first day of every week we break bread together to remember the Lord until He comes (Acts 20:7).", "For as often as ye eat this bread, and drink this cup, ye do shew the Lord’s death till he come.", "1 Corinthians 11:26"],
+      ["The church", "Every believer belongs to the one body of Christ. We gather simply in His name, and every believer is a priest before God.", "For where two or three are gathered together in my name, there am I in the midst of them.", "Matthew 18:20"],
+      ["The Lord’s return", "The Lord Jesus will come again for His own, and we live and wait in that hope.", "…I will come again, and receive you unto myself; that where I am, there ye may be also.", "John 14:3"]
+    ]
+  }
+}

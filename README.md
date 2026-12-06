@@ -37,6 +37,7 @@ and roll back to the last good one.
 
 ```
 content/site.json      Settings: meeting times, colors, contact email, YouTube channel
+content/about.json     Words for Our Church, Our Leaders and What We Believe (timeline, officers, beliefs)
 content/messages.json  Sermon list (updated automatically from YouTube)
 content/events.json    Calendar events for "Happening this week" (updated from Google Calendar once connected)
 build.py               Builds every page into dist/ (the site that gets published)

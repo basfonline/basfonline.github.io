@@ -638,6 +638,20 @@
       if (loader) loader.remove();
     }
 
+    // About timeline: the gold line fills as you scroll, and each step lights up as the line reaches it
+    $$('[data-tl]', root).forEach(tl => {
+      const steps = $$('.tl-step', tl);
+      const paint = () => {
+        const r = tl.getBoundingClientRect(), mark = innerHeight * .62;
+        tl.style.setProperty('--tl', Math.min(1, Math.max(0, (mark - r.top) / r.height)).toFixed(3));
+        steps.forEach(st => st.classList.toggle('on', st.getBoundingClientRect().top + 14 < mark));
+      };
+      paint();
+      addEventListener('scroll', paint, { passive: true });
+      addEventListener('resize', paint);
+      cleanups.push(() => { removeEventListener('scroll', paint); removeEventListener('resize', paint); });
+    });
+
     // Visit card: the map loads the first time someone hovers or taps it, then swaps in for the picture
     $$('[data-loc]', root).forEach(card => {
       const frame = $('.loc-map iframe', card), btn = $('[data-map-toggle]', card);
