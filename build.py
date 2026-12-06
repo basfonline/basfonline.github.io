@@ -435,10 +435,17 @@ def verse(text, ref):
 
 def page_about():
     C = ABOUT["church"]
-    purposes = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in C["purposes"])
-    return about_head("about", "Our Church", C["lede"]) + f'''
+    purposes = "".join(f'<li><h3>{t}</h3><p>{d}</p>{verse(v, r)}</li>' for t, d, v, r in C["purposes"])
+    return f'''<section class="ab-hero">
+  <div class="wrap ab-hero-in">
+    <h1>Our Church</h1>
+    <p class="ab-lede">{C["lede"]}</p>
+  </div>
+  <img src="/photos/church-family-1200.jpg" srcset="/photos/church-family-1200.jpg 1200w, /photos/church-family-2000.jpg 2000w" sizes="100vw" alt="The Believers Assembly church family, children to grandparents, together in matching BASF shirts under two palm trees">
+</section>
+
 <section class="ab-photo" aria-label="How we gather">
-  {photo_tag("worship", "The assembly gathered for worship in Davie", eager=True)}
+  {photo_tag("worship", "The assembly gathered for worship in Davie")}
   <div class="wrap ab-photo-in"><p class="ab-big">{C["story"]}</p></div>
 </section>
 

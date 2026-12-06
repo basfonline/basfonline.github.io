@@ -1,24 +1,27 @@
 {
   "_read_me": "Words for the three About pages: Our Church (/about), Our Leaders (/leaders) and Our Beliefs (/beliefs). Scripture is quoted from the King James Version. The elders should read all of it.",
   "church": {
-    "lede": "BASF began in 1990 as a gathering place for a few families from India, longing to worship God and fellowship together. Today, we are humbled to serve the Lord in our local community.",
+    "lede": "A few families from India in 1990. Today, a church family humbled to serve the Lord in our local community.",
     "story": "We gather in the name of the Lord Jesus Christ to remember Him in the breaking of bread, to open God’s Word together, and to pray.",
+    "_purposes": "Why we exist, from our bylaws: title, what it means, verse (King James Version), reference.",
     "purposes": [
       [
-        "Gather as a local church",
-        "To let Christian believers come together in the name of the Lord Jesus Christ as a local church."
+        "We gather",
+        "As a local church in the name of the Lord Jesus Christ, simply, the way the first believers did.",
+        "And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers.",
+        "Acts 2:42"
       ],
       [
-        "Preach and teach the Bible",
-        "To hold meetings, teach and preach the Word of God, and keep the ordinances of the church."
+        "We open the Word",
+        "We preach and teach the Bible, and keep what the Lord gave His church: baptism and the breaking of bread.",
+        "Preach the word; be instant in season, out of season.",
+        "2 Timothy 4:2"
       ],
       [
-        "Send the gospel out",
-        "To support the preaching of the gospel and the planting of churches, in the United States and beyond, with a special burden for the Indian subcontinent."
-      ],
-      [
-        "Keep a place to meet",
-        "To own, lease or care for a place where all of this can happen, week after week."
+        "We send the gospel out",
+        "We support the preaching of the gospel and the planting of churches, here at home and abroad, with a special burden for India and the Indian subcontinent.",
+        "Go ye into all the world, and preach the gospel to every creature.",
+        "Mark 16:15"
       ]
     ]
   },
