@@ -433,21 +433,32 @@ def red_name(html):
 def verse(text, ref):
     return f'<blockquote class="scr"><p>{text}</p><cite>{ref}</cite></blockquote>'
 
+def fill_words(text):
+    """One span per word, so the statement can fill in word by word as it scrolls into view.
+    The words of "Lord Jesus Christ" are marked to fill in red."""
+    out, words = [], text.split(" ")
+    red = set()
+    for i in range(len(words) - 2):
+        if " ".join(words[i:i + 3]).rstrip(",.") == "Lord Jesus Christ":
+            red.update({i, i + 1, i + 2})
+    for i, w in enumerate(words):
+        out.append(f'<span class="fw{" fw-r" if i in red else ""}">{w}</span>')
+    return " ".join(out)
+
 def page_about():
     C = ABOUT["church"]
     purposes = "".join(f'<li><h3>{t}</h3><div><p>{d}</p>{verse(v, r)}</div></li>' for t, d, v, r in C["purposes"])
-    return f'''<section class="ab-hero" data-reveal tabindex="0" aria-label="Our Church. Hover or tap to see the whole church family.">
+    return f'''<section class="ab-hero" data-reveal tabindex="0" aria-label="Our Church">
   <img src="/photos/church-family-1200.jpg" srcset="/photos/church-family-1200.jpg 1200w, /photos/church-family-2000.jpg 2000w" sizes="100vw" alt="The Believers Assembly church family, children to grandparents, together in matching BASF shirts under two palm trees">
   <div class="ab-hero-in">
     <h1>Our Church</h1>
     <p class="ab-lede">{C["lede"]}</p>
   </div>
-  <span class="ab-hint" aria-hidden="true"><span class="h-hover">Hover to see everyone</span><span class="h-tap">Tap to see everyone</span></span>
 </section>
 
 <section class="ab-sec ab-why" aria-labelledby="why-h">
   <div class="wrap">
-    <p class="ab-punch">{C["story"]}</p>
+    <p class="ab-punch" data-fill>{fill_words(C["story"])}</p>
     <h2 id="why-h" class="ab-h2">Why we exist</h2>
     <ol class="why">{purposes}</ol>
   </div>

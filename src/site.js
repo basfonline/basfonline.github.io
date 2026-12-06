@@ -655,6 +655,23 @@
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
     });
 
+    // Our Church statement: fills in word by word as it scrolls up the screen
+    $$('[data-fill]', root).forEach(el => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const words = $$('.fw', el);
+      el.classList.add('fill');
+      const paint = () => {
+        const r = el.getBoundingClientRect(), vh = innerHeight;
+        const p = Math.min(1, Math.max(0, (vh * .9 - r.top) / (vh * .48)));   // all filled once its top is 42% down the screen
+        const n = Math.round(p * words.length);
+        words.forEach((w, i) => w.classList.toggle('on', i < n));
+      };
+      paint();
+      addEventListener('scroll', paint, { passive: true });
+      addEventListener('resize', paint);
+      cleanups.push(() => { removeEventListener('scroll', paint); removeEventListener('resize', paint); });
+    });
+
     // Visit card: the map loads the first time someone hovers or taps it, then swaps in for the picture
     $$('[data-loc]', root).forEach(card => {
       const frame = $('.loc-map iframe', card), btn = $('[data-map-toggle]', card);
