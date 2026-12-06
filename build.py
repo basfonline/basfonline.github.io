@@ -444,9 +444,11 @@ def page_about():
   <img src="/photos/church-family-1200.jpg" srcset="/photos/church-family-1200.jpg 1200w, /photos/church-family-2000.jpg 2000w" sizes="100vw" alt="The Believers Assembly church family, children to grandparents, together in matching BASF shirts under two palm trees">
 </section>
 
-<section class="ab-photo" aria-label="How we gather">
-  {photo_tag("worship", "The assembly gathered for worship in Davie")}
-  <div class="wrap ab-photo-in"><p class="ab-big">{C["story"]}</p></div>
+<section class="ab-gather" aria-label="How we gather">
+  <div class="wrap ab-gather-in">
+    <figure class="ab-gather-img">{photo_tag("worship", "Sisters in lace head coverings and brothers facing the front during worship", "(max-width: 760px) 100vw, 50vw")}</figure>
+    <p class="ab-big">{C["story"]}</p>
+  </div>
 </section>
 
 <section class="ab-sec ab-why" aria-labelledby="why-h">
