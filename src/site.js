@@ -239,6 +239,33 @@
   burger && burger.addEventListener('click', () => setMenu(true));
   mnav && $('.mnav-x', mnav).addEventListener('click', () => setMenu(false));
   mnav && $$('a', mnav).forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  // Your first Sunday: opens from Preview on the visit card and from I'm New (any link to #first-sunday)
+  const firstDlg = document.getElementById('first-sunday');
+  if (firstDlg && firstDlg.showModal) {
+    const openFirst = () => {
+      if (firstDlg.open) return;
+      if (mnav && mnav.classList.contains('open')) setMenu(false);
+      firstDlg.showModal(); document.documentElement.classList.add('fs-lock');
+    };
+    const closeFirst = () => { if (firstDlg.open) firstDlg.close(); };
+    firstDlg.addEventListener('close', () => document.documentElement.classList.remove('fs-lock'));
+    firstDlg.addEventListener('click', e => {
+      if (e.target === firstDlg || e.target.closest('[data-first-close]')) closeFirst();
+      if (e.target.closest('[data-yt-open]')) closeFirst();   // the video plays in its own window
+    });
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-first-open], a[href$="#first-sunday"]');
+      if (!t) return;
+      e.preventDefault(); openFirst();
+    });
+    // Arriving from another page's I'm New: open it once the loading screen has gone
+    if (location.hash === '#first-sunday') {
+      history.replaceState(null, '', location.pathname + location.search);
+      const wait = () => document.documentElement.classList.contains('ld-on') ? setTimeout(wait, 200) : openFirst();
+      wait();
+    }
+  }
   // Phone menu: About opens to show Our Church, Our Leaders and Our Beliefs
   mnav && $$('.mnav-acc', mnav).forEach(btn => {
     const sub = document.getElementById(btn.getAttribute('aria-controls')), inner = sub && sub.firstElementChild;

@@ -351,7 +351,7 @@ def page_home():
         <div class="loc-media">
           <img src="/photos/worship-davie-900.jpg" srcset="/photos/worship-davie-900.jpg 900w, /photos/worship-davie-1600.jpg 1600w" sizes="(max-width: 720px) 90vw, 460px" width="900" height="600" alt="The congregation standing in worship at BASF Davie" loading="lazy">
           <div class="loc-map"><iframe title="Map showing 6565 Stirling Rd, Davie, Florida" data-src="{MAP}" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></div>
-          <button class="loc-pill" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}" aria-label="Preview a Sunday: {FEAT_SUN['title']}">{PLAY} Preview</button>
+          <button class="loc-pill" type="button" data-first-open aria-haspopup="dialog" aria-controls="first-sunday">{PLAY} Preview</button>
           <button class="loc-pill loc-maptoggle" type="button" data-map-toggle aria-pressed="false">Map</button>
         </div>
         <div class="loc-info">
@@ -361,24 +361,6 @@ def page_home():
         </div>
         <a class="loc-addr" href="{DIRS}" target="_blank" rel="noopener"><span>6565 Stirling Rd, Davie, FL 33314</span><b>Directions</b></a>
       </article>
-    </div>
-  </section>
-
-  <section class="sec first" id="first-sunday" aria-labelledby="first-h">
-    <div class="wrap">
-      <div class="first-head">
-        <h2 id="first-h">Your first Sunday</h2>
-        <p>Come for one hour or stay for all three. Nobody will single you out, and there’s nothing you need to know beforehand.</p>
-      </div>
-      <ol class="first-steps">
-        <li><p class="fs-time">⟦SS⟧</p><h3>Sunday School</h3><p>Bible classes for children and adults. Bring the kids, and a teacher will help them find their class.</p></li>
-        <li><p class="fs-time">⟦BB⟧</p><h3>Breaking of Bread</h3><p>A quiet, unhurried hour of worship centered on the Lord Jesus: hymns, Scripture and prayer, then the bread and the cup, as He asked. Guests are warmly welcome to sit with us.</p></li>
-        <li><p class="fs-time">⟦FBH⟧</p><h3>Family Bible Hour</h3><p>A message from God’s Word for the whole family, with time to talk afterward.</p></li>
-      </ol>
-      <ul class="first-notes">
-        <li><b>No need to let us know you’re coming.</b> If you’d like someone to look out for you, <a href="mailto:{EMAIL}?subject=Visiting%20this%20Sunday">email us</a>.</li>
-        <li><b>Want to hear a message first?</b> <a href="{YT}" target="_blank" rel="noopener">Every Sunday message is on YouTube.</a></li>
-      </ul>
     </div>
   </section>
 
@@ -395,7 +377,26 @@ def page_home():
 
   <section class="punch-sec" aria-label="Who we are">
     <div class="wrap"><p class="punch" data-fill>{fill_words(ABOUT["church"]["story"])}</p></div>
-  </section>'''
+  </section>
+<dialog class="fs-dlg" id="first-sunday" aria-labelledby="first-h">
+  <div class="fs-in" tabindex="-1" autofocus>
+    <button class="fs-x" type="button" data-first-close aria-label="Close">{CLOSE}</button>
+    <div class="first-head">
+      <h2 id="first-h">Your first Sunday</h2>
+      <p>Come for one hour or stay for all three. Nobody will single you out, and there’s nothing you need to know beforehand.</p>
+    </div>
+    <ol class="first-steps">
+      <li><p class="fs-time">⟦SS⟧</p><h3>Sunday School</h3><p>Bible classes for children and adults. Bring the kids, and a teacher will help them find their class.</p></li>
+      <li><p class="fs-time">⟦BB⟧</p><h3>Breaking of Bread</h3><p>A quiet, unhurried hour of worship centered on the Lord Jesus: hymns, Scripture and prayer, then the bread and the cup, as He asked. Guests are warmly welcome to sit with us.</p></li>
+      <li><p class="fs-time">⟦FBH⟧</p><h3>Family Bible Hour</h3><p>A message from God’s Word for the whole family, with time to talk afterward.</p></li>
+    </ol>
+    <p class="first-note"><b>No need to let us know you’re coming.</b> If you’d like someone to look out for you, <a href="mailto:{EMAIL}?subject=Visiting%20this%20Sunday">email us</a>.</p>
+    <div class="fs-btns">
+      <a class="btn btn-gold" href="{DIRS}" target="_blank" rel="noopener">Get directions</a>
+      <button class="btn btn-line" type="button" data-yt-open="{FEAT_SUN['id']}" data-yt-title="{FEAT_SUN['title']}">{PLAYC} Watch a Sunday message</button>
+    </div>
+  </div>
+</dialog>'''
 
 def page_new_here():
     faq = "".join([
@@ -830,7 +831,7 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect wi
            '<path d="M8.8 30.2h26.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'
            '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
 
-INTRO_JS = ("<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)"
+INTRO_JS = ("<script>try{if(location.hash!=='#first-sunday'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
             "document.documentElement.classList.add('ld-on')}catch(e){}</script>")
 
 def head(title, css, slug="home", favicon="/assets/favicon.svg"):
