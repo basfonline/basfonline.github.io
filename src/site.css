@@ -751,15 +751,17 @@ button:disabled{opacity:.6;cursor:progress}
 }
 .ab-hero:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
 /* The one-line statement, opening the light section */
-.ab-punch{max-width:15ch;margin-bottom:clamp(44px, 5.5vw, 84px);font-weight:600;font-size:clamp(2.9rem, 7.4vw, 7.6rem);line-height:.96;letter-spacing:-.052em}
-.ab-punch .fw-r{color:var(--scripture)}
-.punch-sec{background:var(--paper);padding-block:clamp(56px, 7vw, 112px) clamp(8px, 2vw, 24px)}
-.punch-sec .ab-punch{margin-bottom:0}
+.punch-sec{background:var(--paper);padding-block:0 clamp(80px, 10vw, 150px)}
+/* Closing line on the Home page: same lettering as the Home headings, centred, two lines on wider screens */
+.punch{max-width:26em;margin-inline:auto;text-align:center;font-weight:500;font-size:clamp(1.7rem, 3.4vw, 3.5rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.punch .fw-r{color:var(--scripture)}
+.punch .nw{white-space:nowrap}
+@media (max-width: 760px){ .br-wide{display:none} }
 /* As it scrolls into view, the words fill in from faint to full, one after another (site.js) */
-.ab-punch.fill .fw{color:color-mix(in srgb, var(--text) 14%, transparent);transition:color .35s ease}
-.ab-punch.fill .fw.on{color:var(--text)}
-.ab-punch.fill .fw-r{color:color-mix(in srgb, var(--scripture) 18%, transparent)}
-.ab-punch.fill .fw-r.on{color:var(--scripture)}
+.fill .fw{color:color-mix(in srgb, var(--text) 14%, transparent);transition:color .35s ease}
+.fill .fw.on{color:var(--text)}
+.fill .fw-r{color:color-mix(in srgb, var(--scripture) 18%, transparent)}
+.fill .fw-r.on{color:var(--scripture)}
 .ab-sec{padding-block:clamp(72px, 9vw, 140px);background:var(--paper)}
 .ab-h2{font-weight:500;font-size:clamp(2rem, 3.2vw, 3rem);line-height:1.05;letter-spacing:-.035em}
 

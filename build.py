@@ -355,10 +355,6 @@ def page_home():
     </div>
   </section>
 
-  <section class="punch-sec" aria-label="Who we are">
-    <div class="wrap"><p class="ab-punch" data-fill>{fill_words(ABOUT["church"]["story"])}</p></div>
-  </section>
-
   <section class="sec week" id="this-week" aria-labelledby="week-h">
     <div class="wrap week-head">
       <h2 id="week-h">Happening this week</h2>
@@ -368,6 +364,10 @@ def page_home():
       </div>
     </div>
     <ul class="ecs" data-week data-dirs="{DIRS}" data-contact="{contact_base()}" tabindex="0" aria-label="Events this week">{week_fallback()}</ul>
+  </section>
+
+  <section class="punch-sec" aria-label="Who we are">
+    <div class="wrap"><p class="punch" data-fill>{fill_words(ABOUT["church"]["story"])}</p></div>
   </section>'''
 
 def page_new_here():
@@ -448,6 +448,9 @@ def fill_words(text):
             red.update({i, i + 1, i + 2})
     for i, w in enumerate(words):
         out.append(f'<span class="fw{" fw-r" if i in red else ""}">{w}</span>')
+    if red:   # keep His name on one line, and end the first line after it on wider screens
+        a, b = min(red), max(red)
+        out[a:b + 1] = ['<span class="nw">' + " ".join(out[a:b + 1]) + '</span>' + ('<br class="br-wide">' if b < len(out) - 1 else "")]
     return " ".join(out)
 
 def page_about():
