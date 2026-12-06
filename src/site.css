@@ -731,12 +731,17 @@ button:disabled{opacity:.6;cursor:progress}
 .ab-lede{max-width:34ch;margin-top:clamp(20px, 2.4vw, 30px);font-family:var(--serif);font-size:clamp(1.35rem, 2.2vw, 2rem);line-height:1.22;color:color-mix(in srgb, var(--on-dark) 78%, transparent)}
 /* Our Church: the title and one line side by side, then the church family photo, all on the first screen */
 .ab-hero{background:var(--dark);color:var(--on-dark)}
-.ab-hero img{display:block;width:100%;aspect-ratio:2 / 1;object-fit:cover;object-position:50% 62%}
-.ab-hero-in{padding-top:calc(var(--hdr) + clamp(40px, 6vw, 96px));padding-bottom:clamp(36px, 4.5vw, 64px)}
+.ab-hero-img{position:relative}
+.ab-hero-img img{display:block;width:100%;aspect-ratio:2 / 1;object-fit:cover;object-position:50% 70%}
+/* the photo melts into the black above and below it, so title, photo and the worship band read as one piece */
+.ab-hero-img::before,.ab-hero-img::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.ab-hero-img::before{top:0;height:34%;background:linear-gradient(to bottom, var(--dark), transparent)}
+.ab-hero-img::after{bottom:0;height:16%;background:linear-gradient(to top, var(--dark), transparent)}
+.ab-hero-in{position:relative;z-index:1;padding-top:calc(var(--hdr) + clamp(40px, 6vw, 96px));padding-bottom:0}
 .ab-hero h1{font-weight:500;font-size:clamp(3.2rem, 8vw, 8rem);line-height:.92;letter-spacing:-.052em}
 .ab-hero .ab-lede{max-width:38ch;color:color-mix(in srgb, var(--on-dark) 82%, transparent)}
 /* How we gather: the worship photo beside the statement on computers, the statement over the photo on phones */
-.ab-gather{background:var(--dark);color:var(--on-dark);padding-block:clamp(72px, 9vw, 140px)}
+.ab-gather{background:var(--dark);color:var(--on-dark);padding-block:clamp(48px, 6vw, 96px) clamp(72px, 9vw, 140px)}
 .ab-gather-in{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:clamp(36px, 6vw, 96px);align-items:center}
 .ab-gather-img{position:relative;margin:0}
 .ab-gather-img img{display:block;width:100%;aspect-ratio:4 / 5;object-fit:cover}
@@ -749,10 +754,15 @@ button:disabled{opacity:.6;cursor:progress}
 .ab-why{background:var(--paper)}
 .ab-why-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px 24px;flex-wrap:wrap}
 .ab-why-head p{font-family:var(--serif);font-size:1.2rem;color:color-mix(in srgb, currentColor 62%, transparent)}
-.why,.how{list-style:none;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:clamp(28px, 3vw, 48px);margin:clamp(36px, 4vw, 60px) 0 0;padding:0}
-.why li,.how li{padding-top:22px;border-top:1px solid color-mix(in srgb, currentColor 24%, transparent)}
-.why h3,.how h3{font-weight:500;font-size:clamp(1.45rem, 1.9vw, 1.75rem);line-height:1.15;letter-spacing:-.025em}
-.why li > p,.how li > p{margin-top:12px;font-size:1.06rem;line-height:1.6;color:color-mix(in srgb, currentColor 72%, transparent)}
+.why{list-style:none;margin:clamp(32px, 4vw, 52px) 0 0;padding:0;border-top:1px solid color-mix(in srgb, var(--text) 18%, transparent)}
+.why li{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr);gap:14px clamp(32px, 6vw, 96px);padding:clamp(28px, 3.4vw, 44px) 0;border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent)}
+.why h3{font-weight:500;font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.1;letter-spacing:-.03em}
+.why li p{font-size:1.06rem;line-height:1.6;color:color-mix(in srgb, var(--text) 76%, transparent)}
+.why .scr p{font-size:clamp(1.3rem, 2vw, 1.7rem);line-height:1.24;color:var(--scripture)}
+.how{list-style:none;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:clamp(28px, 3vw, 48px);margin:clamp(36px, 4vw, 60px) 0 0;padding:0}
+.how li{padding-top:22px;border-top:1px solid color-mix(in srgb, currentColor 24%, transparent)}
+.how h3{font-weight:500;font-size:clamp(1.45rem, 1.9vw, 1.75rem);line-height:1.15;letter-spacing:-.025em}
+.how li > p{margin-top:12px;font-size:1.06rem;line-height:1.6;color:color-mix(in srgb, currentColor 72%, transparent)}
 
 /* Scripture: in red, like a red-letter Bible */
 .scr{margin:22px 0 0;padding:0;border:0}
@@ -777,12 +787,14 @@ button:disabled{opacity:.6;cursor:progress}
 .bl-ask a{text-underline-offset:3px}
 
 @media (max-width: 1000px){
-  .why,.how{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
+  .why li{grid-template-columns:1fr}
 }
 @media (max-width: 760px){
   .ab-hero-in{flex-direction:column;align-items:flex-start;padding-bottom:28px}
   .ab-hero .ab-lede{max-width:34ch}
-  .ab-hero img{aspect-ratio:16 / 10;object-position:50% 80%}
+  .ab-hero-img img{aspect-ratio:4 / 3;object-position:50% 85%}
+  .ab-hero-img::before{height:22%}
   .ab-gather{padding-block:48px}
   .ab-gather-in{position:relative;display:block}
   .ab-gather-img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.6) 40%, rgba(0,0,0,0) 68%)}
