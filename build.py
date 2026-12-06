@@ -354,6 +354,10 @@ def page_home():
     </div>
   </section>
 
+  <section class="punch-sec" aria-label="Who we are">
+    <div class="wrap"><p class="ab-punch" data-fill>{fill_words(ABOUT["church"]["story"])}</p></div>
+  </section>
+
   <section class="sec week" id="this-week" aria-labelledby="week-h">
     <div class="wrap week-head">
       <h2 id="week-h">Happening this week</h2>
@@ -458,7 +462,6 @@ def page_about():
 
 <section class="ab-sec ab-why" aria-labelledby="why-h">
   <div class="wrap">
-    <p class="ab-punch" data-fill>{fill_words(C["story"])}</p>
     <h2 id="why-h" class="ab-h2">Why we exist</h2>
     <ol class="why">{purposes}</ol>
   </div>

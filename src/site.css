@@ -748,6 +748,8 @@ button:disabled{opacity:.6;cursor:progress}
 /* The one-line statement, opening the light section */
 .ab-punch{max-width:15ch;margin-bottom:clamp(44px, 5.5vw, 84px);font-weight:600;font-size:clamp(2.9rem, 7.4vw, 7.6rem);line-height:.96;letter-spacing:-.052em}
 .ab-punch .fw-r{color:var(--scripture)}
+.punch-sec{background:var(--paper);padding-block:clamp(56px, 7vw, 112px) clamp(8px, 2vw, 24px)}
+.punch-sec .ab-punch{margin-bottom:0}
 /* As it scrolls into view, the words fill in from faint to full, one after another (site.js) */
 .ab-punch.fill .fw{color:color-mix(in srgb, var(--text) 14%, transparent);transition:color .35s ease}
 .ab-punch.fill .fw.on{color:var(--text)}
