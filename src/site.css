@@ -503,8 +503,8 @@ button:disabled{opacity:.6;cursor:progress}
 .ftr-base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;padding-block:28px;margin-top:20px;border-top:1px solid var(--line-w);font-size:.86rem;color:color-mix(in srgb, var(--on-dark) 55%, transparent)}
 .ftr-base a{color:color-mix(in srgb, var(--on-dark) 80%, transparent)}
 /* BASF ♥ JESUS: a small sign-off in the corner, in the logo's lettering with a red heart */
-.ftr-love{display:inline-flex;align-items:center;gap:.4em;font-family:var(--serif);font-size:1.05rem;letter-spacing:.14em;color:var(--on-dark)}
-.ftr-love svg{width:1.05em;height:1.05em;fill:#E0303A;transform-origin:50% 60%}
+.ftr-love{display:inline-flex;align-items:center;gap:.45em;font-family:var(--serif);font-size:.74rem;letter-spacing:.18em;line-height:1;color:color-mix(in srgb, var(--on-dark) 78%, transparent)}
+.ftr-love svg{width:1.1em;height:1.1em;fill:#E0303A;transform-origin:50% 60%}
 @media (prefers-reduced-motion: no-preference){ .ftr-love:hover svg{animation:beat 1s ease-in-out infinite} }
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.14)}60%{transform:scale(1)}}
 
