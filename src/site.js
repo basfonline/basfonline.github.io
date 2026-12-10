@@ -543,7 +543,12 @@
         check();
       };
       // The words settle one by one (site.css .ld-verse span); the verse counts as formed once the last has
-      timers.push(setTimeout(onFormed, 300 + words * 55 + 700));
+      const startFormed = () => {   // the lines fade in from when the page has its fonts (build.py, loader_html)
+        const lines = Number(loader.dataset.lines) || Math.ceil(words / 5);
+        const since = performance.now() - (Number(loader.dataset.goAt) || performance.now());
+        timers.push(setTimeout(onFormed, Math.max(0, 500 + lines * 380 + 1500 - since)));
+      };
+      if (loader.classList.contains('ld-go')) startFormed(); else document.addEventListener('basf:ld-go', startFormed, { once: true });
       const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
       const finish = () => {
         if (done) return; done = true;
@@ -552,7 +557,7 @@
         document.removeEventListener('basf:hero-ready', whenReady);
         // The screen dissolves softly into the Home page
         html.classList.add('ld-lift'); loader.classList.add('lift');
-        setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 750);
+        setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 1500);
       };
       const whenReady = () => { heroOk = true; check(); };
       if (heroIsReady) whenReady(); else document.addEventListener('basf:hero-ready', whenReady);

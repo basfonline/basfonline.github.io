@@ -592,7 +592,7 @@ button:disabled{opacity:.6;cursor:progress}
    (crisp, no blur), and when the page is ready the whole screen dissolves into it. */
 .loader{display:none}
 .ld-on{overflow:hidden}
-.ld-on .loader{display:grid;place-items:center;position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--dark);color:#FBF8F1;cursor:pointer;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+.ld-on .loader{display:grid;place-items:center;position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--dark);color:#FBF8F1;cursor:pointer;transition:opacity 1.4s cubic-bezier(.45,0,.25,1)}
 .loader.lift{opacity:0}
 .ld-glow{position:absolute;left:50%;top:56%;width:min(1200px, 150vw);aspect-ratio:1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 9%, transparent) 55%, transparent);
@@ -602,26 +602,31 @@ button:disabled{opacity:.6;cursor:progress}
 @keyframes ld-breathe{from{transform:scale(1);opacity:1}to{transform:scale(1.12);opacity:.55}}
 /* Calm footage under the words (when stored with the site): shown once its first frame has loaded, drifting very
    slightly closer while it plays, under a soft shade so the white words always read clearly */
-.ld-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity 1s ease}
+.ld-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);filter:saturate(.9) brightness(.94);transition:opacity 1.6s ease}
 .loader[data-clip="51490"] .ld-vid{object-position:30% 50%}   /* keep the birds in view on narrow screens */
-.ld-show .ld-vid{opacity:1;transform:scale(1);transition:opacity 1s ease, transform 10s cubic-bezier(.2,.6,.3,1)}
+.ld-show .ld-vid{opacity:1;transform:scale(1);transition:opacity 1.6s cubic-bezier(.4,0,.2,1), transform 14s cubic-bezier(.25,.6,.3,1)}
 .ld-shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s ease;
   background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,.42), rgba(0,0,0,.18) 70%, rgba(0,0,0,.3)), linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.05) 35%, rgba(0,0,0,.35))}
 .ld-show .ld-shade{opacity:1}
 .ld-has-vid .ld-glow{display:none}
 .ld-has-vid .ld-verse{text-shadow:0 2px 28px rgba(0,0,0,.35)}
 .ld-has-vid .ld-ref{color:#FFE2A6;text-shadow:0 1px 14px rgba(0,0,0,.45)}
-.ld-in{position:relative;width:min(1080px, 100%);padding-inline:var(--pad);text-align:center;transition:opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1)}
-.loader.lift .ld-in{opacity:0;transform:translateY(-12px)}
+.ld-in{position:relative;width:min(1080px, 100%);padding-inline:var(--pad);text-align:center;transition:opacity .9s ease, transform 1.4s cubic-bezier(.45,0,.25,1)}
+.loader.lift .ld-in{opacity:0;transform:translateY(-8px)}
 .ld-lead{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem, 1.7vw, 1.5rem);color:var(--accent);animation:ld-soft .8s cubic-bezier(.16,1,.3,1) .05s both}
 .ld-verse{max-width:19ch;margin:clamp(14px, 2.6vh, 26px) auto 0;font-family:var(--serif);font-size:clamp(2.4rem, 5.8vw, 5.8rem);line-height:1.04;letter-spacing:-.015em;text-wrap:balance}
 .ld-verse[data-size="l"]{max-width:16ch;font-size:clamp(2.8rem, 7.4vw, 7.6rem)}
 .ld-verse[data-size="s"]{max-width:22ch;font-size:clamp(2.2rem, 4.6vw, 4.6rem)}
-.ld-verse span{display:inline-block;animation:ld-soft .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--i) * 55ms)}
+/* One line at a time: each line breathes in softly, its words a breath apart, after a moment of just the footage */
+.ld-verse span{display:inline-block;opacity:0}
+.ld-go .ld-verse span{animation:ld-calm 1.4s cubic-bezier(.33,0,.2,1) both;animation-delay:calc(.5s + var(--ln, 0) * .38s + var(--wi, 0) * 28ms)}
+@keyframes ld-calm{from{opacity:0;transform:translateY(.16em)}to{opacity:1;transform:none}}
 /* Only fades and a short rise (no blur), so the letters stay sharp and the motion stays smooth on phones */
 @keyframes ld-soft{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
-.ld-ref{display:inline-flex;align-items:center;gap:14px;margin-top:clamp(22px, 3.6vh, 38px);font-family:var(--serif);font-style:italic;font-size:1.15rem;letter-spacing:.01em;color:var(--accent);animation:ld-soft .8s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ref-at, 1.4s)}
-.ld-ref::before{content:"";width:44px;height:1px;background:currentColor;transform-origin:left;animation:ld-line .8s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ref-at, 1.4s)}
+.ld-ref{display:inline-flex;align-items:center;gap:14px;margin-top:clamp(22px, 3.6vh, 38px);font-family:var(--serif);font-style:italic;font-size:1.15rem;letter-spacing:.01em;color:var(--accent);opacity:0}
+.ld-go .ld-ref{animation:ld-calm 1.4s cubic-bezier(.33,0,.2,1) both;animation-delay:var(--ref-at, 2s)}
+.ld-ref::before{content:"";width:44px;height:1px;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.ld-go .ld-ref::before{animation:ld-line 1.4s cubic-bezier(.33,0,.2,1) both;animation-delay:var(--ref-at, 2s)}
 @keyframes ld-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
 /* ---------- Come Worship with BASF (VOUS "Visit" style) ---------- */
