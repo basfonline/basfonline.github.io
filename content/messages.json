@@ -6,7 +6,8 @@
     "day": "Sunday",
     "date": "Dec 6, 2026",
     "dur": "",
-    "published": "2026-12-06"
+    "published": "2026-12-06",
+    "sermon": false
   },
   {
     "id": "1E7MR53679E",
@@ -15,7 +16,8 @@
     "day": "Sunday",
     "date": "Nov 29, 2026",
     "dur": "",
-    "published": "2026-11-29"
+    "published": "2026-11-29",
+    "sermon": true
   },
   {
     "id": "kJ2lEnKURzA",
@@ -24,7 +26,8 @@
     "day": "Saturday",
     "date": "Nov 28, 2026",
     "dur": "10:37",
-    "published": "2026-11-28"
+    "published": "2026-11-28",
+    "sermon": true
   },
   {
     "id": "wHHLZ_97Vbs",
@@ -33,7 +36,8 @@
     "day": "Sunday",
     "date": "Nov 22, 2026",
     "dur": "42:49",
-    "published": "2026-11-22"
+    "published": "2026-11-22",
+    "sermon": true
   },
   {
     "id": "0Ku-6fnbvCs",
@@ -42,7 +46,8 @@
     "day": "Saturday",
     "date": "Nov 21, 2026",
     "dur": "21:34",
-    "published": "2026-11-21"
+    "published": "2026-11-21",
+    "sermon": true
   },
   {
     "id": "lqs-ZijE_TQ",
@@ -51,7 +56,8 @@
     "day": "Sunday",
     "date": "Nov 15, 2026",
     "dur": "30:51",
-    "published": "2026-11-15"
+    "published": "2026-11-15",
+    "sermon": true
   },
   {
     "id": "ZWBl7eLwT7E",
@@ -60,7 +66,8 @@
     "day": "Saturday",
     "date": "Nov 14, 2026",
     "dur": "46:46",
-    "published": "2026-11-14"
+    "published": "2026-11-14",
+    "sermon": true
   },
   {
     "id": "CeboLuPw6JQ",
@@ -69,7 +76,8 @@
     "day": "Sunday",
     "date": "Nov 1, 2026",
     "dur": "39:27",
-    "published": "2026-11-01"
+    "published": "2026-11-01",
+    "sermon": true
   },
   {
     "id": "V--pAMEhjpU",
@@ -78,7 +86,8 @@
     "day": "Saturday",
     "date": "Oct 31, 2026",
     "dur": "28:19",
-    "published": "2026-10-31"
+    "published": "2026-10-31",
+    "sermon": true
   },
   {
     "id": "qgINNLc9tp8",
@@ -87,7 +96,8 @@
     "day": "Sunday",
     "date": "Oct 25, 2026",
     "dur": "43:50",
-    "published": "2026-10-25"
+    "published": "2026-10-25",
+    "sermon": true
   },
   {
     "id": "-_4AugCQqoU",
@@ -96,7 +106,8 @@
     "day": "Saturday",
     "date": "Oct 24, 2026",
     "dur": "34:34",
-    "published": "2026-10-24"
+    "published": "2026-10-24",
+    "sermon": true
   },
   {
     "id": "qEJ1-nczZO4",
@@ -105,7 +116,8 @@
     "day": "Sunday",
     "date": "Oct 18, 2026",
     "dur": "32:13",
-    "published": "2026-10-18"
+    "published": "2026-10-18",
+    "sermon": true
   },
   {
     "id": "p04OEy6knzg",
@@ -114,7 +126,8 @@
     "day": "Saturday",
     "date": "Oct 17, 2026",
     "dur": "40:38",
-    "published": "2026-10-17"
+    "published": "2026-10-17",
+    "sermon": true
   },
   {
     "id": "JSFzw9c1Og4",
@@ -123,7 +136,8 @@
     "day": "Sunday",
     "date": "Oct 11, 2026",
     "dur": "44:17",
-    "published": "2026-10-11"
+    "published": "2026-10-11",
+    "sermon": true
   },
   {
     "id": "cX20G4F8oeo",
@@ -132,7 +146,8 @@
     "day": "Sunday",
     "date": "Oct 4, 2026",
     "dur": "44:24",
-    "published": "2026-10-04"
+    "published": "2026-10-04",
+    "sermon": true
   },
   {
     "id": "duDb05b_yBE",
@@ -141,7 +156,8 @@
     "day": "Saturday",
     "date": "Oct 3, 2026",
     "dur": "38:13",
-    "published": "2026-10-03"
+    "published": "2026-10-03",
+    "sermon": true
   },
   {
     "id": "tTcuXfZ4PRY",
@@ -150,7 +166,8 @@
     "day": "Sunday",
     "date": "Sep 27, 2026",
     "dur": "38:40",
-    "published": "2026-09-27"
+    "published": "2026-09-27",
+    "sermon": true
   },
   {
     "id": "obpVG_6dAHs",
@@ -159,7 +176,8 @@
     "day": "Saturday",
     "date": "Sep 26, 2026",
     "dur": "41:26",
-    "published": "2026-09-26"
+    "published": "2026-09-26",
+    "sermon": true
   },
   {
     "id": "ofyECGGJSuc",
@@ -168,7 +186,8 @@
     "day": "Sunday",
     "date": "Sep 20, 2026",
     "dur": "50:16",
-    "published": "2026-09-20"
+    "published": "2026-09-20",
+    "sermon": true
   },
   {
     "id": "XDQidF1O62k",
@@ -177,7 +196,8 @@
     "day": "Saturday",
     "date": "Sep 19, 2026",
     "dur": "24:45",
-    "published": "2026-09-19"
+    "published": "2026-09-19",
+    "sermon": true
   },
   {
     "id": "PaJimZWzRLA",
@@ -186,7 +206,8 @@
     "day": "Sunday",
     "date": "Sep 13, 2026",
     "dur": "51:57",
-    "published": "2026-09-13"
+    "published": "2026-09-13",
+    "sermon": true
   },
   {
     "id": "udGF3v08Plk",
@@ -195,7 +216,8 @@
     "day": "Sunday",
     "date": "Sep 6, 2026",
     "dur": "44:59",
-    "published": "2026-09-06"
+    "published": "2026-09-06",
+    "sermon": true
   },
   {
     "id": "r1Woxdkea0Q",
@@ -204,7 +226,8 @@
     "day": "Saturday",
     "date": "Sep 5, 2026",
     "dur": "28:15",
-    "published": "2026-09-05"
+    "published": "2026-09-05",
+    "sermon": true
   },
   {
     "id": "h88lPSz9lyA",
@@ -213,7 +236,8 @@
     "day": "Sunday",
     "date": "Aug 30, 2026",
     "dur": "43:15",
-    "published": "2026-08-30"
+    "published": "2026-08-30",
+    "sermon": true
   },
   {
     "id": "J8JfYPVtE0E",
@@ -222,7 +246,8 @@
     "day": "Saturday",
     "date": "Aug 29, 2026",
     "dur": "35:38",
-    "published": "2026-08-29"
+    "published": "2026-08-29",
+    "sermon": true
   },
   {
     "id": "peniJCoZYhQ",
@@ -231,7 +256,8 @@
     "day": "Sunday",
     "date": "Aug 23, 2026",
     "dur": "47:50",
-    "published": "2026-08-23"
+    "published": "2026-08-23",
+    "sermon": true
   },
   {
     "id": "_GxdRbst21c",
@@ -240,7 +266,8 @@
     "day": "Saturday",
     "date": "Aug 22, 2026",
     "dur": "42:26",
-    "published": "2026-08-22"
+    "published": "2026-08-22",
+    "sermon": true
   },
   {
     "id": "vuldbg66LL4",
@@ -249,7 +276,8 @@
     "day": "Sunday",
     "date": "Aug 16, 2026",
     "dur": "50:03",
-    "published": "2026-08-16"
+    "published": "2026-08-16",
+    "sermon": true
   },
   {
     "id": "y5kVyhC1ry4",
@@ -258,7 +286,8 @@
     "day": "Saturday",
     "date": "Aug 15, 2026",
     "dur": "41:21",
-    "published": "2026-08-15"
+    "published": "2026-08-15",
+    "sermon": true
   },
   {
     "id": "kyUQWWEdUSw",
@@ -267,7 +296,8 @@
     "day": "Sunday",
     "date": "Aug 9, 2026",
     "dur": "31:04",
-    "published": "2026-08-09"
+    "published": "2026-08-09",
+    "sermon": true
   },
   {
     "id": "6BfIi8iziTA",
@@ -276,7 +306,8 @@
     "day": "Saturday",
     "date": "Aug 8, 2026",
     "dur": "19:46",
-    "published": "2026-08-08"
+    "published": "2026-08-08",
+    "sermon": true
   },
   {
     "id": "zZryTCzqVGU",
@@ -285,6 +316,7 @@
     "day": "Sunday",
     "date": "Aug 2, 2026",
     "dur": "49:26",
-    "published": "2026-08-02"
+    "published": "2026-08-02",
+    "sermon": true
   }
 ]

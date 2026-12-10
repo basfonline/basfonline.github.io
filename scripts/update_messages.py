@@ -42,8 +42,11 @@ def parse_entry(entry):
         when = dt.date.fromisoformat(published) if published else dt.date.today()
         quoted = re.search(r'["“](.+?)["”]', raw)   # use the part in quotes, if there is one
         title, speaker, day = (quoted[1] if quoted else raw).strip('"“” '), "", when.strftime("%A")
+    # A sermon's YouTube title starts with its name in quotes; other videos (a Sunday School
+    # showcase, say) don't, and the Home page never features them
+    sermon = raw[:1] in '"“”'
     return {"id": vid, "title": title, "speaker": speaker, "day": day,
-            "date": when.strftime("%b %-d, %Y"), "dur": "", "published": when.isoformat()}
+            "date": when.strftime("%b %-d, %Y"), "dur": "", "published": when.isoformat(), "sermon": sermon}
 
 
 def main(feed_text=None):

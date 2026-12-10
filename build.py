@@ -162,6 +162,9 @@ def acc(title, body, ref="", open_=False):
 
 # ---------- messages (from the assembly's YouTube channel, Nov 2026) ----------
 MESSAGES = sorted(json.loads((CONTENT / "messages.json").read_text()), key=lambda m: m.get("published", ""), reverse=True)
+# Sermons only: their YouTube titles start with the message's name in quotes. Other videos (a Sunday School
+# showcase, say) stay on the channel but are never the one featured on the Home page.
+SERMONS = [m for m in MESSAGES if m.get("sermon", bool(m.get("speaker")))] or MESSAGES
 THEMER = '<div class="themer"><div class="themer-panel" role="group" aria-label="Color theme"><p>Try a color theme</p><button class="themer-opt" data-theme="gold" aria-pressed="true"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#F0B23C"></i><i style="background:#F1F0EC"></i></span><b>Black &amp; Gold</b><small>Cinematic, like NYICA and Bethel</small></button><button class="themer-opt" data-theme="midnight" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0C1A2B"></i><i style="background:#C9A45C"></i><i style="background:#EFEBE2"></i></span><b>Midnight &amp; Brass</b><small>Deep navy with warm brass, classic and calm</small></button><button class="themer-opt" data-theme="kasavu" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#3A0E13"></i><i style="background:#D4A23C"></i><i style="background:#F4ECDD"></i></span><b>Kasavu</b><small>Kerala cream and gold, with deep maroon</small></button><button class="themer-opt" data-theme="palm" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#0B2B25"></i><i style="background:#FF7F5C"></i><i style="background:#EDF2EE"></i></span><b>Palm &amp; Coral</b><small>South Florida palm green with sunset coral</small></button><button class="themer-opt" data-theme="morning" aria-pressed="false"><span class="sw" aria-hidden="true"><i style="background:#1D3352"></i><i style="background:#FFDA7E"></i><i style="background:#B7D1E6"></i></span><b>Morning Light</b><small>Soft colors on warm white, like the Quaker School</small></button></div><button class="themer-btn" aria-expanded="false"><span class="sw" aria-hidden="true"><i style="background:#000"></i><i style="background:#0C1A2B"></i><i style="background:#3A0E13"></i><i style="background:#0B2B25"></i><i style="background:#1D3352"></i></span><span>Colors: <span data-theme-name>Black &amp; Gold</span></span></button></div>'
 EVENTS = json.loads((CONTENT / "events.json").read_text()) if (CONTENT / "events.json").exists() else {"source": "manual", "events": []}
 def photo(v, w=900):
@@ -353,8 +356,8 @@ def week_fallback():
     return out
 
 def page_home():
-    FEAT_SUN = next((m for m in MESSAGES if m.get('day') == 'Sunday'), MESSAGES[0])
-    NEW = MESSAGES[0]   # the newest message plays, muted, behind the Home page
+    FEAT_SUN = next((m for m in SERMONS if m.get('day') == 'Sunday'), SERMONS[0])
+    NEW = SERMONS[0]   # the newest sermon plays, muted, behind the Home page
     return f'''
 {loader_html()}
 <section class="hero" aria-label="Welcome">
@@ -796,7 +799,7 @@ def page_gospel():
 </section>'''
 
 def page_watch():
-    FEAT = MESSAGES[0]
+    FEAT = SERMONS[0]
     return shero("Messages", "Open the Word with us", "Brothers from the assembly and visiting speakers bring a message from God’s Word every Saturday and Sunday.",
                  f'<a class="btn btn-gold" href="{YT}" target="_blank" rel="noopener">{YTI} Subscribe on YouTube</a>') + f'''
 <section class="sec">
