@@ -107,9 +107,11 @@ def live(slug):
 ABOUT_GROUP = [p for p in ("about", "leaders", "beliefs") if live(p)]   # shown together under "About"
 OTHER_LIVE = [p for p in LIVE if p not in ABOUT_GROUP and p not in ("home", "ministries")]  # the logo is the way home
 
-# Ministries: one page in two groups; the menu lists them all and jumps straight to each one
+# Ministries: one page per group (Kids and Youth, Prayer and Fellowship); the menu lists every ministry
+# and jumps straight to it, and each page ends with a link to the other group
 MINISTRIES = json.loads((CONTENT / "ministries.json").read_text())
 MIN_GROUPS = MINISTRIES["groups"] if "ministries" in LIVE else []
+LIVE += [g["id"] for g in MIN_GROUPS]
 
 def min_meeting(m):
     return CONFIG["meetings"].get(m.get("meeting", ""), {})
@@ -199,7 +201,7 @@ def header(page, group):
         {f'''<li class="nav-item has-mega">
           <button class="nav-link{act('ministries')}" data-group="ministries" aria-expanded="false" aria-controls="mega-ministries">Ministries {CHEV}</button>
           <div class="mega mega-r mega-m" id="mega-ministries">
-            {"".join(f'<div><h4>{g["name"]}</h4><ul>' + "".join(f'<li><a href="{L("ministries")}#{m["id"]}">{kidz(m["name"])}<span>{min_when(m)}</span></a></li>' for m in g["list"]) + '</ul></div>' for g in MIN_GROUPS)}
+            {"".join(f'<div><h4><a href="{L(g["id"])}">{g["name"]}</a></h4><ul>' + "".join(f'<li><a href="{L(g["id"])}#{m["id"]}">{kidz(m["name"])}<span>{min_when(m)}</span></a></li>' for m in g["list"]) + '</ul></div>' for g in MIN_GROUPS)}
           </div>
         </li>''' if MIN_GROUPS else ""}
         {"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in OTHER_LIVE)}
@@ -216,7 +218,7 @@ def header(page, group):
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
       <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-ministries">Ministries {CHEV}</button>
-      <div class="mnav-sub mnav-sub-m" id="mnav-ministries"><div inert>{"".join(f'<p class="mnav-h">{g["name"]}</p>' + "".join(f'<a href="{L("ministries")}#{m["id"]}">{kidz(m["name"])}</a>' for m in g["list"]) for g in MIN_GROUPS)}</div></div>''' if MIN_GROUPS else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
+      <div class="mnav-sub mnav-sub-m" id="mnav-ministries"><div inert>{"".join(f'<a class="mnav-h" href="{L(g["id"])}">{g["name"]}</a>' + "".join(f'<a href="{L(g["id"])}#{m["id"]}">{kidz(m["name"])}</a>' for m in g["list"]) for g in MIN_GROUPS)}</div></div>''' if MIN_GROUPS else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
     <div class="mnav-visit">
       <a class="btn btn-gold" href="{IM_NEW}">I’m New</a>
       <p class="mnav-times"><b>Sundays</b><span>⟦SS⟧ Sunday School</span><span>⟦BB⟧ Worship</span></p>
@@ -661,32 +663,42 @@ MIN = {
         cta="Ask for the Zoom link"),
 }
 
-def page_ministries():
-    def row(m):
-        mt = min_meeting(m)
-        if m.get("times"):
-            lines = []
-            for t in m["times"]:
-                tm = CONFIG["meetings"][t["meeting"]]
-                lines.append(f'{t["label"]}: {days_label(tm["days"])}, {clock(tm["time"])}{", on Zoom" if tm.get("where") == "Zoom" else ""}')
-            when = "<br>".join(lines)
-        else:
-            when = f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else m.get("when", "")
-        if mt:
-            where = place_line(mt.get("where", ""), mt.get("details", "contact"), mt.get("topic", "visit"), m["name"])
-        else:
-            where = place_line("", "contact", "visit", m["name"]) if m.get("details") == "contact" else ""
-        blurb = f'<p class="mn-blurb">{m["blurb"]}</p>' if m.get("blurb") else ""
-        return (f'<li class="mn" id="{m["id"]}"><div class="mn-h"><h3>{kidz(m["name"])}</h3><p class="mn-when">{when}</p></div>'
-                f'<div class="mn-b">{blurb}{f'<p class="mn-where">{where}</p>' if where else ""}</div></li>')
-    groups = "".join(f'''
-    <div class="mn-grp" id="{g["id"]}"><h2 class="ab-h2">{g["name"]}</h2><ul class="mns">{"".join(row(m) for m in g["list"])}</ul></div>'''
-                     for g in MIN_GROUPS)
+def min_row(m):
+    """One ministry: its name and when on the left, a line about it and where to ask on the right."""
+    mt = min_meeting(m)
+    if m.get("times"):
+        lines = []
+        for t in m["times"]:
+            tm = CONFIG["meetings"][t["meeting"]]
+            lines.append(f'{t["label"]}: {days_label(tm["days"])}, {clock(tm["time"])}{", on Zoom" if tm.get("where") == "Zoom" else ""}')
+        when = "<br>".join(lines)
+    else:
+        when = f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else m.get("when", "")
+    if mt:
+        where = place_line(mt.get("where", ""), mt.get("details", "contact"), mt.get("topic", "visit"), m["name"])
+    else:
+        where = place_line("", "contact", "visit", m["name"]) if m.get("details") == "contact" else ""
+    blurb = f'<p class="mn-blurb">{m["blurb"]}</p>' if m.get("blurb") else ""
+    return (f'<li class="mn" id="{m["id"]}"><div class="mn-h"><h2>{kidz(m["name"])}</h2><p class="mn-when">{when}</p></div>'
+            f'<div class="mn-b">{blurb}{f'<p class="mn-where">{where}</p>' if where else ""}</div></li>')
+
+def page_min_group(g):
+    """A Ministries page for one group, ending with a link over to the other group."""
+    others = [o for o in MIN_GROUPS if o["id"] != g["id"]]
+    nxt = ""
+    for o in others:
+        names = [kidz(m["name"]) for m in o["list"]]
+        names = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        nxt += (f'<a class="mn-next" href="{L(o["id"])}"><span class="mn-next-k">More ministries</span>'
+                f'<span class="mn-next-t">{o["name"]}</span><span class="mn-next-l">{names}</span>'
+                f'<span class="mn-next-go" aria-hidden="true">{ARROW}</span></a>')
     ask = contact_href("visit", "A question about a ministry")
-    return about_head("ministries", "Ministries", MINISTRIES["lede"]) + f'''
-<section class="ab-sec ab-min" aria-label="Ministries">
-  <div class="wrap">{groups}
+    return about_head(g["id"], g["name"], g["lede"]) + f'''
+<section class="ab-sec ab-min" aria-label="{g["name"]}">
+  <div class="wrap">
+    <ul class="mns">{"".join(min_row(m) for m in g["list"])}</ul>
     <p class="bl-ask">Not sure where to start? <a href="{ask}">Email us and we’ll help.</a></p>
+    {nxt}
   </div>
 </section>
 '''
@@ -825,7 +837,7 @@ PAGES = [
     ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", lambda: red_name(page_leaders())),
     ("beliefs", "Our Beliefs | Believers Assembly of South Florida", "about", lambda: red_name(page_beliefs())),
     ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
-    ("ministries", "Ministries | Believers Assembly of South Florida", "ministries", page_ministries),
+    *[(g["id"], f'{g["name"]} | Believers Assembly of South Florida', "ministries", (lambda g=g: page_min_group(g))) for g in MIN_GROUPS],
     ("sunday-school", "Sunday School | Believers Assembly of South Florida", "ministries", lambda: page_ministry("sunday-school")),
     ("youth", "Youth Meetings | Believers Assembly of South Florida", "ministries", lambda: page_ministry("youth")),
     ("mens-prayer", "Men’s Prayer | Believers Assembly of South Florida", "ministries", lambda: page_ministry("mens-prayer")),

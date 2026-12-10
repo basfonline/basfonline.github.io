@@ -1,10 +1,10 @@
 {
-  "_read_me": "The Ministries page and the Ministries menu: two groups, each in this order. \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. The word Kidz is drawn in colour wherever it appears in a name.",
-  "lede": "A place for every age to grow in God’s Word, through the week and through the year.",
+  "_read_me": "Ministries: two pages, one per group, each listing its ministries in this order and ending with a link to the other group. The group's id is its web address (/kids-and-youth). \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. Kidz, Vacation and Youth are drawn in their own styles wherever they appear in a name.",
   "groups": [
     {
-      "id": "kids-youth",
+      "id": "kids-and-youth",
       "name": "Kids and Youth",
+      "lede": "From the youngest children through high school, a place to grow in God’s Word.",
       "list": [
         {
           "id": "sunday-school",
@@ -36,8 +36,9 @@
       ]
     },
     {
-      "id": "prayer-fellowship",
+      "id": "prayer-and-fellowship",
       "name": "Prayer and Fellowship",
+      "lede": "Time to pray, open the Word and enjoy each other’s company, through the week and through the year.",
       "list": [
         {
           "id": "prayer",
