@@ -529,7 +529,7 @@ button:disabled{opacity:.6;cursor:progress}
 .social svg{width:18px;height:18px}
 .ftr-mark{margin-top:clamp(72px, 9vw, 130px);color:var(--on-dark)}
 .ftr-mark svg{width:100%;height:auto;overflow:visible}
-.ftr-mark text{font-family:var(--sans);font-weight:800;letter-spacing:-.05em;fill:currentColor}
+.ftr-mark text{font-family:var(--sans);font-weight:800;letter-spacing:-.04em;fill:currentColor}
 /* Christmas (1 December to 6 January, switched on by site.js): a Santa hat on the B and light snow */
 .ftr-hat,.ftr-snow{display:none}
 .xmas .ftr-hat{display:inline}

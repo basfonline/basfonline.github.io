@@ -252,8 +252,8 @@ def footer():
 {f'      <nav class="ftr-links" aria-label="Footer">{"".join(f"<a href=\"{L(p)}\">{LABELS[p]}</a>" for p in OTHER_LIVE)}</nav>' if OTHER_LIVE else ""}
       <div class="social ftr-social"><a href="{YT}" target="_blank" rel="noopener" aria-label="YouTube">{YTI}</a><a href="mailto:{EMAIL}" aria-label="Email the assembly">{MAIL}</a></div>
     </div>
-    <div class="ftr-mark"><svg viewBox="0 -4 1000 112" role="img" aria-label="Believers Assembly"><text x="0" y="84" font-size="112" textLength="1000" lengthAdjust="spacingAndGlyphs">Believers Assembly</text>
-      <g class="ftr-hat" aria-hidden="true" transform="translate(34 13) rotate(-8)">
+    <div class="ftr-mark"><svg viewBox="0 -9 1000 66" role="img" aria-label="Believers Assembly of South Florida"><text x="0" y="47" font-size="59" textLength="1000" lengthAdjust="spacing">Believers Assembly of South Florida</text>
+      <g class="ftr-hat" aria-hidden="true" transform="translate(18 5) rotate(-8) scale(.53)">
         <path d="M-31 -10C-30 -46 -2 -74 28 -68C44 -65 55 -54 60 -40C49 -45 38 -44 31 -10Z" fill="#D4232B"/>
         <path d="M28 -68C44 -65 55 -54 60 -40C52 -46 44 -47 38 -40C36 -52 33 -61 28 -68Z" fill="#A9161D"/>
         <rect x="-40" y="-14" width="80" height="17" rx="8.5" fill="#F7F4EC"/>
@@ -883,21 +883,21 @@ def page_404():
 
 PAGES = [
     # slug, title, group, builder
-    ("home", "Believers Assembly of South Florida | Davie, FL", "home", page_home),
-    ("new-here", "I’m New | Believers Assembly of South Florida", "about", page_new_here),
-    ("about", "Our Church | Believers Assembly of South Florida", "about", lambda: red_name(page_about())),
-    ("leaders", "Our Leaders | Believers Assembly of South Florida", "about", lambda: red_name(page_leaders())),
-    ("beliefs", "Our Beliefs | Believers Assembly of South Florida", "about", lambda: red_name(page_beliefs())),
-    ("meetings", "Meetings | Believers Assembly of South Florida", "meetings", page_meetings),
-    *[(g["id"], f'{g["name"]} | Believers Assembly of South Florida', "ministries", (lambda g=g: page_min_group(g))) for g in MIN_GROUPS],
-    ("sunday-school", "Sunday School | Believers Assembly of South Florida", "ministries", lambda: page_ministry("sunday-school")),
-    ("youth", "Youth Meetings | Believers Assembly of South Florida", "ministries", lambda: page_ministry("youth")),
-    ("mens-prayer", "Men’s Prayer | Believers Assembly of South Florida", "ministries", lambda: page_ministry("mens-prayer")),
-    ("ladies-prayer", "Ladies’ Prayer | Believers Assembly of South Florida", "ministries", lambda: page_ministry("ladies-prayer")),
-    ("watch", "Messages | Believers Assembly of South Florida", "watch", page_watch),
-    ("gospel", "The Gospel | Believers Assembly of South Florida", "gospel", page_gospel),
-    ("contact", "Contact | Believers Assembly of South Florida", "contact", page_contact),
-    ("404", "Page not found | Believers Assembly of South Florida", "", page_404),
+    ("home", "BASF | Believers Assembly of South Florida, Davie FL", "home", page_home),
+    ("new-here", "I’m New | BASF", "about", page_new_here),
+    ("about", "Our Church | BASF", "about", lambda: red_name(page_about())),
+    ("leaders", "Our Leaders | BASF", "about", lambda: red_name(page_leaders())),
+    ("beliefs", "Our Beliefs | BASF", "about", lambda: red_name(page_beliefs())),
+    ("meetings", "Meetings | BASF", "meetings", page_meetings),
+    *[(g["id"], f'{g["name"]} | BASF', "ministries", (lambda g=g: page_min_group(g))) for g in MIN_GROUPS],
+    ("sunday-school", "Sunday School | BASF", "ministries", lambda: page_ministry("sunday-school")),
+    ("youth", "Youth Meetings | BASF", "ministries", lambda: page_ministry("youth")),
+    ("mens-prayer", "Men’s Prayer | BASF", "ministries", lambda: page_ministry("mens-prayer")),
+    ("ladies-prayer", "Ladies’ Prayer | BASF", "ministries", lambda: page_ministry("ladies-prayer")),
+    ("watch", "Messages | BASF", "watch", page_watch),
+    ("gospel", "The Gospel | BASF", "gospel", page_gospel),
+    ("contact", "Contact | BASF", "contact", page_contact),
+    ("404", "Page not found | BASF", "", page_404),
 ]
 
 DESC = "A Bible-centered assembly of families in Davie, Florida, gathered in the name of the Lord Jesus since 1990. Sunday Breaking of Bread at ⟦BB⟧, 6565 Stirling Rd."
@@ -970,7 +970,7 @@ def head(title, css, slug="home", favicon="/assets/favicon.svg"):
 <link rel="canonical" href="{url}">
 {INTRO_JS if slug == "home" else ""}
 <meta property="og:type" content="website">
-<meta property="og:title" content="{title}">
+<meta property="og:title" content="{title.replace(" | BASF", " | Believers Assembly of South Florida")}">
 <meta property="og:description" content="{DESC}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{u('bread', 1200)}">
@@ -1029,7 +1029,7 @@ def build_preview(bodies):
         for slug, (title, group, body) in bodies.items() if slug != "404")
     favicon = "data:image/svg+xml," + FAVICON.replace("#", "%23").replace('"', "'")
     css = f"<style>{font_css(inline=True)}{CSS}</style>"
-    html = (head("Believers Assembly of South Florida | Davie, FL", css, "home", favicon)
+    html = (head("BASF | Believers Assembly of South Florida, Davie FL", css, "home", favicon)
             .replace(f'<html lang="en" data-theme="{THEME}">', f'<html lang="en" data-theme="{THEME}" data-bundle="1">')
             .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">' if HOST == "cloudflare" else '<meta charset="utf-8">')   # drafts stay out of Google
             + '\n<body data-page="home">\n<a class="skip" href="#main">Skip to content</a>'
