@@ -206,32 +206,24 @@
   const onScroll = () => header && header.classList.toggle('solid', window.scrollY > 40 || document.body.classList.contains('menu-open'));
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Header logo: as the page scrolls, "Believers Assembly of South Florida" folds into "BASF". The rest of
-  // each word slides into its first letter and fades, while B, A, S and F grow into one line beside the cross.
-  // It follows the scroll both ways through a light spring, so it moves quickly and settles with a small bounce.
+  // Header logo: as the page scrolls, "Believers Assembly of South Florida" slides into the framed cross and
+  // disappears inside it (the frame gives a small gulp), then "BASF" slides back out of it. Scrolling up runs it
+  // in reverse. It follows the scroll through a light spring, so it moves quickly and settles with a small bounce.
   const logoSvg = $('.hdr .brand-svg');
   if (logoSvg) {
-    const letters = $$('.lg', logoSvg).map(el => {
-      const d = Number(el.dataset.d) || 0;
-      if (el.dataset.f) { const [s, tx, ty] = el.dataset.f.split(',').map(Number); return { el, d, s, tx, ty, initial: true }; }
-      const [dx, cx, cy] = el.dataset.c.split(',').map(Number);
-      return { el, d, dx, cx, cy };
-    });
+    const mark = $('.lg-mark', logoSvg), full = $('.lg-full', logoSvg), basf = $('.lg-basf', logoSvg);
+    const HIDE_BASF = Number(basf.dataset.hide) || -1100, HIDE_FULL = -1385;   // logo units: far enough left to be inside the frame
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const RANGE = 160;   // pixels of scrolling over which it folds
+    const RANGE = 170;   // pixels of scrolling over which it happens
     let target = 0, cur = 0, vel = 0, raf = 0;
-    const draw = p => letters.forEach(L => {
-      if (L.initial) {
-        const t = Math.max(0, (p - L.d) / (1 - L.d));   // can pass 1 briefly while the spring settles: the bounce
-        const s = 1 + (L.s - 1) * t;
-        L.el.setAttribute('transform', `matrix(${s} 0 0 ${s} ${L.tx * t} ${L.ty * t})`);
-      } else {
-        const t = Math.min(1, Math.max(0, (p - L.d) / .3));
-        const sc = 1 - .5 * t;
-        L.el.setAttribute('transform', `matrix(${sc} 0 0 ${sc} ${L.cx * (1 - sc) + L.dx * .85 * t} ${L.cy * (1 - sc)})`);
-        L.el.style.opacity = String(1 - t);
-      }
-    });
+    const draw = p => {
+      const a = Math.min(1, Math.max(0, p / .55));            // the full name going in, faster as it goes
+      full.setAttribute('transform', `translate(${HIDE_FULL * a * a} 0)`);
+      const b = Math.max(0, (p - .45) / .55);                 // BASF coming out (can pass 1 briefly: the bounce)
+      basf.setAttribute('transform', `translate(${HIDE_BASF * (1 - b)} 0)`);
+      const k = Math.max(0, 1 - Math.abs(p - .5) / .22), g = 1 - .07 * k * k * (3 - 2 * k);   // the gulp
+      mark.setAttribute('transform', `matrix(${g} 0 0 ${g} ${198 * (1 - g)} ${317 * (1 - g)})`);
+    };
     const step = () => {
       vel = (vel + (target - cur) * .17) * .72; cur += vel;
       if (Math.abs(target - cur) < .0004 && Math.abs(vel) < .0004) { cur = target; draw(cur); raf = 0; return; }
