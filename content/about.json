@@ -49,33 +49,55 @@
         "1 Peter 4:10"
       ]
     ],
-    "officers_note": "Believers Assembly of South Florida, Inc. is a registered nonprofit. These brothers serve as its officers.",
+    "_elders": "Our Elders: placeholders for now. Each: name, photo. A photo is a file in static/photos, written as \"photos/elder-1.jpg\" (square works best); leave it empty to show the outline.",
+    "elders": [
+      [
+        "Elder’s name",
+        ""
+      ],
+      [
+        "Elder’s name",
+        ""
+      ],
+      [
+        "Elder’s name",
+        ""
+      ]
+    ],
+    "_officers": "Our Officers: name, title, photo (same as the elders; empty shows the outline).",
     "officers": [
       [
         "Donald Pidigu",
-        "President and Registered Agent"
+        "President and Registered Agent",
+        ""
       ],
       [
         "Johnson Idiculla",
-        "Vice President"
+        "Vice President",
+        ""
       ],
       [
         "Symon Thomas",
-        "Secretary"
+        "Secretary",
+        ""
       ],
       [
         "Dr. Thomas Samuel",
-        "Assistant Secretary"
+        "Assistant Secretary",
+        ""
       ],
       [
         "Prestin Prasad",
-        "Treasurer"
+        "Treasurer",
+        ""
       ],
       [
         "Abraham Mammen",
-        "Assistant Treasurer"
+        "Assistant Treasurer",
+        ""
       ]
     ],
+    "nonprofit": "Believers Assembly of South Florida, Inc. is a registered nonprofit.",
     "office": "Principal office: 6565 Stirling Road, Davie, FL 33314"
   },
   "beliefs": {

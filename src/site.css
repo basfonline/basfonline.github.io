@@ -861,6 +861,19 @@ html.fs-lock{overflow:hidden}
 .off-role{text-align:right;color:color-mix(in srgb, var(--text) 60%, transparent)}
 .off-note{margin-top:24px;font-size:.92rem;color:color-mix(in srgb, var(--text) 56%, transparent)}
 
+/* Our Elders and Our Officers: round photos, names under; an outline until a photo is added */
+.ab-people{border-top:1px solid color-mix(in srgb, var(--text) 12%, transparent)}
+.ppl{list-style:none;margin:clamp(30px, 4vw, 52px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:clamp(32px, 4.4vw, 60px) clamp(14px, 3vw, 40px)}
+.ppl li{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ppl-ph{display:grid;place-items:end center;width:clamp(92px, 15vw, 196px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--sand);color:color-mix(in srgb, var(--text) 16%, var(--sand))}
+.ppl-off .ppl-ph{width:clamp(84px, 11.5vw, 150px)}
+.ppl-ph svg{width:82%;height:82%;fill:currentColor}
+.ppl-ph img{width:100%;height:100%;object-fit:cover}
+.ppl-name{margin-top:clamp(12px, 1.4vw, 18px);font-weight:500;font-size:clamp(1.02rem, 1.7vw, 1.45rem);line-height:1.15;letter-spacing:-.02em}
+.ppl-role{margin-top:4px;font-size:clamp(.84rem, 1.1vw, .98rem);line-height:1.35;color:color-mix(in srgb, var(--text) 60%, transparent)}
+.ppl-h2{margin-top:clamp(72px, 9vw, 130px)}
+.ppl-note{margin-top:clamp(56px, 7vw, 96px);padding-top:20px;border-top:1px solid color-mix(in srgb, var(--text) 12%, transparent);font-size:.92rem;color:color-mix(in srgb, var(--text) 56%, transparent)}
+
 .bls{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb, var(--text) 18%, transparent)}
 .bl{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr);gap:14px clamp(32px, 6vw, 96px);padding:clamp(32px, 4vw, 54px) 0;border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent)}
 .bl h2{font-weight:500;font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.1;letter-spacing:-.03em}

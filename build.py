@@ -541,10 +541,22 @@ def page_about():
 </section>
 '''
 
+PERSON = ('<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/>'
+          '<path d="M16 100c2-22 16-35 34-35s32 13 34 35z"/></svg>')
+
+def people(rows, cls):
+    """Round photos with names under them (and titles, for the officers). No photo yet: a plain outline."""
+    out = ""
+    for row in rows:
+        name, role, pic = (row + ["", ""])[:3] if len(row) == 3 else (row[0], "", row[1] if len(row) > 1 else "")
+        img = f'<img src="/{pic}" alt="{name}" loading="lazy" decoding="async">' if pic else PERSON
+        out += (f'<li><span class="ppl-ph">{img}</span><span class="ppl-name">{name}</span>'
+                f'{f"<span class=\"ppl-role\">{role}</span>" if role else ""}</li>')
+    return f'<ul class="ppl ppl-{cls}">{out}</ul>'
+
 def page_leaders():
     D = ABOUT["leaders"]
     how = "".join(f'<li><h3>{t}</h3><p>{d}</p>{verse(v, r)}</li>' for t, d, v, r in D["how"])
-    officers = "".join(f'<li><span class="off-name">{n}</span><span class="off-role">{r}</span></li>' for n, r in D["officers"])
     return about_head("leaders", "Our Leaders", D["lede"]) + f'''
 <section class="ab-sec" aria-labelledby="how-h">
   <div class="wrap">
@@ -553,11 +565,13 @@ def page_leaders():
   </div>
 </section>
 
-<section class="ab-sec ab-off" aria-labelledby="off-h">
+<section class="ab-sec ab-people" aria-label="Elders and officers">
   <div class="wrap">
-    <div class="ab-why-head"><h2 id="off-h" class="ab-h2">Assembly officers</h2><p>{D["officers_note"]}</p></div>
-    <ul class="off">{officers}</ul>
-    <p class="off-note">{D["office"]}</p>
+    <h2 class="ab-h2">Our Elders</h2>
+    {people(D["elders"], "eld")}
+    <h2 class="ab-h2 ppl-h2">Our Officers</h2>
+    {people(D["officers"], "off")}
+    <p class="ppl-note">{D["nonprofit"]} {D["office"]}.</p>
   </div>
 </section>
 '''
