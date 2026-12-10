@@ -223,6 +223,15 @@
     it.addEventListener('focusout', e => { if (!it.contains(e.relatedTarget)) { it.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
   });
   document.addEventListener('click', e => { if (!e.target.closest('.nav-item.has-mega')) closeMegas(); });
+  // A menu link to a spot on this page (Ministries): close the menu, and replay the glow if it's the same spot
+  $$('.mega a').forEach(a => a.addEventListener('click', () => {
+    closeMegas();
+    const u = new URL(a.href, location.href);
+    if (u.pathname === location.pathname && u.hash && u.hash === location.hash) {
+      const el = document.getElementById(u.hash.slice(1));
+      if (el) el.classList.toggle('re');
+    }
+  }));
 
   const mnav = $('.mnav');
   const burger = $('.burger');
@@ -266,11 +275,12 @@
       wait();
     }
   }
-  // Phone menu: About opens to show Our Church, Our Leaders and Our Beliefs
+  // Phone menu: About and Ministries open to show their pages, one at a time
   mnav && $$('.mnav-acc', mnav).forEach(btn => {
     const sub = document.getElementById(btn.getAttribute('aria-controls')), inner = sub && sub.firstElementChild;
     btn.addEventListener('click', () => {
       const open = btn.getAttribute('aria-expanded') !== 'true';
+      if (open) $$('.mnav-acc[aria-expanded="true"]', mnav).forEach(o => o !== btn && o.click());   // one open at a time
       btn.setAttribute('aria-expanded', String(open));
       sub.classList.toggle('open', open);
       if (inner) inner.inert = !open;

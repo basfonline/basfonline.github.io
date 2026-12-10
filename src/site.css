@@ -145,6 +145,9 @@ main:focus{outline:none}
 .mega ul a span{display:block;font-weight:450;font-size:.86rem;letter-spacing:0;color:var(--grey);margin-top:1px}
 .mega ul a:hover{color:var(--accent-ink)}
 .mega-r{left:auto;right:-12px;width:360px;grid-template-columns:1fr}
+.mega-m{width:560px}
+.mega-m ul{display:grid;grid-template-rows:repeat(5, auto);grid-auto-flow:column;grid-auto-columns:1fr;column-gap:30px}
+.mega-m ul a{padding:8px 0}
 .mnav-acc{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;font-size:clamp(2.3rem, 9vw, 3.4rem);letter-spacing:-.05em;line-height:1.08;cursor:pointer}
 .mnav-acc svg{width:.42em;height:.42em;transition:transform .3s cubic-bezier(.2,.7,.1,1)}
 .mnav-acc[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -153,6 +156,7 @@ main:focus{outline:none}
 .mnav-sub.open{grid-template-rows:1fr}
 .mnav-big .mnav-sub a{padding:6px 0;font-weight:650;font-size:clamp(1.5rem, 6vw, 2rem);letter-spacing:-.03em;color:color-mix(in srgb, var(--on-dark) 82%, transparent)}
 .mnav-sub > div > a:first-child{margin-top:12px}
+.mnav-big .mnav-sub-m a{padding:5px 0;font-size:clamp(1.3rem, 5.2vw, 1.75rem)}
 
 /* Full-screen menu (Passion-style) */
 .mnav{position:fixed;inset:0;z-index:80;background:var(--dark);color:var(--on-dark);overflow-y:auto;visibility:hidden;clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1), visibility 0s linear .55s}
@@ -830,6 +834,22 @@ html.fs-lock{overflow:hidden}
 .bl-ask{margin-top:clamp(36px, 4vw, 52px);font-size:1.06rem}
 .bl-ask a{text-underline-offset:3px}
 
+/* Ministries: one row each; the menu jumps straight to a row, which glows briefly */
+.mns{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb, var(--text) 18%, transparent)}
+.mn{--mx:clamp(12px, 1.6vw, 22px);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr);gap:14px clamp(32px, 6vw, 96px);padding:clamp(28px, 3.4vw, 46px) 0;border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent);scroll-margin-top:calc(var(--hdr) + 16px)}
+.mn::before{content:"";position:absolute;z-index:-1;inset:6px calc(var(--mx) * -1);border-radius:12px;background:color-mix(in srgb, var(--accent) 24%, transparent);opacity:0;pointer-events:none}
+.mn h2{font-weight:500;font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.1;letter-spacing:-.03em}
+.mn-when{margin-top:8px;font-weight:500;color:var(--accent-ink)}
+.mn-blurb{max-width:52ch;font-size:1.06rem;line-height:1.6;color:color-mix(in srgb, var(--text) 76%, transparent)}
+.mn-where{margin-top:14px;font-size:.92rem;color:color-mix(in srgb, var(--text) 56%, transparent)}
+.mn-where a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb, var(--text) 30%, transparent);text-underline-offset:3px}
+.mn-where a:hover{color:var(--text);text-decoration-color:currentColor}
+.mn:target::before{animation:mn-glow 2.6s ease-out}
+.mn.re:target::before{animation-name:mn-glow2}   /* a new name restarts the glow when the same item is picked again */
+@keyframes mn-glow{0%, 30%{opacity:1}100%{opacity:0}}
+@keyframes mn-glow2{0%, 30%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.mn:target::before{animation:none;opacity:.6}}
+
 @media (max-width: 1000px){
   .how{grid-template-columns:1fr}
   .why li{grid-template-columns:1fr}
@@ -839,6 +859,7 @@ html.fs-lock{overflow:hidden}
   .ab-hero .ab-lede{max-width:28ch}
 
   .bl{grid-template-columns:1fr}
+  .mn{grid-template-columns:1fr;gap:12px}
   .off li{flex-direction:column;gap:4px}
   .off-role{text-align:left}
 }

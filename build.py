@@ -105,7 +105,19 @@ def live(slug):
     return slug in LIVE
 
 ABOUT_GROUP = [p for p in ("about", "leaders", "beliefs") if live(p)]   # shown together under "About"
-OTHER_LIVE = [p for p in LIVE if p not in ABOUT_GROUP and p != "home"]  # the logo is the way home
+OTHER_LIVE = [p for p in LIVE if p not in ABOUT_GROUP and p not in ("home", "ministries")]  # the logo is the way home
+
+# Ministries: one page, one card each; the menu lists them all and jumps straight to each card
+MINISTRIES = json.loads((CONTENT / "ministries.json").read_text())
+MIN_LIST = MINISTRIES["list"] if "ministries" in LIVE else []
+
+def min_meeting(m):
+    return CONFIG["meetings"].get(m.get("meeting", ""), {})
+
+def min_when(m):
+    """The short line under a ministry's name: its day and time, or the "when" written for it."""
+    mt = min_meeting(m)
+    return f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else m.get("when", "")
 DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
          "beliefs": "What we hold from Scripture"}
 
@@ -164,6 +176,12 @@ def header(page, group):
             <ul>{"".join(f'<li><a href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}<span>{DESCS[p]}</span></a></li>' for p in ABOUT_GROUP)}</ul>
           </div>
         </li>''' if ABOUT_GROUP else ""}
+        {f'''<li class="nav-item has-mega">
+          <button class="nav-link{act('ministries')}" data-group="ministries" aria-expanded="false" aria-controls="mega-ministries">Ministries {CHEV}</button>
+          <div class="mega mega-r mega-m" id="mega-ministries">
+            <ul>{"".join(f'<li><a href="{L("ministries")}#{m["id"]}">{m["name"]}<span>{min_when(m)}</span></a></li>' for m in MIN_LIST)}</ul>
+          </div>
+        </li>''' if MIN_LIST else ""}
         {"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in OTHER_LIVE)}
       </ul>
     </nav>
@@ -177,7 +195,8 @@ def header(page, group):
   <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
-      <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
+      <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-ministries">Ministries {CHEV}</button>
+      <div class="mnav-sub mnav-sub-m" id="mnav-ministries"><div inert>{"".join(f'<a href="{L("ministries")}#{m["id"]}">{m["name"]}</a>' for m in MIN_LIST)}</div></div>''' if MIN_LIST else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
     <div class="mnav-visit">
       <a class="btn btn-gold" href="{IM_NEW}">I’m New</a>
       <p class="mnav-times"><b>Sundays</b><span>⟦SS⟧ Sunday School</span><span>⟦BB⟧ Worship</span></p>
@@ -624,14 +643,22 @@ MIN = {
 
 def page_ministries():
     rows = ""
-    for slug in ["sunday-school", "youth", "mens-prayer", "ladies-prayer"]:
-        m = MIN[slug]
-        rows += f'''<div class="alt"><div class="alt-img">{im(m['img'], 1200, m['alt'])}</div>
-      <div><span class="kicker">{m['when']}</span><h2 class="t-h2">{m['title']}</h2><p class="body-l muted" style="margin-top:18px">{m['summary']} {m['lead']}</p>
-      <div class="btns"><a class="btn btn-dark" href="{L(slug)}">Learn more</a></div></div></div>'''
-    return phero("praygroup", "Ministries", "Ways to grow in the Word and carry one another’s burdens through the week, for every age and stage.",
-                 f'<a class="btn btn-white" href="{L("meetings")}">See the weekly schedule</a>', alt="A group praying together") + f'''
-<section class="sec"><div class="wrap">{rows}</div></section>''' + cta_band("Not sure where to start?", "Tell us a little about yourself and we’ll point you in the right direction.", f'<a class="btn btn-gold" href="{L("contact")}">Get in touch</a>')
+    for m in MIN_LIST:
+        mt = min_meeting(m)
+        where = place_line(mt.get("where", ""), mt.get("details", "contact"), mt.get("topic", "visit"), m["name"]) if mt \
+            else (place_line("", "contact", "visit", m["name"]) if m.get("details") == "contact" else "")
+        blurb = f'<p class="mn-blurb">{m["blurb"]}</p>' if m.get("blurb") else ""
+        rows += (f'<li class="mn" id="{m["id"]}"><div class="mn-h"><h2>{m["name"]}</h2><p class="mn-when">{min_when(m)}</p></div>'
+                 f'<div class="mn-b">{blurb}{f'<p class="mn-where">{where}</p>' if where else ""}</div></li>')
+    ask = contact_href("visit", "A question about a ministry")
+    return about_head("ministries", "Ministries", MINISTRIES["lede"]) + f'''
+<section class="ab-sec ab-min" aria-label="Ministries">
+  <div class="wrap">
+    <ul class="mns">{rows}</ul>
+    <p class="bl-ask">Not sure where to start? <a href="{ask}">Email us and we’ll help.</a></p>
+  </div>
+</section>
+'''
 
 def page_ministry(slug):
     m = MIN[slug]
