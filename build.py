@@ -693,7 +693,9 @@ def page_min_group(g):
                 f'<span class="mn-next-t">{o["name"]}</span><span class="mn-next-l">{names}</span>'
                 f'<span class="mn-next-go" aria-hidden="true">{ARROW}</span></a>')
     ask = contact_href("visit", "A question about a ministry")
-    return about_head(g["id"], g["name"], g["lede"]) + f'''
+    v = g.get("verse")
+    lede = f'<span class="ab-scr">“{v["text"]}”</span><cite class="ab-cite">{v["ref"]}</cite>' if v else g["lede"]
+    return about_head(g["id"], g["name"], lede) + f'''
 <section class="ab-sec ab-min" aria-label="{g["name"]}">
   <div class="wrap">
     <ul class="mns">{"".join(min_row(m) for m in g["list"])}</ul>

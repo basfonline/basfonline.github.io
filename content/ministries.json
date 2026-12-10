@@ -1,10 +1,10 @@
 {
-  "_read_me": "Ministries: two pages, one per group, each listing its ministries in this order and ending with a link to the other group. The group's id is its web address (/kids-and-youth). \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. Kidz, Vacation and Youth are drawn in their own styles wherever they appear in a name.",
+  "_read_me": "Ministries: two pages, one per group, each listing its ministries in this order and ending with a link to the other group. The group's id is its web address (/kids-and-youth). \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). A group shows its \"verse\" (in red, with its reference) under the title instead of its \"lede\" when it has one. Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. Kidz, Vacation and Youth are drawn in their own styles wherever they appear in a name.",
   "groups": [
     {
       "id": "kids-and-youth",
       "name": "Kids and Youth",
-      "lede": "From the youngest children through high school, a place to grow in God’s Word.",
+      "lede": "Whether you’re 5 or 15, there’s something here for you.",
       "list": [
         {
           "id": "sunday-school",
@@ -38,7 +38,11 @@
     {
       "id": "prayer-and-fellowship",
       "name": "Prayer and Fellowship",
-      "lede": "Time to pray, open the Word and enjoy each other’s company, through the week and through the year.",
+      "lede": "",
+      "verse": {
+        "text": "Not forsaking the assembling of ourselves together…",
+        "ref": "Hebrews 10:25"
+      },
       "list": [
         {
           "id": "prayer",
