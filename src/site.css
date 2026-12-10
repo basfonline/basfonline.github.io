@@ -96,8 +96,8 @@ main:focus{outline:none}
 .txtlink svg{width:16px;height:16px}
 
 /* ---------- Header ---------- */
-.hdr{position:fixed;inset:0 0 auto 0;z-index:60;color:var(--on-dark);transition:background-color .3s}
-.hdr::before{content:"";position:absolute;inset:0 0 -48px 0;background:linear-gradient(color-mix(in srgb, var(--dark) 60%, transparent), color-mix(in srgb, var(--dark) 0%, transparent));pointer-events:none;transition:opacity .3s}
+.hdr{position:fixed;inset:0 0 auto 0;z-index:60;color:var(--on-dark);background:var(--dark);transition:background-color .3s}   /* solid from the top of the page */
+.hdr::before{content:"";display:none;position:absolute;inset:0 0 -48px 0;background:linear-gradient(color-mix(in srgb, var(--dark) 60%, transparent), color-mix(in srgb, var(--dark) 0%, transparent));pointer-events:none;transition:opacity .3s}
 .hdr.solid{background:var(--dark)}
 .hdr.solid::before{opacity:0}
 .hdr-in{position:relative;display:flex;align-items:center;gap:20px;height:var(--hdr);max-width:1600px;margin-inline:auto;padding-inline:var(--pad)}
