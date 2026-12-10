@@ -1,4 +1,4 @@
-# Run once from the Actions tab: downloads and compresses the Home page video clips
+# Run from the Actions tab: downloads and compresses the Home page video clips (and the opening verse clips)
 # into assets/video so the site serves its own copies. Safe to run again.
 name: Prepare hero videos
 
@@ -23,5 +23,5 @@ jobs:
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git config user.name "Website bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Store hero video clips with the site"
+          git commit -m "Store video clips with the site"
           git push
