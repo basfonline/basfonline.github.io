@@ -955,6 +955,9 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect wi
 INTRO_JS = ("<script>try{if(location.hash!=='#first-sunday'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
             "document.documentElement.classList.add('ld-on')}catch(e){}</script>")
 
+# Where the site is live right now: link previews (texts, social media) need a full address to fetch the logo image
+LIVE_ORIGIN = "https://basfonline.github.io" if HOST == "github-pages" else f"https://{CONFIG['domain']}"
+
 def head(title, css, slug="home", favicon="/assets/favicon.svg"):
     url = f"https://{CONFIG['domain']}{L(slug) if slug not in ('', '404') else '/'}"
     return f"""<!DOCTYPE html>
@@ -973,7 +976,12 @@ def head(title, css, slug="home", favicon="/assets/favicon.svg"):
 <meta property="og:title" content="{"Believers Assembly of South Florida | Davie, FL" if title == "BASF | Home" else title.replace(" | BASF", " | Believers Assembly of South Florida")}">
 <meta property="og:description" content="{DESC}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{u('bread', 1200)}">
+<meta property="og:image" content="{LIVE_ORIGIN}/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Believers Assembly of South Florida logo: a cross in a frame, Est. 1990">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{LIVE_ORIGIN}/share.png">
 {css}
 </head>"""
 
