@@ -142,11 +142,11 @@ main:focus{outline:none}
 .nav-item.open .mega{opacity:1;visibility:visible;transform:none;transition:opacity .22s, transform .22s}
 .mega h4{font-family:var(--serif);font-size:1.15rem;color:var(--grey);margin-bottom:8px}
 .mega ul a{display:block;padding:9px 0;text-decoration:none;font-weight:700;font-size:1.06rem;letter-spacing:-.02em}
-.mega ul a span{display:block;font-weight:450;font-size:.86rem;letter-spacing:0;color:var(--grey);margin-top:1px}
+.mega ul a > span:not(.kz):not(.sr-only){display:block;font-weight:450;font-size:.86rem;letter-spacing:0;color:var(--grey);margin-top:1px}
 .mega ul a:hover{color:var(--accent-ink)}
 .mega-r{left:auto;right:-12px;width:360px;grid-template-columns:1fr}
-.mega-m{width:560px}
-.mega-m ul{display:grid;grid-template-rows:repeat(5, auto);grid-auto-flow:column;grid-auto-columns:1fr;column-gap:30px}
+.mega-m{width:560px;grid-template-columns:1fr 1fr;gap:30px}
+.mega-m h4{width:max-content;margin-bottom:10px;color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
 .mega-m ul a{padding:8px 0}
 .mnav-acc{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;font-size:clamp(2.3rem, 9vw, 3.4rem);letter-spacing:-.05em;line-height:1.08;cursor:pointer}
 .mnav-acc svg{width:.42em;height:.42em;transition:transform .3s cubic-bezier(.2,.7,.1,1)}
@@ -157,6 +157,22 @@ main:focus{outline:none}
 .mnav-big .mnav-sub a{padding:6px 0;font-weight:650;font-size:clamp(1.5rem, 6vw, 2rem);letter-spacing:-.03em;color:color-mix(in srgb, var(--on-dark) 82%, transparent)}
 .mnav-sub > div > a:first-child{margin-top:12px}
 .mnav-big .mnav-sub-m a{padding:5px 0;font-size:clamp(1.3rem, 5.2vw, 1.75rem)}
+.mnav-h{margin:22px 0 4px;width:max-content;font-family:var(--serif);font-size:1.2rem;color:color-mix(in srgb, var(--on-dark) 62%, transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
+.mnav-sub > div > .mnav-h:first-child{margin-top:16px}
+
+/* "Kidz", one bright letter at a time, a little crooked like a child's blocks; they jump when pointed at */
+.kz{display:inline-flex;--k1:#D9322F;--k2:#1A73C7;--k3:#C96A00;--k4:#178A4A}
+.mnav .kz,.ab-head .kz,.ftr .kz{--k1:#FF6B6B;--k2:#5AB4FF;--k3:#FFC53D;--k4:#5CD68D}
+.kz i{display:inline-block;font-style:normal;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.kz i:nth-child(1){color:var(--k1);transform:rotate(-7deg)}
+.kz i:nth-child(2){color:var(--k2);transform:rotate(5deg) translateY(-.05em)}
+.kz i:nth-child(3){color:var(--k3);transform:rotate(-4deg) translateY(.03em)}
+.kz i:nth-child(4){color:var(--k4);transform:rotate(8deg) translateY(-.04em)}
+a:hover .kz i{transform:translateY(-.14em)}
+a:hover .kz i:nth-child(2){transition-delay:.04s}
+a:hover .kz i:nth-child(3){transition-delay:.08s}
+a:hover .kz i:nth-child(4){transition-delay:.12s}
+@media (prefers-reduced-motion: reduce){.kz i{transition:none}a:hover .kz i{transform:none}}
 
 /* Full-screen menu (Passion-style) */
 .mnav{position:fixed;inset:0;z-index:80;background:var(--dark);color:var(--on-dark);overflow-y:auto;visibility:hidden;clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1), visibility 0s linear .55s}
@@ -838,7 +854,9 @@ html.fs-lock{overflow:hidden}
 .mns{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb, var(--text) 18%, transparent)}
 .mn{--mx:clamp(12px, 1.6vw, 22px);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr);gap:14px clamp(32px, 6vw, 96px);padding:clamp(28px, 3.4vw, 46px) 0;border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent);scroll-margin-top:calc(var(--hdr) + 16px)}
 .mn::before{content:"";position:absolute;z-index:-1;inset:6px calc(var(--mx) * -1);border-radius:12px;background:color-mix(in srgb, var(--accent) 24%, transparent);opacity:0;pointer-events:none}
-.mn h2{font-weight:500;font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.1;letter-spacing:-.03em}
+.mn-grp + .mn-grp{margin-top:clamp(72px, 9vw, 130px)}
+.mn-grp > .ab-h2{margin-bottom:clamp(20px, 2.6vw, 34px);scroll-margin-top:calc(var(--hdr) + 24px)}
+.mn h3{font-weight:500;font-size:clamp(1.5rem, 2.2vw, 2rem);line-height:1.1;letter-spacing:-.03em}
 .mn-when{margin-top:8px;font-weight:500;color:var(--accent-ink)}
 .mn-blurb{max-width:52ch;font-size:1.06rem;line-height:1.6;color:color-mix(in srgb, var(--text) 76%, transparent)}
 .mn-where{margin-top:14px;font-size:.92rem;color:color-mix(in srgb, var(--text) 56%, transparent)}

@@ -107,17 +107,24 @@ def live(slug):
 ABOUT_GROUP = [p for p in ("about", "leaders", "beliefs") if live(p)]   # shown together under "About"
 OTHER_LIVE = [p for p in LIVE if p not in ABOUT_GROUP and p not in ("home", "ministries")]  # the logo is the way home
 
-# Ministries: one page, one card each; the menu lists them all and jumps straight to each card
+# Ministries: one page in two groups; the menu lists them all and jumps straight to each one
 MINISTRIES = json.loads((CONTENT / "ministries.json").read_text())
-MIN_LIST = MINISTRIES["list"] if "ministries" in LIVE else []
+MIN_GROUPS = MINISTRIES["groups"] if "ministries" in LIVE else []
 
 def min_meeting(m):
     return CONFIG["meetings"].get(m.get("meeting", ""), {})
 
 def min_when(m):
-    """The short line under a ministry's name: its day and time, or the "when" written for it."""
+    """The short line under a ministry's name in the menu: the "when" written for it, or its day and time."""
     mt = min_meeting(m)
-    return f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else m.get("when", "")
+    return m.get("when") or (f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else "")
+
+def kidz(name):
+    """"Kidz" drawn in colour, one letter at a time (read aloud as the word)."""
+    if "Kidz" not in name:
+        return name
+    letters = "".join(f"<i>{c}</i>" for c in "Kidz")
+    return name.replace("Kidz", f'<span class="kz" aria-hidden="true">{letters}</span><span class="sr-only">Kidz</span>', 1)
 DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
          "beliefs": "What we hold from Scripture"}
 
@@ -179,9 +186,9 @@ def header(page, group):
         {f'''<li class="nav-item has-mega">
           <button class="nav-link{act('ministries')}" data-group="ministries" aria-expanded="false" aria-controls="mega-ministries">Ministries {CHEV}</button>
           <div class="mega mega-r mega-m" id="mega-ministries">
-            <ul>{"".join(f'<li><a href="{L("ministries")}#{m["id"]}">{m["name"]}<span>{min_when(m)}</span></a></li>' for m in MIN_LIST)}</ul>
+            {"".join(f'<div><h4>{g["name"]}</h4><ul>' + "".join(f'<li><a href="{L("ministries")}#{m["id"]}">{kidz(m["name"])}<span>{min_when(m)}</span></a></li>' for m in g["list"]) + '</ul></div>' for g in MIN_GROUPS)}
           </div>
-        </li>''' if MIN_LIST else ""}
+        </li>''' if MIN_GROUPS else ""}
         {"".join(f'<li class="nav-item"><a class="nav-link" href="{L(p)}" data-nav="{p}"{cur(p)}>{LABELS[p]}</a></li>' for p in OTHER_LIVE)}
       </ul>
     </nav>
@@ -196,7 +203,7 @@ def header(page, group):
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
       <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-ministries">Ministries {CHEV}</button>
-      <div class="mnav-sub mnav-sub-m" id="mnav-ministries"><div inert>{"".join(f'<a href="{L("ministries")}#{m["id"]}">{m["name"]}</a>' for m in MIN_LIST)}</div></div>''' if MIN_LIST else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
+      <div class="mnav-sub mnav-sub-m" id="mnav-ministries"><div inert>{"".join(f'<p class="mnav-h">{g["name"]}</p>' + "".join(f'<a href="{L("ministries")}#{m["id"]}">{kidz(m["name"])}</a>' for m in g["list"]) for g in MIN_GROUPS)}</div></div>''' if MIN_GROUPS else ""}{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in OTHER_LIVE)}</nav>
     <div class="mnav-visit">
       <a class="btn btn-gold" href="{IM_NEW}">I’m New</a>
       <p class="mnav-times"><b>Sundays</b><span>⟦SS⟧ Sunday School</span><span>⟦BB⟧ Worship</span></p>
@@ -642,19 +649,30 @@ MIN = {
 }
 
 def page_ministries():
-    rows = ""
-    for m in MIN_LIST:
+    def row(m):
         mt = min_meeting(m)
-        where = place_line(mt.get("where", ""), mt.get("details", "contact"), mt.get("topic", "visit"), m["name"]) if mt \
-            else (place_line("", "contact", "visit", m["name"]) if m.get("details") == "contact" else "")
+        if m.get("times"):
+            lines = []
+            for t in m["times"]:
+                tm = CONFIG["meetings"][t["meeting"]]
+                lines.append(f'{t["label"]}: {days_label(tm["days"])}, {clock(tm["time"])}{", on Zoom" if tm.get("where") == "Zoom" else ""}')
+            when = "<br>".join(lines)
+        else:
+            when = f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else m.get("when", "")
+        if mt:
+            where = place_line(mt.get("where", ""), mt.get("details", "contact"), mt.get("topic", "visit"), m["name"])
+        else:
+            where = place_line("", "contact", "visit", m["name"]) if m.get("details") == "contact" else ""
         blurb = f'<p class="mn-blurb">{m["blurb"]}</p>' if m.get("blurb") else ""
-        rows += (f'<li class="mn" id="{m["id"]}"><div class="mn-h"><h2>{m["name"]}</h2><p class="mn-when">{min_when(m)}</p></div>'
-                 f'<div class="mn-b">{blurb}{f'<p class="mn-where">{where}</p>' if where else ""}</div></li>')
+        return (f'<li class="mn" id="{m["id"]}"><div class="mn-h"><h3>{kidz(m["name"])}</h3><p class="mn-when">{when}</p></div>'
+                f'<div class="mn-b">{blurb}{f'<p class="mn-where">{where}</p>' if where else ""}</div></li>')
+    groups = "".join(f'''
+    <div class="mn-grp" id="{g["id"]}"><h2 class="ab-h2">{g["name"]}</h2><ul class="mns">{"".join(row(m) for m in g["list"])}</ul></div>'''
+                     for g in MIN_GROUPS)
     ask = contact_href("visit", "A question about a ministry")
     return about_head("ministries", "Ministries", MINISTRIES["lede"]) + f'''
 <section class="ab-sec ab-min" aria-label="Ministries">
-  <div class="wrap">
-    <ul class="mns">{rows}</ul>
+  <div class="wrap">{groups}
     <p class="bl-ask">Not sure where to start? <a href="{ask}">Email us and we’ll help.</a></p>
   </div>
 </section>
