@@ -2,32 +2,81 @@
   "_read_me": "The Ministries page and the Ministries menu: two groups, each in this order. \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. The word Kidz is drawn in colour wherever it appears in a name.",
   "lede": "A place for every age to grow in God’s Word, through the week and through the year.",
   "groups": [
-    {"id": "kids-youth", "name": "Kids and Youth", "list": [
-      {"id": "sunday-school", "name": "Sunday School", "meeting": "sunday_school",
-       "blurb": "Dedicated teachers take children and adults through the Bible and its teaching, before the morning meetings."},
-      {"id": "kidz-klub", "name": "Kidz Klub", "when": "For children",
-       "blurb": "A club for children, with time in God’s Word.",
-       "details": "contact"},
-      {"id": "vbs", "name": "Vacation Bible School", "when": "Once a year",
-       "blurb": "A week of Bible lessons for children.",
-       "details": "contact"},
-      {"id": "youth", "name": "BASF Youth", "when": "Middle and high school",
-       "blurb": "Students from middle school through high school fellowship together and learn from the Word of God. One key event is SEYR, where BASF is one of the participating churches.",
-       "details": "contact"}
-    ]},
-    {"id": "prayer-fellowship", "name": "Prayer and Fellowship", "list": [
-      {"id": "prayer", "name": "Prayer Meetings", "when": "Ladies’ and men’s",
-       "times": [{"label": "Ladies’", "meeting": "ladies_prayer"}, {"label": "Men’s", "meeting": "mens_prayer"}],
-       "blurb": "The sisters pray together on Zoom every weekday, and the brothers gather on Wednesday evenings, for the needs of the assembly.",
-       "details": "contact"},
-      {"id": "bible-study", "name": "Bible Study", "meeting": "bible_study",
-       "blurb": "An evening in God’s Word, followed by prayer together."},
-      {"id": "cottage-meetings", "name": "Cottage Meetings", "when": "In homes",
-       "blurb": "Smaller gatherings in the homes of the assembly, for prayer and the Word.",
-       "details": "contact"},
-      {"id": "family-retreat", "name": "2027 Family Retreat", "when": "Dates coming soon",
-       "blurb": "Families of the assembly get away together for fellowship and the Word.",
-       "details": "contact"}
-    ]}
+    {
+      "id": "kids-youth",
+      "name": "Kids and Youth",
+      "list": [
+        {
+          "id": "sunday-school",
+          "name": "Sunday School",
+          "meeting": "sunday_school",
+          "blurb": "Tailored sessions that take children and adults alike through the Bible and its teaching, before the morning meetings."
+        },
+        {
+          "id": "kidz-klub",
+          "name": "Kidz Klub",
+          "when": "For children",
+          "blurb": "An exclusive club for your child, to help them grow in God’s Word.",
+          "details": "contact"
+        },
+        {
+          "id": "vbs",
+          "name": "Vacation Bible School",
+          "when": "Every summer",
+          "blurb": "Got summer, but no summer plans? We have a solution for you.",
+          "details": "contact"
+        },
+        {
+          "id": "youth",
+          "name": "BASF Youth",
+          "when": "Middle and high school",
+          "blurb": "A ministry for our youth to fellowship together and learn from the Word of God.",
+          "details": "contact"
+        }
+      ]
+    },
+    {
+      "id": "prayer-fellowship",
+      "name": "Prayer and Fellowship",
+      "list": [
+        {
+          "id": "prayer",
+          "name": "Prayer Meetings",
+          "when": "Ladies’ and men’s",
+          "times": [
+            {
+              "label": "Ladies’",
+              "meeting": "ladies_prayer"
+            },
+            {
+              "label": "Men’s",
+              "meeting": "mens_prayer"
+            }
+          ],
+          "blurb": "The brothers and sisters of the assembly come together to pray.",
+          "details": "contact"
+        },
+        {
+          "id": "bible-study",
+          "name": "Bible Study",
+          "meeting": "bible_study",
+          "blurb": "An evening diving deeper into God’s Word, followed by prayer together."
+        },
+        {
+          "id": "cottage-meetings",
+          "name": "Cottage Meetings",
+          "when": "In homes or the church hall",
+          "blurb": "Smaller gatherings for prayer and the Word.",
+          "details": "contact"
+        },
+        {
+          "id": "family-retreat",
+          "name": "2027 Family Retreat",
+          "when": "Dates coming soon",
+          "blurb": "An offsite for families to get away together, enjoy fellowship and spend time in God’s Word.",
+          "details": "contact"
+        }
+      ]
+    }
   ]
 }

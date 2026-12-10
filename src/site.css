@@ -161,7 +161,7 @@ main:focus{outline:none}
 .mnav-sub > div > .mnav-h:first-child{margin-top:16px}
 
 /* "Kidz", one bright letter at a time, a little crooked like a child's blocks; they jump when pointed at */
-.kz{display:inline-flex;--k1:#D9322F;--k2:#1A73C7;--k3:#C96A00;--k4:#178A4A}
+.kz{display:inline-block;white-space:nowrap;--k1:#D9322F;--k2:#1A73C7;--k3:#C96A00;--k4:#178A4A}
 .mnav .kz,.ab-head .kz,.ftr .kz{--k1:#FF6B6B;--k2:#5AB4FF;--k3:#FFC53D;--k4:#5CD68D}
 .kz i{display:inline-block;font-style:normal;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
 .kz i:nth-child(1){color:var(--k1);transform:rotate(-7deg)}

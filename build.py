@@ -120,15 +120,15 @@ def min_when(m):
     return m.get("when") or (f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else "")
 
 def kidz(name):
-    """Playful names (read aloud as the plain word): "Kidz" as bright, crooked blocks, one letter at a time,
+    """Playful names (read aloud, and copied, as the plain word): "Kidz" as bright, crooked blocks, one letter at a time,
     and "Vacation" in serif italic like a postcard, on a hand-drawn sunset-orange wave."""
     if "Kidz" in name:
         letters = "".join(f"<i>{c}</i>" for c in "Kidz")
-        name = name.replace("Kidz", f'<span class="kz" aria-hidden="true">{letters}</span><span class="sr-only">Kidz</span>', 1)
+        name = name.replace("Kidz", f'<span class="kz" role="img" aria-label="Kidz">{letters}</span>', 1)
     if "Vacation" in name:
         wave = ('<svg class="vac-w" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">'
                 '<path pathLength="1" d="M3 9C15 3 25 3 36 8S58 13 70 8 94 2 117 7"/></svg>')
-        name = name.replace("Vacation", f'<span class="vac" aria-hidden="true">Vacation{wave}</span><span class="sr-only">Vacation</span>', 1)
+        name = name.replace("Vacation", f'<span class="vac" role="img" aria-label="Vacation">Vacation{wave}</span>', 1)
     return name
 
 DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
