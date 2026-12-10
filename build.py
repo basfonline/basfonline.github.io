@@ -883,7 +883,7 @@ def page_404():
 
 PAGES = [
     # slug, title, group, builder
-    ("home", "BASF | Believers Assembly of South Florida, Davie FL", "home", page_home),
+    ("home", "BASF | Home", "home", page_home),
     ("new-here", "I’m New | BASF", "about", page_new_here),
     ("about", "Our Church | BASF", "about", lambda: red_name(page_about())),
     ("leaders", "Our Leaders | BASF", "about", lambda: red_name(page_leaders())),
@@ -970,7 +970,7 @@ def head(title, css, slug="home", favicon="/assets/favicon.svg"):
 <link rel="canonical" href="{url}">
 {INTRO_JS if slug == "home" else ""}
 <meta property="og:type" content="website">
-<meta property="og:title" content="{title.replace(" | BASF", " | Believers Assembly of South Florida")}">
+<meta property="og:title" content="{"Believers Assembly of South Florida | Davie, FL" if title == "BASF | Home" else title.replace(" | BASF", " | Believers Assembly of South Florida")}">
 <meta property="og:description" content="{DESC}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{u('bread', 1200)}">
@@ -1029,7 +1029,7 @@ def build_preview(bodies):
         for slug, (title, group, body) in bodies.items() if slug != "404")
     favicon = "data:image/svg+xml," + FAVICON.replace("#", "%23").replace('"', "'")
     css = f"<style>{font_css(inline=True)}{CSS}</style>"
-    html = (head("BASF | Believers Assembly of South Florida, Davie FL", css, "home", favicon)
+    html = (head("BASF | Home", css, "home", favicon)
             .replace(f'<html lang="en" data-theme="{THEME}">', f'<html lang="en" data-theme="{THEME}" data-bundle="1">')
             .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">' if HOST == "cloudflare" else '<meta charset="utf-8">')   # drafts stay out of Google
             + '\n<body data-page="home">\n<a class="skip" href="#main">Skip to content</a>'
