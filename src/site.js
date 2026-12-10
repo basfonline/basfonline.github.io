@@ -527,7 +527,6 @@
     const loader = $('[data-loader]', root);
     if (loader && html.classList.contains('ld-on')) {
       const words = Number(loader.dataset.words) || 14;
-      const bar = $('.ld-bar i', loader), t0 = performance.now();
       const HOLD = Math.max(1100, words * 105);   // time to read the verse once it has formed
       const timers = [];
       let done = false, heroOk = false, formedAt = 0;
@@ -544,18 +543,16 @@
         check();
       };
       // The words settle one by one (site.css .ld-verse span); the verse counts as formed once the last has
-      timers.push(setTimeout(onFormed, 700 + words * 120 + 1300));
-      const prog = v => bar && bar.style.setProperty('--prog', v);
-      [[60, .14], [500, .42], [1500, .66], [3200, .82], [5000, .9]].forEach(([t, v]) => timers.push(setTimeout(() => !done && prog(v), t)));
+      timers.push(setTimeout(onFormed, 300 + words * 55 + 700));
       const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
       const finish = () => {
         if (done) return; done = true;
-        timers.forEach(clearTimeout); prog(1);
+        timers.forEach(clearTimeout);
         skipEvents.forEach(ev => window.removeEventListener(ev, finish, true));
         document.removeEventListener('basf:hero-ready', whenReady);
         // The screen dissolves softly into the Home page
         html.classList.add('ld-lift'); loader.classList.add('lift');
-        setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 1300);
+        setTimeout(() => { html.classList.remove('ld-on', 'ld-lift'); loader.remove(); }, 750);
       };
       const whenReady = () => { heroOk = true; check(); };
       if (heroIsReady) whenReady(); else document.addEventListener('basf:hero-ready', whenReady);

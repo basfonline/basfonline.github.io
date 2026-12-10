@@ -588,31 +588,30 @@ button:disabled{opacity:.6;cursor:progress}
 
 
 /* ---------- Loading screen (Home, every visit): "And Jesus said," and a verse ----------
-   Calm on purpose: a warm light rises and breathes behind the words, each word comes softly into focus
-   in turn, and when the page is ready the whole screen dissolves into it. */
+   A warm light rises and breathes behind the words, each word slides up into place in quick succession
+   (crisp, no blur), and when the page is ready the whole screen dissolves into it. */
 .loader{display:none}
 .ld-on{overflow:hidden}
-.ld-on .loader{display:grid;place-items:center;position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--dark);color:#FBF8F1;cursor:pointer;transition:opacity 1.2s cubic-bezier(.4,0,.2,1)}
+.ld-on .loader{display:grid;place-items:center;position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--dark);color:#FBF8F1;cursor:pointer;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
 .loader.lift{opacity:0}
 .ld-glow{position:absolute;left:50%;top:56%;width:min(1200px, 150vw);aspect-ratio:1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 9%, transparent) 55%, transparent);
-  opacity:0;transform:translate(-50%, -50%) scale(.7);animation:ld-rise 3s cubic-bezier(.22,.61,.36,1) .1s forwards}
-.ld-glow::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side, color-mix(in srgb, #FFE7B0 22%, transparent), transparent);animation:ld-breathe 5.5s ease-in-out 2.6s infinite alternate}
+  opacity:0;transform:translate(-50%, -50%) scale(.8);animation:ld-rise 1.4s cubic-bezier(.16,1,.3,1) forwards}
+.ld-glow::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side, color-mix(in srgb, #FFE7B0 22%, transparent), transparent);animation:ld-breathe 4.5s ease-in-out 1.2s infinite alternate}
 @keyframes ld-rise{to{opacity:1;transform:translate(-50%, -50%) scale(1)}}
 @keyframes ld-breathe{from{transform:scale(1);opacity:1}to{transform:scale(1.12);opacity:.55}}
-.ld-in{position:relative;width:min(1080px, 100%);padding-inline:var(--pad);text-align:center;transition:opacity .9s ease, transform 1.2s cubic-bezier(.22,.61,.36,1), filter .9s ease}
-.loader.lift .ld-in{opacity:0;transform:translateY(-16px);filter:blur(6px)}
-.ld-lead{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem, 1.7vw, 1.5rem);color:var(--accent);animation:ld-soft 1.4s cubic-bezier(.22,.61,.36,1) .15s both}
+.ld-in{position:relative;width:min(1080px, 100%);padding-inline:var(--pad);text-align:center;transition:opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1)}
+.loader.lift .ld-in{opacity:0;transform:translateY(-12px)}
+.ld-lead{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem, 1.7vw, 1.5rem);color:var(--accent);animation:ld-soft .8s cubic-bezier(.16,1,.3,1) .05s both}
 .ld-verse{max-width:19ch;margin:clamp(14px, 2.6vh, 26px) auto 0;font-family:var(--serif);font-size:clamp(2.4rem, 5.8vw, 5.8rem);line-height:1.04;letter-spacing:-.015em;text-wrap:balance}
 .ld-verse[data-size="l"]{max-width:16ch;font-size:clamp(2.8rem, 7.4vw, 7.6rem)}
 .ld-verse[data-size="s"]{max-width:22ch;font-size:clamp(2.2rem, 4.6vw, 4.6rem)}
-.ld-verse span{display:inline-block;animation:ld-soft 1.3s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(.7s + var(--i) * 120ms)}
-@keyframes ld-soft{from{opacity:0;filter:blur(10px);transform:translateY(.28em)}to{opacity:1;filter:blur(0);transform:none}}
-.ld-ref{display:inline-flex;align-items:center;gap:14px;margin-top:clamp(22px, 3.6vh, 38px);font-family:var(--serif);font-style:italic;font-size:1.15rem;letter-spacing:.01em;color:var(--accent);animation:ld-soft 1.2s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--ref-at, 2.4s)}
-.ld-ref::before{content:"";width:44px;height:1px;background:currentColor;transform-origin:left;animation:ld-line 1.1s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--ref-at, 2.4s)}
+.ld-verse span{display:inline-block;animation:ld-soft .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--i) * 55ms)}
+/* Only fades and a short rise (no blur), so the letters stay sharp and the motion stays smooth on phones */
+@keyframes ld-soft{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
+.ld-ref{display:inline-flex;align-items:center;gap:14px;margin-top:clamp(22px, 3.6vh, 38px);font-family:var(--serif);font-style:italic;font-size:1.15rem;letter-spacing:.01em;color:var(--accent);animation:ld-soft .8s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ref-at, 1.4s)}
+.ld-ref::before{content:"";width:44px;height:1px;background:currentColor;transform-origin:left;animation:ld-line .8s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ref-at, 1.4s)}
 @keyframes ld-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.ld-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.06);overflow:hidden}
-.ld-bar i{display:block;height:100%;background:color-mix(in srgb, var(--accent) 70%, transparent);transform-origin:left;transform:scaleX(var(--prog, 0));transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}
 
 /* ---------- Come Worship with BASF (VOUS "Visit" style) ---------- */
 .visit,.week{background:var(--paper)}

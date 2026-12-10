@@ -317,12 +317,11 @@ def loader_html():
     <p class="ld-verse" data-verse></p>
     <p class="ld-ref" data-ref></p>
   </div>
-  <div class="ld-bar"><i></i></div>
 </div>
 <script>(function(){{var V={pick},l=document.querySelector('[data-loader]');if(!l)return;var i=Math.floor(Math.random()*V.length);
 try{{var last=localStorage.getItem('basf-verse');if(V.length>1&&String(i)===last)i=(i+1)%V.length;localStorage.setItem('basf-verse',i)}}catch(e){{}}
 var w=V[i][0].split(' '),q=l.querySelector('[data-verse]');w.forEach(function(t,n){{var s=document.createElement('span');s.textContent=t;s.style.setProperty('--i',n);q.appendChild(s);q.appendChild(document.createTextNode(' '))}});
-l.querySelector('[data-ref]').textContent=V[i][1];l.dataset.words=w.length;q.dataset.size=w.length<=10?'l':w.length<=17?'m':'s';l.style.setProperty('--ref-at',(700+w.length*120+600)+'ms')}})();</script>'''
+l.querySelector('[data-ref]').textContent=V[i][1];l.dataset.words=w.length;q.dataset.size=w.length<=10?'l':w.length<=17?'m':'s';l.style.setProperty('--ref-at',(300+w.length*55+350)+'ms')}})();</script>'''
 
 DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
