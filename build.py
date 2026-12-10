@@ -121,7 +121,8 @@ def min_when(m):
 
 def kidz(name):
     """Playful names (read aloud, and copied, as the plain word): "Kidz" as bright, crooked blocks, one letter at a time,
-    and "Vacation" in serif italic like a postcard, on a hand-drawn sunset-orange wave."""
+    "Vacation" in serif italic like a postcard, on a hand-drawn sunset-orange wave,
+    and "Youth" in black-and-gold varsity letters with a bandaid stuck on."""
     if "Kidz" in name:
         letters = "".join(f"<i>{c}</i>" for c in "Kidz")
         name = name.replace("Kidz", f'<span class="kz" role="img" aria-label="Kidz">{letters}</span>', 1)
@@ -129,6 +130,12 @@ def kidz(name):
         wave = ('<svg class="vac-w" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">'
                 '<path pathLength="1" d="M3 9C15 3 25 3 36 8S58 13 70 8 94 2 117 7"/></svg>')
         name = name.replace("Vacation", f'<span class="vac" role="img" aria-label="Vacation">Vacation{wave}</span>', 1)
+    if "Youth" in name:
+        aid = ('<svg class="yv-aid" viewBox="0 0 44 16" aria-hidden="true"><rect x="1" y="1" width="42" height="14" rx="7" fill="#EDC096" stroke="#C98E5E" stroke-width="1"/>'
+               '<rect x="15" y="3" width="14" height="10" rx="2" fill="#F7DCC0"/>'
+               '<g fill="#C98E5E"><circle cx="7" cy="6" r=".9"/><circle cx="10" cy="10" r=".9"/><circle cx="7" cy="10" r=".9"/><circle cx="10" cy="6" r=".9"/>'
+               '<circle cx="34" cy="6" r=".9"/><circle cx="37" cy="10" r=".9"/><circle cx="34" cy="10" r=".9"/><circle cx="37" cy="6" r=".9"/></g></svg>')
+        name = name.replace("Youth", f'<span class="yv" role="img" aria-label="Youth">Youth{aid}</span>', 1)
     return name
 
 DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
@@ -865,6 +872,7 @@ FONT_FILES = [
     ("Inter Tight", "italic", "100 900", "inter-tight-latin-wght-italic.woff2"),
     ("Instrument Serif", "normal", "400", "instrument-serif-latin-400-normal.woff2"),
     ("Instrument Serif", "italic", "400", "instrument-serif-latin-400-italic.woff2"),
+    ("Graduate", "normal", "400", "graduate-varsity-subset.woff2"),   # capitals only, for the varsity "Youth"
 ]
 def font_css(inline=False):
     out = []
