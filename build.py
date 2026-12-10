@@ -5,7 +5,7 @@
   python3 build.py --serve   build, then preview it at http://localhost:8080
 
 No packages to install: this uses only Python's standard library."""
-import hashlib, json, math, os, re, shutil
+import hashlib, json, os, re, shutil
 from html import escape as html_escape
 from pathlib import Path
 
@@ -119,19 +119,16 @@ def min_when(m):
     mt = min_meeting(m)
     return m.get("when") or (f'{days_label(mt["days"])}, {clock(mt["time"])}' if mt else "")
 
-VAC_LIGHT = ["#D9432F", "#D0551B", "#C66406", "#0F8A6F", "#0B7F86", "#0F78A0", "#1473B6", "#1A6FC4"]   # sunset into sea
-VAC_DARK = ["#FF7A59", "#FF9A4D", "#FFBA41", "#3FD6A8", "#3FD0C9", "#48C6DE", "#50BDF0", "#5AB4FF"]
-
 def kidz(name):
-    """Playful names, drawn one letter at a time (read aloud as the word):
-    "Kidz" as bright, crooked blocks, and "Vacation" in sunset-to-sea colours riding a little wave."""
+    """Playful names (read aloud as the plain word): "Kidz" as bright, crooked blocks, one letter at a time,
+    and "Vacation" in serif italic like a postcard, on a hand-drawn sunset-orange wave."""
     if "Kidz" in name:
         letters = "".join(f"<i>{c}</i>" for c in "Kidz")
         name = name.replace("Kidz", f'<span class="kz" aria-hidden="true">{letters}</span><span class="sr-only">Kidz</span>', 1)
     if "Vacation" in name:
-        letters = "".join(f'<i style="--i:{n};--cl:{VAC_LIGHT[n]};--cd:{VAC_DARK[n]};--y:{math.sin(n * .95) * .07:.3f}em">{c}</i>'
-                          for n, c in enumerate("Vacation"))
-        name = name.replace("Vacation", f'<span class="vac" aria-hidden="true">{letters}</span><span class="sr-only">Vacation</span>', 1)
+        wave = ('<svg class="vac-w" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">'
+                '<path pathLength="1" d="M3 9C15 3 25 3 36 8S58 13 70 8 94 2 117 7"/></svg>')
+        name = name.replace("Vacation", f'<span class="vac" aria-hidden="true">Vacation{wave}</span><span class="sr-only">Vacation</span>', 1)
     return name
 
 DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
