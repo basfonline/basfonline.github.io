@@ -544,14 +544,19 @@ def page_about():
 PERSON = ('<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/>'
           '<path d="M16 100c2-22 16-35 34-35s32 13 34 35z"/></svg>')
 
-def people(rows, cls):
-    """Round photos with names under them (and titles, for the officers). No photo yet: a plain outline."""
+def person(name, role="", pic="", style=""):
+    img = f'<img src="/{pic}" alt="{name}" loading="lazy" decoding="async">' if pic else PERSON
+    r = f'<span class="ppl-role">{role}</span>' if role else ""
+    return f'<li{style}><span class="ppl-ph">{img}</span><span class="ppl-name">{name}</span>{r}</li>'
+
+def people(rows, cls, below=()):
+    """Round photos with names under them (and titles, for the officers). No photo yet: a plain outline.
+    "below" is a second row (the deacons), each set between two people of the first row."""
     out = ""
-    for row in rows:
-        name, role, pic = (row + ["", ""])[:3] if len(row) == 3 else (row[0], "", row[1] if len(row) > 1 else "")
-        img = f'<img src="/{pic}" alt="{name}" loading="lazy" decoding="async">' if pic else PERSON
-        out += (f'<li><span class="ppl-ph">{img}</span><span class="ppl-name">{name}</span>'
-                f'{f"<span class=\"ppl-role\">{role}</span>" if role else ""}</li>')
+    for r in rows:   # [name, photo] or [name, title, photo]
+        out += person(r[0], r[1], r[2]) if len(r) == 3 else person(r[0], "", r[1] if len(r) > 1 else "")
+    for i, r in enumerate(below):
+        out += person(r[0], "", r[1] if len(r) > 1 else "", f' style="grid-column:{2 + 2 * i} / span 2"')
     return f'<ul class="ppl ppl-{cls}">{out}</ul>'
 
 def page_leaders():
@@ -567,8 +572,8 @@ def page_leaders():
 
 <section class="ab-sec ab-people" aria-label="Elders and officers">
   <div class="wrap">
-    <h2 class="ab-h2">Our Elders</h2>
-    {people(D["elders"], "eld")}
+    <h2 class="ab-h2">Our Elders and Deacons</h2>
+    {people(D["elders"], "eld", D.get("deacons", []))}
     <h2 class="ab-h2 ppl-h2">Our Officers</h2>
     {people(D["officers"], "off")}
     <p class="ppl-note">{D["nonprofit"]} {D["office"]}.</p>

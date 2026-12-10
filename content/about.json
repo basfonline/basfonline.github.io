@@ -49,18 +49,29 @@
         "1 Peter 4:10"
       ]
     ],
-    "_elders": "Our Elders: placeholders for now. Each: name, photo. A photo is a file in static/photos, written as \"photos/elder-1.jpg\" (square works best); leave it empty to show the outline.",
+    "_elders": "Our Elders and Deacons: placeholders for now. Each: name, photo. A photo is a file in static/photos, written as \"photos/elder-1.jpg\" (square works best); leave it empty to show the outline. The elders sit in one row of three; the deacons sit in the row below, between them.",
     "elders": [
       [
-        "Elder’s name",
+        "Elder 1",
         ""
       ],
       [
-        "Elder’s name",
+        "Elder 2",
         ""
       ],
       [
-        "Elder’s name",
+        "Elder 3",
+        ""
+      ]
+    ],
+    "_deacons": "Deacons: name, photo (the same as the elders).",
+    "deacons": [
+      [
+        "Deacon 1",
+        ""
+      ],
+      [
+        "Deacon 2",
         ""
       ]
     ],
