@@ -140,7 +140,7 @@ def kidz(name):
         name = name.replace("Youth", f'<span class="yv" role="img" aria-label="Youth">Youth{aid}</span>', 1)
     return name
 
-DESCS = {"about": "A few families in 1990, more than 30 today", "leaders": "How the assembly is cared for",
+DESCS = {"about": "How our assembly came to be", "leaders": "How the assembly is cared for",
          "beliefs": "What we hold from Scripture"}
 
 def contact_base():
