@@ -84,6 +84,13 @@ LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="
         '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
         '<path d="M14.5 34h15M18.5 37.2h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></svg>')
 
+# The church's logo (src/brand): the cross in its frame with "Est. 1990", and the name in three lines.
+# Drawn in the current text colour, so it is white on the dark header and black on light pages.
+BRAND = SRC / "brand"
+LOGO = ('<svg class="brand-svg" viewBox="0 0 1766 634" fill="currentColor" aria-hidden="true" focusable="false">'
+        + (BRAND / "logo-lockup.svgpart").read_text().strip() + '</svg>')
+LOGO_MARK = (BRAND / "logo-mark.svgpart").read_text().strip()
+
 def WORDMARK(open_=False):
     """BASF wordmark. In the header, B A S F rolls up and away as the page scrolls, and the full name
     rolls up into its place, word by word (and back again at the top). Elsewhere it is the full name."""
@@ -192,7 +199,7 @@ def header(page, group):
     return f'''
 <header class="hdr">
   <div class="hdr-in">
-    <a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK()}</a>
+    <a class="logo brand" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{LOGO}</a>
     <nav aria-label="Main" class="hdr-nav">
       <ul class="nav">
         {f'''<li class="nav-item has-mega">
@@ -217,7 +224,7 @@ def header(page, group):
   </div>
 </header>
 <div class="mnav" id="mnav" aria-hidden="true" role="dialog" aria-label="Menu">
-  <div class="mnav-top"><a class="logo wm" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{WORDMARK(True)}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
+  <div class="mnav-top"><a class="logo brand" href="{L('home')}" aria-label="Believers Assembly of South Florida, home">{LOGO}</a><button class="mnav-x" aria-label="Close menu">{CLOSE}</button></div>
   <div class="mnav-body">
     <nav class="mnav-big" aria-label="Main">{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-about">About {CHEV}</button>
       <div class="mnav-sub" id="mnav-about"><div inert>{"".join(f'<a href="{L(p)}">{LABELS[p]}</a>' for p in ABOUT_GROUP)}</div></div>''' if ABOUT_GROUP else ""}{f'''<button class="mnav-acc" type="button" aria-expanded="false" aria-controls="mnav-ministries">Ministries {CHEV}</button>
@@ -943,9 +950,7 @@ def font_css(inline=False):
     return "\n".join(out) + "\n"
 
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#000"/>'
-           '<path d="M13.4 30.2a8.6 8.6 0 0 1 17.2 0" fill="none" stroke="#F0B23C" stroke-width="2.4"/>'
-           '<path d="M8.8 30.2h26.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'
-           '<path d="M22 9.4v20.8M16.6 14.8h10.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
+           '<g transform="translate(12 6) scale(.0505)" fill="#fff" color="#fff">' + LOGO_MARK + '</g></svg>')   # the logo's framed cross
 
 INTRO_JS = ("<script>try{if(location.hash!=='#first-sunday'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
             "document.documentElement.classList.add('ld-on')}catch(e){}</script>")

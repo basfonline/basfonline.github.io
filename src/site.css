@@ -103,6 +103,9 @@ main:focus{outline:none}
 .hdr-in{position:relative;display:flex;align-items:center;gap:20px;height:var(--hdr);max-width:1600px;margin-inline:auto;padding-inline:var(--pad)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto;flex:none}
 .logo svg{width:44px;height:44px}
+/* The church's logo in the header and the phone menu (white on the dark header) */
+.logo.brand{display:block;line-height:0;color:inherit;--logo-h:54px}
+.logo.brand .brand-svg{display:block;width:auto;height:var(--logo-h)}
 .logo b{display:block;font-weight:800;font-size:1.24rem;letter-spacing:-.04em;line-height:1}
 .logo small{display:block;font-family:var(--serif);font-size:1.02rem;line-height:1;opacity:.82;margin-top:4px}
 /* BASF wordmark: letters unfold into the full name once you scroll, and fold back at the top */
@@ -769,6 +772,7 @@ html.fs-lock{overflow:hidden}
   .hero-loc span{white-space:nowrap}
     .paths-grid{grid-template-columns:1fr}
   :root{--hdr:68px}
+  .logo.brand{--logo-h:44px}
   body{font-size:16px}
   .logo svg{width:38px;height:38px}
   .logo b{font-size:1.08rem}
