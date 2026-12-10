@@ -206,6 +206,46 @@
   const onScroll = () => header && header.classList.toggle('solid', window.scrollY > 40 || document.body.classList.contains('menu-open'));
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // Header logo: as the page scrolls, "Believers Assembly of South Florida" folds into "BASF". The rest of
+  // each word slides into its first letter and fades, while B, A, S and F grow into one line beside the cross.
+  // It follows the scroll both ways through a light spring, so it moves quickly and settles with a small bounce.
+  const logoSvg = $('.hdr .brand-svg');
+  if (logoSvg) {
+    const letters = $$('.lg', logoSvg).map(el => {
+      const d = Number(el.dataset.d) || 0;
+      if (el.dataset.f) { const [s, tx, ty] = el.dataset.f.split(',').map(Number); return { el, d, s, tx, ty, initial: true }; }
+      const [dx, cx, cy] = el.dataset.c.split(',').map(Number);
+      return { el, d, dx, cx, cy };
+    });
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const RANGE = 160;   // pixels of scrolling over which it folds
+    let target = 0, cur = 0, vel = 0, raf = 0;
+    const draw = p => letters.forEach(L => {
+      if (L.initial) {
+        const t = Math.max(0, (p - L.d) / (1 - L.d));   // can pass 1 briefly while the spring settles: the bounce
+        const s = 1 + (L.s - 1) * t;
+        L.el.setAttribute('transform', `matrix(${s} 0 0 ${s} ${L.tx * t} ${L.ty * t})`);
+      } else {
+        const t = Math.min(1, Math.max(0, (p - L.d) / .3));
+        const sc = 1 - .5 * t;
+        L.el.setAttribute('transform', `matrix(${sc} 0 0 ${sc} ${L.cx * (1 - sc) + L.dx * .85 * t} ${L.cy * (1 - sc)})`);
+        L.el.style.opacity = String(1 - t);
+      }
+    });
+    const step = () => {
+      vel = (vel + (target - cur) * .17) * .72; cur += vel;
+      if (Math.abs(target - cur) < .0004 && Math.abs(vel) < .0004) { cur = target; draw(cur); raf = 0; return; }
+      draw(cur); raf = requestAnimationFrame(step);
+    };
+    const follow = () => {
+      target = Math.min(1, Math.max(0, window.scrollY / RANGE));
+      if (still.matches) { const p = target > .5 ? 1 : 0; if (p !== cur) { cur = p; draw(p); } return; }
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    window.addEventListener('scroll', follow, { passive: true });
+    follow();
+  }
+
   const items = $$('.nav-item.has-mega');
   const closeMegas = except => items.forEach(it => {
     if (it === except) return;
