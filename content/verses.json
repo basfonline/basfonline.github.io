@@ -1,24 +1,50 @@
 {
-  "_read_me": "Words of the Lord Jesus for the Home page loading screen (King James Version). A different one shows each time the page opens. Keep each one short enough to read in a few seconds; add or remove freely.",
-  "lead": "And Jesus said,",
+  "_read_me": "The opening screen on the Home page shows one of these at random each visit (never the same one twice in a row), over calm footage. Each: the verse, then its reference. Berean Standard Bible, which is free to use without a credit line. \"lead\" is an optional line above the verse; leave it empty for none.",
+  "lead": "",
   "verses": [
-    ["I am the way, the truth, and the life: no man cometh unto the Father, but by me.", "John 14:6"],
-    ["Come unto me, all ye that labour and are heavy laden, and I will give you rest.", "Matthew 11:28"],
-    ["I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live.", "John 11:25"],
-    ["I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life.", "John 8:12"],
-    ["I am the bread of life: he that cometh to me shall never hunger.", "John 6:35"],
-    ["I am the good shepherd: the good shepherd giveth his life for the sheep.", "John 10:11"],
-    ["Peace I leave with you, my peace I give unto you.", "John 14:27"],
-    ["I am the vine, ye are the branches.", "John 15:5"],
-    ["Lo, I am with you alway, even unto the end of the world.", "Matthew 28:20"],
-    ["In the world ye shall have tribulation: but be of good cheer; I have overcome the world.", "John 16:33"],
-    ["Seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.", "Matthew 6:33"],
-    ["I am come that they might have life, and that they might have it more abundantly.", "John 10:10"],
-    ["The Son of man is come to seek and to save that which was lost.", "Luke 19:10"],
-    ["Him that cometh to me I will in no wise cast out.", "John 6:37"],
-    ["Let not your heart be troubled: ye believe in God, believe also in me.", "John 14:1"],
-    ["Behold, I stand at the door, and knock.", "Revelation 3:20"],
-    ["Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you.", "Matthew 7:7"],
-    ["Ye are the light of the world. A city that is set on an hill cannot be hid.", "Matthew 5:14"]
+    [
+      "Peace I leave with you; My peace I give to you. I do not give to you as the world gives. Do not let your hearts be troubled; do not be afraid.",
+      "John 14:27"
+    ],
+    [
+      "Come to Me, all you who are weary and burdened, and I will give you rest.",
+      "Matthew 11:28"
+    ],
+    [
+      "I am the light of the world. Whoever follows Me will never walk in the darkness, but will have the light of life.",
+      "John 8:12"
+    ],
+    [
+      "I am the way and the truth and the life. No one comes to the Father except through Me.",
+      "John 14:6"
+    ],
+    [
+      "I am the good shepherd. The good shepherd lays down His life for the sheep.",
+      "John 10:11"
+    ],
+    [
+      "And surely I am with you always, even to the end of the age.",
+      "Matthew 28:20"
+    ],
+    [
+      "In the world you will have tribulation. But take courage; I have overcome the world!",
+      "John 16:33"
+    ],
+    [
+      "For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.",
+      "John 3:16"
+    ],
+    [
+      "Jesus Christ is the same yesterday and today and forever.",
+      "Hebrews 13:8"
+    ],
+    [
+      "Cast all your anxiety on Him, because He cares for you.",
+      "1 Peter 5:7"
+    ],
+    [
+      "I am the resurrection and the life. Whoever believes in Me will live, even though he dies.",
+      "John 11:25"
+    ]
   ]
 }

@@ -304,24 +304,34 @@ def hero_video():
 
 VERSES = json.loads((CONTENT / "verses.json").read_text())
 
+LOADER_CLIPS = ["7491", "51490", "34363"]   # calm footage for the opening screen (scripts/prepare_videos.sh)
+
 def loader_html():
-    """Home page loading screen: "And Jesus said," then one of the verses in content/verses.json. A soft warm
-    light rises behind the words, which come into focus one at a time, then the reference. A different verse
-    each time the page opens (never the same one twice in a row). It stays while the background sermon gets
-    ready to play, then dissolves into the page."""
+    """Home page opening screen: one of the verses in content/verses.json over calm footage (waves at sunrise,
+    birds across a sunset sky, light on the sea), both picked at random each visit and never the same as last
+    time. The words slide up into place one after another, then the reference. It stays while the background
+    sermon gets ready to play, then dissolves into the page. Until the clips are stored with the site
+    (Actions > Prepare hero videos), a warm light glows behind the words instead."""
     pick = json.dumps(VERSES["verses"], ensure_ascii=False)
+    clips = json.dumps([c for c in LOADER_CLIPS if (VIDEO_DIR / f"ld-{c}-720.mp4").exists()])
+    lead = VERSES.get("lead", "")
     return f'''<div class="loader" data-loader aria-hidden="true">
-  <div class="ld-glow"></div>
+  <video class="ld-vid" muted playsinline loop preload="auto" disableremoteplayback></video>
+  <div class="ld-glow"></div><div class="ld-shade"></div>
   <div class="ld-in">
-    <p class="ld-lead">{VERSES.get("lead", "And Jesus said,")}</p>
+    {f'<p class="ld-lead">{lead}</p>' if lead else ""}
     <p class="ld-verse" data-verse></p>
     <p class="ld-ref" data-ref></p>
   </div>
 </div>
-<script>(function(){{var V={pick},l=document.querySelector('[data-loader]');if(!l)return;var i=Math.floor(Math.random()*V.length);
-try{{var last=localStorage.getItem('basf-verse');if(V.length>1&&String(i)===last)i=(i+1)%V.length;localStorage.setItem('basf-verse',i)}}catch(e){{}}
-var w=V[i][0].split(' '),q=l.querySelector('[data-verse]');w.forEach(function(t,n){{var s=document.createElement('span');s.textContent=t;s.style.setProperty('--i',n);q.appendChild(s);q.appendChild(document.createTextNode(' '))}});
-l.querySelector('[data-ref]').textContent=V[i][1];l.dataset.words=w.length;q.dataset.size=w.length<=10?'l':w.length<=17?'m':'s';l.style.setProperty('--ref-at',(300+w.length*55+350)+'ms')}})();</script>'''
+<script>(function(){{var V={pick},C={clips},l=document.querySelector('[data-loader]');if(!l)return;
+function one(n,key){{var i=Math.floor(Math.random()*n);try{{var last=localStorage.getItem(key);if(n>1&&String(i)===last)i=(i+1)%n;localStorage.setItem(key,i)}}catch(e){{}}return i}}
+var i=one(V.length,'basf-verse'),w=V[i][0].split(' '),q=l.querySelector('[data-verse]');w.forEach(function(t,n){{var s=document.createElement('span');s.textContent=t;s.style.setProperty('--i',n);q.appendChild(s);q.appendChild(document.createTextNode(' '))}});
+l.querySelector('[data-ref]').textContent=V[i][1];l.dataset.words=w.length;q.dataset.size=w.length<=10?'l':w.length<=17?'m':'s';l.style.setProperty('--ref-at',(300+w.length*55+350)+'ms');
+if(C.length){{var c=C[one(C.length,'basf-clip')],v=l.querySelector('.ld-vid'),b='/assets/video/ld-'+c,
+big=innerWidth>=900&&!(navigator.connection&&navigator.connection.saveData),img=new Image();
+l.classList.add('ld-has-vid');l.dataset.clip=c;img.onload=function(){{l.classList.add('ld-show')}};img.src=b+'.jpg';v.poster=b+'.jpg';v.src=b+(big?'-1080':'-720')+'.mp4';
+v.addEventListener('playing',function(){{l.classList.add('ld-show')}});var p=v.play();p&&p.catch&&p.catch(function(){{}})}}}})();</script>'''
 
 DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
