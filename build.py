@@ -694,7 +694,8 @@ def page_min_group(g):
                 f'<span class="mn-next-go" aria-hidden="true">{ARROW}</span></a>')
     ask = contact_href("visit", "A question about a ministry")
     v = g.get("verse")
-    lede = f'<span class="ab-scr">“{v["text"]}”</span><cite class="ab-cite">{v["ref"]}</cite>' if v else g["lede"]
+    lede = (f'<span class="ab-scr{" ab-scr-red" if v.get("jesus") else ""}">“{v["text"]}”</span><cite class="ab-cite">{v["ref"]}</cite>'
+            if v else g["lede"])   # red only for the Lord Jesus' own words
     return about_head(g["id"], g["name"], lede) + f'''
 <section class="ab-sec ab-min" aria-label="{g["name"]}">
   <div class="wrap">

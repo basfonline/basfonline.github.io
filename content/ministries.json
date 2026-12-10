@@ -1,5 +1,5 @@
 {
-  "_read_me": "Ministries: two pages, one per group, each listing its ministries in this order and ending with a link to the other group. The group's id is its web address (/kids-and-youth). \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). A group shows its \"verse\" (in red, with its reference) under the title instead of its \"lede\" when it has one. Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. Kidz, Vacation and Youth are drawn in their own styles wherever they appear in a name.",
+  "_read_me": "Ministries: two pages, one per group, each listing its ministries in this order and ending with a link to the other group. The group's id is its web address (/kids-and-youth). \"meeting\" points to a meeting in site.json, which supplies the day, time and place; \"times\" lists several meetings with a label for each. \"when\" is the short line under the name (it also shows in the menu, and wins over the meeting's time there). A group shows its \"verse\" (with its reference; add \"jesus\": true to set the Lord Jesus' own words in red) under the title instead of its \"lede\" when it has one. Leave \"blurb\" empty to show none. \"details\": \"contact\" adds a Contact us for details link. Kidz, Vacation and Youth are drawn in their own styles wherever they appear in a name.",
   "groups": [
     {
       "id": "kids-and-youth",
@@ -40,8 +40,8 @@
       "name": "Prayer and Fellowship",
       "lede": "",
       "verse": {
-        "text": "Let us not neglect meeting together… but let us encourage one another.",
-        "ref": "Hebrews 10:25 (Berean Standard Bible)"
+        "text": "Therefore encourage one another and build one another up, just as you are doing.",
+        "ref": "1 Thessalonians 5:11"
       },
       "list": [
         {
