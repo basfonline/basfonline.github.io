@@ -5,7 +5,7 @@
   python3 build.py --serve   build, then preview it at http://localhost:8080
 
 No packages to install: this uses only Python's standard library."""
-import hashlib, json, os, re, shutil
+import datetime as dt, hashlib, json, os, re, shutil
 from html import escape as html_escape
 from pathlib import Path
 
@@ -355,6 +355,13 @@ def week_fallback():
                 f'<p class="ec-blurb">{c["blurb"]}</p><p class="ec-where">{place_line(m.get("where", ""), m.get("details", "contact"), m.get("topic", "visit"), name)}</p></div></li>')
     return out
 
+def msg_byline(m):
+    """Who gave a message and when, e.g. "Bro. Mammen Thomas, Nov 29" (no year for this year's)."""
+    when = m.get("date", "")
+    if when.endswith(f", {dt.date.today().year}"):
+        when = when.rsplit(",", 1)[0]
+    return ", ".join(x for x in (m.get("speaker", ""), when) if x)
+
 def page_home():
     FEAT_SUN = next((m for m in SERMONS if m.get('day') == 'Sunday'), SERMONS[0])
     NEW = SERMONS[0]   # the newest sermon plays, muted, behind the Home page
@@ -370,7 +377,8 @@ def page_home():
     <div class="hero-name">
       <h1>Believers Assembly of South Florida</h1>
       <p class="hero-sub">Join us Sundays at ⟦SS⟧ and ⟦BB⟧ <a class="hero-loc" href="{DIRS}" target="_blank" rel="noopener">{PIN}<span>6565 Stirling Rd, Davie</span></a></p>
-      <button class="watch" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}"><span class="watch-ic">{PLAYC}</span><span class="watch-t"><small>Watch now</small><b>{NEW['title']}</b></span></button>
+      <p class="hero-msg">{NEW['title'].replace("'", "’")}</p>
+      <button class="watch" data-yt-open="{NEW['id']}" data-yt-title="{NEW['title']}"><span class="watch-ic">{PLAYC}</span><span class="watch-t"><b>Watch now</b><small>{msg_byline(NEW)}</small></span></button>
     </div>
     <aside class="toast" data-toast aria-label="Next gathering">
         <button class="toast-x" data-toast-close aria-label="Close">{CLOSE}</button>
